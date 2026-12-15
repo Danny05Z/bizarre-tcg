@@ -18,10 +18,13 @@ function zoom(d,back){modal(`<div class="zoom"><img src="${full(d.id)}" alt="${e
 function confirmBox(t,yes,label){modal(`<h2>${t}</h2><div class="acts"><button class="btn" data-n>ยกเลิก</button><button class="btn go" data-y>${label}</button></div>`,{cls:'sm',onClose:shut,bind:m=>{m.querySelector('[data-n]').onclick=shut;m.querySelector('[data-y]').onclick=()=>{shut();yes()}}})}
 // ---------- เปลี่ยนหน้า ----------
 let banBack='decks';
-function go(v){if(v==='bans'){const c=$('.view:not([hidden])')?.id;banBack=['menu','setup','decks'].includes(c)?c:'menu'}if(v==='online'){M.foe='net';v='setup'}else if(v==='quickplay'){if(M.foe==='net')M.foe='bot';v='setup'}$$('.view').forEach(x=>x.hidden=x.id!==v);hidePop();if(v==='decks')drawDecks();if(v==='setup')drawSetup();if(v==='bans')drawBans();const h=v==='decks'||v==='rules'||v==='bans'?'#'+v:'';if(location.hash!==h)try{history.replaceState(null,'',h||location.pathname+location.search)}catch{}}
+function go(v){if(v==='bans'){const c=$('.view:not([hidden])')?.id;banBack=['menu','setup','decks'].includes(c)?c:'menu'}if(v==='online'){M.foe='net';v='setup'}else if(v==='quickplay'){if(M.foe==='net')M.foe='bot';v='setup'}$$('.view').forEach(x=>x.hidden=x.id!==v);hidePop();if(v==='decks')drawDecks();if(v==='setup')drawSetup();if(v==='bans')drawBans();const h=v==='decks'||v==='rules'||v==='bans'||v==='patch'?'#'+v:'';if(location.hash!==h)try{history.replaceState(null,'',h||location.pathname+location.search)}catch{}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
-const route=()=>{const h=location.hash.slice(1);if(/^room-[a-z0-9]{5}$/.test(h)){joinCode=h.slice(5).toUpperCase();go('online');return}if(h==='decks'||h==='rules'||h==='bans')go(h)};addEventListener('hashchange',()=>route());
+const route=()=>{const h=location.hash.slice(1);if(/^room-[a-z0-9]{5}$/.test(h)){joinCode=h.slice(5).toUpperCase();go('online');return}if(h==='decks'||h==='rules'||h==='bans'||h==='patch')go(h)};addEventListener('hashchange',()=>route());
 $('.fan').innerHTML=[['shark',-2],['dog',2],['priest2',-1],['maid2',1],['eye',0]].map(([c,i])=>`<img src="${full(c)}" alt="" style="--i:${i}">`).join('');
+$('#ver').textContent=`Patch notes เวอร์ชัน ${PATCHES[0].v}`;
+const PC={'ใหม่':'#04482f','สมดุล':'#56177f','ปรับ':'#5a3200','แก้ไข':'#8f0e0a'};
+$('#patchList').innerHTML=PATCHES.map((p,i)=>`<article class="pt"><header><h3>${esc(p.v)}</h3><p>${esc(p.d)}</p>${i?'':'<p><b>เวอร์ชันปัจจุบัน</b></p>'}</header><div><h3>${esc(p.t)}</h3><ul>${p.n.map(([k,t])=>`<li><b style="background:${PC[k]}">${k}</b><span>${esc(t)}</span></li>`).join('')}</ul></div></article>`).join('');
 // ---------- เด็ค ----------
 const copy=o=>JSON.parse(JSON.stringify(o));
 let decks=store.get('decks',null);

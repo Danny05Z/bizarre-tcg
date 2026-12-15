@@ -3,13 +3,14 @@
 <title>Bizarre TCG demo</title>
 <meta name="claude:search" content="A playable demo of the Bizarre TCG trading card game. Play against a bot, a second person on one screen, or a friend online with a room code, on a wooden two-sided board with trap, monster and magic zones, and build main and special decks in a deck editor. Standard format uses an editable ban list; Ultimate allows every card. Dark red carpet table with illustrated cards. Also: card game, TCG simulator, deck builder.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Patua+One&family=Bai+Jamjuree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=5"></head><body>
+<link rel="stylesheet" href="style.css?v=6"></head><body>
 <main id="menu" class="view">
  <div class="fan" aria-hidden="true"></div>
  <div class="title"><h1>Bizarre TCG</h1><p>เดโมเล่นบนเว็บ ใช้การ์ดชุด OPDST</p>
- <nav><button class="btn big" data-go="quickplay">เริ่มเล่น</button><button class="btn" data-go="online">เล่นออนไลน์</button><button class="btn" data-go="decks">Deck Edit</button><button class="btn" data-go="bans">Ban list</button><button class="btn" data-go="rules">กติกา</button></nav></div>
+ <nav><button class="btn big" data-go="quickplay">เริ่มเล่น</button><button class="btn" data-go="online">เล่นออนไลน์</button><button class="btn" data-go="decks">Deck Edit</button><button class="btn" data-go="bans">Ban list</button><button class="btn" data-go="rules">กติกา</button></nav><button class="ver" data-go="patch" id="ver">Patch notes</button></div>
 </main>
 <main id="setup" class="view page" hidden><header class="bar"><button class="btn sm" data-go="menu">กลับ</button><h2>ตั้งค่าแมตช์</h2></header><form id="setupForm" class="sheet"></form></main>
+<main id="patch" class="view page" hidden><header class="bar"><button class="btn sm" data-go="menu">กลับ</button><h2>Patch notes</h2></header><div class="sheet" id="patchList"></div></main>
 <main id="rules" class="view page" hidden><header class="bar"><button class="btn sm" data-go="menu">กลับ</button><h2>กติกา</h2></header>
 <div class="sheet rules">
 <section><h3>เป้าหมาย</h3><p>ทำให้ HP ของคู่แข่งเหลือ 0 เริ่มเกมจั่วคนละ 5 ใบ</p><p>Normal match ใช้ HP 9, 12, 15 หรือ 18 ส่วน Quick match ใช้ 6</p></section>
@@ -29,4 +30,4 @@
  <div id="pop" hidden></div><div id="fx" aria-hidden="true"></div>
 </main>
 <div id="modal" hidden></div><div id="toast" role="status"></div>
-<script src="cards.js?v=5"></script><script src="engine.js?v=5"></script><script src="peerjs.min.js"></script><script src="config.js?v=5"></script><script src="net.js?v=5"></script><script src="ui.js?v=5"></script></body></html>
+<script src="cards.js?v=6"></script><script src="engine.js?v=6"></script><script src="patch.js?v=6"></script><script src="peerjs.min.js"></script><script src="config.js?v=6"></script><script src="net.js?v=6"></script><script src="ui.js?v=6"></script></body></html>

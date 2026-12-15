@@ -8,6 +8,7 @@ Bizarre TCG demo
 ไฟล์ที่แก้บ่อย
 cards.js    ข้อมูลการ์ด ค่าพลัง เด็คเริ่มต้น และ ban list ตั้งต้น (BANS)
 engine.js   กติกาและเอฟเฟกต์
+patch.js    Patch notes และเลขเวอร์ชัน
 net.js      ระบบออนไลน์
 config.js   เซิร์ฟเวอร์จับคู่ห้อง
 img/ full/  รูปการ์ดขนาดเล็กและใหญ่
