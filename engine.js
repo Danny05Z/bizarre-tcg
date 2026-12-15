@@ -205,4 +205,5 @@ const Bot={
     if(!a.attack.length){if(v<20-g.atk(c)){v=20-g.atk(c);best={run:a.run}}continue}
     for(const t of a.attack){const pr=c.d.base==='priest'&&EVIL.includes(t.d.ty),weak=['shark','fish'].includes(c.d.base)||c.tWeak?1:0,A2=g.atk(c)+(pr?c.d.a:0),P2=Math.max(0,g.prot(t)-weak+(t.d.base==='priest'&&EVIL.includes(c.d.ty)?t.d.p:0));if(A2>P2){const s=5+g.val(t)-(A2-P2)*.2;if(s>v){v=s;best={run:a.run,arg:t}}}}}
    return best||'next'}
-  let best=null,v=0;for(const a of A){if(a.attack)continue;const s=a.ai();if(s>v){v=s;best=a}}return best||'next'}};
+  let best=null,v=0;if(g.botT!==g.turnNo){g.botT=g.turnNo;g.botUse={}}const key=a=>a.card.uid+a.label; // กันบอทวนคำสั่งเดิมไม่รู้จบ เช่น Pocket Bot สองใบ
+  for(const a of A){if(a.attack||(g.botUse[key(a)]||0)>=2)continue;const s=a.ai();if(s>v){v=s;best=a}}if(best)g.botUse[key(best)]=(g.botUse[key(best)]||0)+1;return best||'next'}};

@@ -38,11 +38,18 @@ const isMon=d=>d.k==='m'||d.k==='s';
 const isFree=d=>isMon(d)&&!d.blood&&!d.bones;
 const maxCopies=d=>isFree(d)?5:3;
 const MODES={normal:{name:'Normal match',min:40,max:60,smax:30,hps:[9,12,15,18],cap:18},quick:{name:'Quick match',min:25,max:60,smax:12,hps:[6],cap:6}};
+// Standard ใช้ ban list, Ultimate ปลดล็อกทุกใบ
+const FORMATS={standard:'Standard',ultimate:'Ultimate'};
+// จำนวนสูงสุดต่อเด็คใน Standard: 0 = แบน, 1 หรือ 2 = จำกัด, ไม่อยู่ในรายการ = ใส่ได้เต็มจำนวน
+const BANS={hijack:0,dog:1,pocket:1,lego:2};
+const cleanBans=o=>{const r={};for(const id in o||{})if(Object.hasOwn(CARDS,id)&&!CARDS[id].alt){const n=o[id];if(Number.isInteger(n)&&n>=0&&n<maxCopies(CARDS[id]))r[id]=n}return r};
+const limitOf=(d,fmt,bans)=>fmt==='standard'&&bans&&bans[d.base]!=null?Math.min(maxCopies(d),bans[d.base]):maxCopies(d);
 const STARTERS=[
-{id:'starter1',name:'OPDST Starter',main:{rabbit:4,micro:4,fatcat:4,cutest:2,notw:2,ant:3,unarmed:2,pocket:2,wheel:2,roomba:2,chef:1,bird:1,unexa:1,armed:1,maid:1,fish:1,shark:1,baiter:3,luck:1,hijack:1,buylow:1},special:{dog:2,eye:2}},
-{id:'starter2',name:'Priest and Friends',main:{gator:5,rabbit:5,micro:5,cutest2:3,albert:3,hr:2,priest2:3,maid2:1,ant:3,unarmed:1,rock:3,lego:3,hijack:2,buylow:1},special:{dog:2,eye:1}}];
+{id:'starter1',name:'OPDST Starter',main:{rabbit:4,micro:4,fatcat:4,cutest:2,notw:2,ant:3,unarmed:2,pocket:1,wheel:2,roomba:2,chef:2,bird:1,unexa:1,armed:1,maid:1,fish:1,shark:1,baiter:3,luck:1,lego:1,buylow:1},special:{dog:1,eye:2}},
+{id:'starter2',name:'Priest and Friends',main:{gator:5,rabbit:5,micro:5,cutest2:3,albert:3,hr:2,priest2:3,maid2:1,ant:3,unarmed:2,rock:3,lego:2,buylow:3},special:{dog:1,eye:1}},
+{id:'starter3',name:'OPDST Original (Ultimate)',main:{rabbit:4,micro:4,fatcat:4,cutest:2,notw:2,ant:3,unarmed:2,pocket:2,wheel:2,roomba:2,chef:1,bird:1,unexa:1,armed:1,maid:1,fish:1,shark:1,baiter:3,luck:1,hijack:1,buylow:1},special:{dog:2,eye:2}}];
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
-function deckErrors(d,mode){const m=MODES[mode],e=[],n=sum(d.main),s=sum(d.special),by={};
+function deckErrors(d,mode,fmt='ultimate',bans=BANS){const m=MODES[mode],e=[],n=sum(d.main),s=sum(d.special),by={};
  if(n<m.min)e.push(`Deck ขาดอีก ${m.min-n} ใบ`);if(n>m.max)e.push(`Deck เกิน ${n-m.max} ใบ`);if(s>m.smax)e.push(`Special Deck เกิน ${s-m.smax} ใบ`);
  for(const [id,q] of [...Object.entries(d.main),...Object.entries(d.special)]){const c=CARDS[id];by[c.base]=(by[c.base]||0)+q}
- for(const b in by)if(by[b]>maxCopies(CARDS[b]))e.push(`${CARDS[b].n} เกิน ${maxCopies(CARDS[b])} ใบ`);return e}
+ for(const b in by){const l=limitOf(CARDS[b],fmt,bans);if(by[b]>l)e.push(l?`${CARDS[b].n} เกิน ${l} ใบ`:`${CARDS[b].n} ถูกแบนใน Standard`)}return e}
