@@ -1,0 +1,48 @@
+// การ์ดทั้งหมด: kind m=monster s=special-deck monster g=magic e=equip t=trap | blood/bones = ค่าอัญเชิญ
+const CARDS={
+rabbit:{n:'Rabbit',f:'Monsters/Rabbit',k:'m',el:'Dark',ty:'Wildlife',p:0,a:0,th:'Normal Summon: ATK +1 ในเทิร์นนี้ · ถูกสังเวยแล้วไป Bones'},
+micro:{n:'Micro Bot',f:'Monsters/Micro Bot',k:'m',el:'Dark',ty:'Cyber',p:0,a:0,th:'ใช้สังเวยเพื่ออัญเชิญ Cyber: ตัวนั้น ATK +1 ในเทิร์นนี้ · ถูกสังเวยแล้วไป Bones'},
+fatcat:{n:'Fat Cat',f:'Monsters/Fat Cat',k:'m',el:'Wind',ty:'Beast',p:1,a:0,th:'ลงจากมือ: ทิ้ง 1 ใบเพื่อเปิด 5 ใบบนเด็ค เลือกการ์ด Req:None ขึ้นมือ 1 ใบ · ถูกสังเวยแล้วไป Bones'},
+gator:{n:'Alligator Find Way Home',f:'Monsters/Alligator Find Way Home',k:'m',el:'Light',ty:'Wildlife',p:0,a:1,th:'ลงจากมือ: นำการ์ดไม่มีคอสต์ 1 ใบจาก Graveyard หรือ Bones กลับเข้าเด็ค · ถูกสังเวยแล้วไป Bones'},
+ant:{n:'Soilder Ant',f:'Monsters/Soilder Ant',k:'m',el:'Fire',ty:'Insect',p:1,a:1,blood:1,th:'เทิร์นเรา: ATK +1 ต่อ Ant แต่ละตัวที่คุมอยู่ · เริ่ม Main ของคู่แข่ง: PROT +1 ต่อ Ant'},
+unarmed:{n:'Unarmed Guy',f:'Monsters/Unarmed Guy',k:'m',el:'Earth',ty:'Human',p:0,a:1,blood:1,th:'Sacrifice Summon: ATK +1 ในเทิร์นนี้'},
+pocket:{n:'Pocket Bot',f:'Monsters/Pocket Bot',k:'m',el:'Light',ty:'Cyber',p:1,a:1,blood:1,th:'นับเป็น 3 Blood เมื่อถูกสังเวย · ลง Graveyard: นำ "Bot" 1 ใบจาก Graveyard หรือ Bones ขึ้นมือ'},
+wheel:{n:'Wheelchair Spirit',f:'Monsters/Wheelchair Spirit',k:'m',el:'Wind',ty:'Spirit',p:0,a:3,blood:1,th:'อัญเชิญจาก Graveyard: ATK +3 · คู่แข่งประกาศโจมตี: ส่งใบนี้ไป Void แล้วส่งตัวที่โจมตีลง Graveyard'},
+roomba:{n:'Roomba Bot',f:'Monsters/Roomba Bot',k:'m',el:'Wind',ty:'Cyber',p:1,a:1,blood:1,th:'อัญเชิญ: ทำลาย Trap/Magic คู่แข่ง 1 ใบ · Skill: สังเวยตัวเองเพื่อทำลายอีก 1 ใบ'},
+chef:{n:'Chef',f:'Monsters/Chef',k:'m',el:'Fire',ty:'Human',p:1,a:2,blood:1,th:'เริ่ม Main: Counter +1 · Skill (2 Counter): ทำลายมอนสเตอร์ที่ใช้ไม่เกิน 2 Blood แล้วหยิบ Jerky จากเด็ค (ยังไม่มีการ์ด Jerky)'},
+albert:{n:'The Joyful Doll: Albert',f:'Monsters/The Joyful Doll Albert',k:'m',el:'Dark',ty:'Fairy',p:2,a:0,blood:1,th:'ลงจากมือ: หยิบ "Doll" 1 ใบจากเด็ค · อยู่ใน Void: ส่งใบนี้ไป Remove เพื่อชุบ Doll จาก Graveyard/Void'},
+armed:{n:'Armed Roomba Bot',f:'Monsters/Armed Roomba Bot',k:'m',el:'Wind',ty:'Cyber',p:1,a:2,blood:2,th:'อัญเชิญ: ATK +1 และได้ Piercing ในเทิร์นนี้ · มี Roomba Bot: สังเวย 1 ตัวหรือทิ้ง 2 ใบเพื่อลงโดยไม่จ่ายคอสต์'},
+unexa:{n:'Unexa AI Bot',f:'Monsters/Unexa AI Bot',k:'m',el:'Dark',ty:'Cyber',p:2,a:2,blood:2,th:'Sacrifice Summon: หยิบ "Bot" 1 ใบจากเด็ค · อยู่ใน Graveyard: สังเวย 2 ตัวเพื่อกลับมา'},
+bird:{n:'The Big White Bird',f:'Monsters/The Big White Bird',k:'m',el:'Light',ty:'Wing Beast',p:3,a:0,blood:2,th:'คู่แข่งต้องโจมตีนกตัวนี้ก่อน · ถูกทำลาย: เพื่อน 1 ตัวได้ PROT +2 ในเทิร์นนี้'},
+notw:{n:'Not A Waifu',f:'Monsters/Not A Waifu',k:'m',el:'Dark',ty:'Spirit',p:3,a:2,blood:3,th:'อัญเชิญ: นำ Trap/Magic 1 ใบจาก Graveyard ขึ้นมือ · Spirit ลง Graveyard: PROT +1 ต่อใบ'},
+hr:{n:'H.R Guy',f:'Monsters/HR Guy',k:'m',el:'Light',ty:'Human',p:3,a:1,blood:3,th:'Skill (2 Counter): ส่งมอนสเตอร์ 1 ตัวกลับมือเจ้าของ · ส่วนที่อ้างถึง IT Support Guy และ The Tower รอการ์ดสองใบนี้'},
+priest:{n:'Husbando: The Priest',f:'Monsters/Hunbando The Priest 2',k:'m',el:'Light',ty:'Human',p:2,a:3,blood:3,th:'เริ่ม Main: Mana +1 · Skill (2 Mana): Undead, Shadows, Spirit, Fiend PROT -1 · สู้กับเผ่าเหล่านี้: PROT และ ATK x2'},
+priest2:{n:'Husbando: The Priest',f:'Monsters/Hunbando The Priest',alt:'priest'},
+maid:{n:'Magical Maid Waifu',f:'Monsters/Magical Maid Waifu',k:'m',el:'Light',ty:'Fiend',p:6,a:0,blood:3,th:'เริ่ม Main: Mana +1 · Skill (3 Mana): ให้มอนสเตอร์เรา 1 ตัวได้ Piercing, โจมตี 2 ครั้ง หรือลด PROT เป้าหมาย 1'},
+maid2:{n:'Magical Maid Waifu',f:'Monsters/Magical Maid Waifu 2',alt:'maid'},
+cutest:{n:'Cutest Waifu',f:'Monsters/Cutest Waifu',k:'m',el:'Fire',ty:'Fairy',p:1,a:0,bones:3,th:'นับเป็น 2 Blood เมื่อถูกสังเวย · ถูกสังเวยหรือทำลายแล้วไป Bones และนับเป็น 3 Bones'},
+cutest2:{n:'Cutest Waifu',f:'Monsters/Cutest Waifu 2',alt:'cutest'},
+shark:{n:'Big Shark',f:'Monsters/Big Shark',k:'m',el:'Water',ty:'Fish',p:4,a:4,blood:4,th:'โจมตี: PROT เป้าหมาย -1 · Quick-Skill: ทิ้ง 1 ใบเพื่อ PROT +2 และ ATK +2 ในเทิร์นนี้'},
+fish:{n:'Very Black Very Long Fish',f:'Monsters/Very Black Very Long Fish',k:'m',el:'Dark',ty:'Fish',p:3,a:5,blood:4,th:'โจมตี: PROT เป้าหมาย -1 · Quick-Skill: ทิ้ง 1 ใบเพื่อลด ATK มอนสเตอร์คู่แข่งทั้งหมด 1'},
+dog:{n:'.50Cal Boston Bot Dog',f:'Monsters/.50Cal Boston Bot Dog',k:'s',el:'Earth',ty:'Cyber',p:3,a:6,blood:5,pierce:1,th:'Piercing · Skill: ทำลายการ์ดบนสนาม 1 ใบ แล้วโจมตีไม่ได้ในเทิร์นนี้'},
+eye:{n:'Purple Eye',f:'Monsters/Purple Eye',k:'s',el:'Dark',ty:'Shadows',p:3,a:3,blood:5,th:'อัญเชิญ: ทำลายทุกใบบนสนาม ได้ +1/+1 ต่อทุก 2 ใบ · Skill: ส่ง Dark 1 ใบจากเด็คลง Graveyard · โจมตี: ต้องส่ง Dark ใน Graveyard ทั้งหมดไป Void'},
+buylow:{n:'Buy Low Sell High',f:'Magic/Buy low Sell High',k:'g',ty:'Normal Magic',th:'จั่ว 3 ใบ แล้วส่งจากมือลง Graveyard 1 ใบ และ Bones 1 ใบ'},
+hijack:{n:'Hijacker',f:'Magic/Hijacker',k:'g',ty:'Normal Magic',th:'จ่าย 2 Mana: ยึดมอนสเตอร์คู่แข่ง 1 ตัว'},
+rock:{n:'Throwable Rock',f:'Magic/Throwable Rock',k:'e',ty:'Equipments',th:'ติดตั้ง: ATK +1 · ส่งจากสนามลง Graveyard เพื่อทำลายมอนสเตอร์ 1 ตัว'},
+lego:{n:'Lego Brick',f:'Traps/Lego Brick',k:'t',ty:'Counter Trap',th:'เมื่อมอนสเตอร์ประกาศโจมตี: ทำลายตัวนั้น'},
+baiter:{n:'Master Baiter',f:'Traps/Master Baiter',k:'t',ty:'Counter Trap',th:'หงายเพื่อยกเลิกการโจมตี · โดนประกาศโจมตีอีกครั้งตอนหงายอยู่: ทำลายใบนี้ แล้วลง Big Shark จากมือได้'},
+luck:{n:'Test My Luck',f:'Traps/Test My Luck',k:'t',ty:'Counter Trap',th:'ยกเลิกการโจมตี แล้วทุกคนทอย D6 ฝ่ายที่แต้มต่ำกว่าเสียการ์ดบนสนามทั้งหมด'}
+};
+for(const id in CARDS){const c=CARDS[id];if(c.alt){CARDS[id]={...CARDS[c.alt],f:c.f,alt:c.alt}}CARDS[id].id=id;CARDS[id].base=CARDS[id].alt||id}
+const isMon=d=>d.k==='m'||d.k==='s';
+const isFree=d=>isMon(d)&&!d.blood&&!d.bones;
+const maxCopies=d=>isFree(d)?5:3;
+const MODES={normal:{name:'Normal match',min:40,max:60,smax:30,hps:[9,12,15,18],cap:18},quick:{name:'Quick match',min:25,max:60,smax:12,hps:[6],cap:6}};
+const STARTERS=[
+{id:'starter1',name:'OPDST Starter',main:{rabbit:4,micro:4,fatcat:4,cutest:2,notw:2,ant:3,unarmed:2,pocket:2,wheel:2,roomba:2,chef:1,bird:1,unexa:1,armed:1,maid:1,fish:1,shark:1,baiter:3,luck:1,hijack:1,buylow:1},special:{dog:2,eye:2}},
+{id:'starter2',name:'Priest and Friends',main:{gator:5,rabbit:5,micro:5,cutest2:3,albert:3,hr:2,priest2:3,maid2:1,ant:3,unarmed:1,rock:3,lego:3,hijack:2,buylow:1},special:{dog:2,eye:1}}];
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+function deckErrors(d,mode){const m=MODES[mode],e=[],n=sum(d.main),s=sum(d.special),by={};
+ if(n<m.min)e.push(`Deck ขาดอีก ${m.min-n} ใบ`);if(n>m.max)e.push(`Deck เกิน ${n-m.max} ใบ`);if(s>m.smax)e.push(`Special Deck เกิน ${s-m.smax} ใบ`);
+ for(const [id,q] of [...Object.entries(d.main),...Object.entries(d.special)]){const c=CARDS[id];by[c.base]=(by[c.base]||0)+q}
+ for(const b in by)if(by[b]>maxCopies(CARDS[b]))e.push(`${CARDS[b].n} เกิน ${maxCopies(CARDS[b])} ใบ`);return e}

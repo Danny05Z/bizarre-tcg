@@ -1,0 +1,229 @@
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';'),sleep=ms=>new Promise(r=>setTimeout(r,ms/(S.speed||1)));
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('btcg.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('btcg.'+k,JSON.stringify(v))}catch{}}};
+const img=id=>`img/${id}.webp`,full=id=>`full/${id}.webp`,ic=n=>`<img src="img/_${n}.webp" alt="">`;
+const S={speed:store.get('speed',1),g:null,view:0,net:null};
+const isMe=p=>!S.two&&p===S.view;
+let toastT;const toast=t=>{$('#toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').textContent='',2400)};
+// ---------- หน้าต่างซ้อน ----------
+let closeModal=null;
+function modal(html,{cls='',onClose,bind}={}){$('#modal').innerHTML=`<div class="box ${cls}" role="dialog" aria-modal="true">${html}</div>`;$('#modal').hidden=false;closeModal=onClose||null;bind&&bind($('#modal'));$('#modal .box button:not(:disabled)')?.focus({preventScroll:true})}
+function shut(){$('#modal').hidden=true;$('#modal').innerHTML='';closeModal=null}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&closeModal)closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden&&closeModal)closeModal();else{hidePop();cancelAtk()}}});
+const costT=d=>d.blood?`${d.blood} Blood`:d.bones?`${d.bones} Bones`:isMon(d)?'ไม่มีคอสต์':'';
+const info=d=>`<p class="s">${[d.ty,d.el,costT(d),isMon(d)?`PROT ${d.p} / ATK ${d.a}`:''].filter(Boolean).join(' · ')}</p><p>${d.th}</p>`;
+function zoom(d,back){modal(`<div class="zoom"><img src="${full(d.id)}" alt="${esc(d.n)}"><div><h2>${esc(d.n)}</h2>${info(d)}</div></div><div class="acts"><button class="btn" data-x>ปิด</button></div>`,{onClose:back||shut,bind:m=>m.querySelector('[data-x]').onclick=back||shut})}
+function confirmBox(t,yes,label){modal(`<h2>${t}</h2><div class="acts"><button class="btn" data-n>ยกเลิก</button><button class="btn go" data-y>${label}</button></div>`,{cls:'sm',onClose:shut,bind:m=>{m.querySelector('[data-n]').onclick=shut;m.querySelector('[data-y]').onclick=()=>{shut();yes()}}})}
+// ---------- เปลี่ยนหน้า ----------
+function go(v){if(v==='online'){M.foe='net';v='setup'}else if(v==='quickplay'){if(M.foe==='net')M.foe='bot';v='setup'}$$('.view').forEach(x=>x.hidden=x.id!==v);hidePop();if(v==='decks')drawDecks();if(v==='setup')drawSetup();const h=v==='decks'||v==='rules'?'#'+v:'';if(location.hash!==h)try{history.replaceState(null,'',h||location.pathname+location.search)}catch{}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+const route=()=>{const h=location.hash.slice(1);if(/^room-[a-z0-9]{5}$/.test(h)){joinCode=h.slice(5).toUpperCase();go('online');return}if(h==='decks'||h==='rules')go(h)};addEventListener('hashchange',()=>route());
+$('.fan').innerHTML=[['shark',-2],['dog',2],['priest2',-1],['maid2',1],['eye',0]].map(([c,i])=>`<img src="${full(c)}" alt="" style="--i:${i}">`).join('');
+// ---------- เด็ค ----------
+const copy=o=>JSON.parse(JSON.stringify(o));
+let decks=store.get('decks',null);
+const cleanDeck=d=>{const o={id:String(d.id||'d'+Date.now()),name:String(d.name||'เด็คใหม่').slice(0,40),main:{},special:{}};for(const z of['main','special'])for(const id in d[z]||{}){const c=CARDS[id],n=Math.floor(+d[z][id]);if(c&&n>0&&(c.k==='s')===(z==='special'))o[z][id]=Math.min(n,5)}return o};
+if(!Array.isArray(decks)||!decks.length)decks=copy(STARTERS);decks=decks.map(cleanDeck);
+const ed={id:store.get('deck',decks[0].id),q:'',k:'',el:'',cost:'',mode:'normal',undo:[],tab:'lib'};
+const deck=()=>decks.find(d=>d.id===ed.id)||(ed.id=decks[0].id,decks[0]);
+const saveDecks=()=>{store.set('decks',decks);store.set('deck',ed.id)};
+const zoneOf=d=>d.k==='s'?'special':'main',copies=(D,d)=>[...Object.entries(D.main),...Object.entries(D.special)].reduce((s,[id,n])=>s+(CARDS[id].base===d.base?n:0),0);
+const snap=()=>{ed.undo.push(copy(decks));if(ed.undo.length>50)ed.undo.shift()};
+function addCard(id,n){const D=deck(),d=CARDS[id],z=D[zoneOf(d)];if(n>0&&copies(D,d)>=maxCopies(d))return toast(`${d.n} ใส่ได้ไม่เกิน ${maxCopies(d)} ใบ`);if(n<0&&!z[id])return;snap();z[id]=(z[id]||0)+n;if(!z[id])delete z[id];saveDecks();paintDeck()}
+const KIND={m:'Monster',s:'Special',g:'Magic',e:'Equip',t:'Trap'},KC={m:'#b56a06',s:'#a90000',g:'#0c9a66',e:'#0c9a66',t:'#7a2a9c'};
+const opts=(o,v)=>o.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
+function drawDecks(){$('#decks').innerHTML=`<header class="bar"><button class="btn sm" data-go="menu">กลับ</button><h2>Deck Edit</h2><select id="dSel" aria-label="เลือกเด็ค"></select><button class="btn sm" id="dNew">สร้างเด็ค</button><div class="sp"></div><button class="btn sm" id="dUndo">ย้อนกลับ</button><div class="tabs"><button class="btn sm" data-tab="lib">คลังการ์ด</button><button class="btn sm" data-tab="mine">เด็คนี้</button></div></header>
+<div class="ed" data-tab="${ed.tab}"><section class="col"><div class="filt"><input type="search" id="fQ" placeholder="ค้นหาชื่อ เผ่า หรือเอฟเฟกต์" aria-label="ค้นหาการ์ด" value="${esc(ed.q)}"><select id="fK" aria-label="ชนิด">${opts([['','ทุกชนิด'],...Object.entries(KIND)],ed.k)}</select><select id="fEl" aria-label="ธาตุ">${opts([['','ทุกธาตุ'],...['Dark','Light','Fire','Water','Wind','Earth'].map(x=>[x,x])],ed.el)}</select><select id="fC" aria-label="คอสต์">${opts([['','ทุกคอสต์'],['0','ไม่มีคอสต์'],['1','1 Blood'],['2','2 Blood'],['3','3 Blood'],['4','4 Blood'],['5','5 Blood'],['b','Bones']],ed.cost)}</select></div><div class="lib" id="lib"></div></section>
+<section class="mine"><div class="hd"><input type="text" id="dName" maxlength="40" aria-label="ชื่อเด็ค"><div class="seg">${Object.entries(MODES).map(([k,m])=>`<label><input type="radio" name="edm" value="${k}"${ed.mode===k?' checked':''}><span>${m.name}</span></label>`).join('')}</div><div id="dErr"></div></div><div class="ls" id="ls"></div><div class="ft"><button class="btn sm" id="dDup">ทำสำเนา</button><button class="btn sm" id="dDel">ลบเด็ค</button><button class="btn sm" id="dCode">คัดลอกโค้ด</button><button class="btn sm" id="dImp">นำเข้าโค้ด</button></div></section></div>`;
+ const f=(id,k)=>$(id).oninput=e=>{ed[k]=e.target.value;paintLib()};f('#fQ','q');f('#fK','k');f('#fEl','el');f('#fC','cost');
+ $('#dSel').onchange=e=>{ed.id=e.target.value;saveDecks();paintDeck()};$('#dName').onchange=e=>{snap();deck().name=e.target.value.trim()||'เด็คใหม่';saveDecks();paintDeck()};
+ const mk=d=>{snap();d.id='d'+Date.now();decks.push(d);ed.id=d.id;saveDecks();paintDeck()};
+ $('#dNew').onclick=()=>mk({name:'เด็คใหม่',main:{},special:{}});$('#dDup').onclick=()=>{const d=copy(deck());d.name=(d.name+' 2').slice(0,40);mk(d)};
+ $('#dDel').onclick=()=>confirmBox(`ลบเด็ค "${esc(deck().name)}"?`,()=>{snap();decks=decks.filter(d=>d!==deck());if(!decks.length)decks=copy(STARTERS);ed.id=decks[0].id;saveDecks();paintDeck()},'ลบเด็ค');
+ $('#dUndo').onclick=()=>{if(ed.undo.length){decks=ed.undo.pop();saveDecks();paintDeck()}};
+ $('#dCode').onclick=()=>{const D=deck(),t=JSON.stringify({name:D.name,main:D.main,special:D.special});const show=()=>modal(`<h2>โค้ดเด็ค</h2><textarea rows="6" readonly aria-label="โค้ดเด็ค">${esc(t)}</textarea><div class="acts"><button class="btn" data-x>ปิด</button></div>`,{cls:'sm',onClose:shut,bind:m=>{m.querySelector('[data-x]').onclick=shut;m.querySelector('textarea').select()}});try{navigator.clipboard.writeText(t).then(()=>toast('คัดลอกโค้ดเด็คแล้ว'),show)}catch{show()}};
+ $('#dImp').onclick=()=>modal(`<h2>นำเข้าเด็ค</h2><textarea id="imp" rows="6" placeholder="วางโค้ดเด็คที่คัดลอกไว้" aria-label="โค้ดเด็ค"></textarea><p class="err" id="impE"></p><div class="acts"><button class="btn" data-x>ยกเลิก</button><button class="btn go" data-y>นำเข้า</button></div>`,{cls:'sm',onClose:shut,bind:m=>{m.querySelector('[data-x]').onclick=shut;m.querySelector('[data-y]').onclick=()=>{try{const d=cleanDeck(JSON.parse($('#imp').value));if(!sum(d.main)&&!sum(d.special))throw 0;shut();mk(d)}catch{$('#impE').textContent='อ่านโค้ดนี้ไม่ได้ ลองคัดลอกใหม่อีกครั้ง'}}}});
+ $$('[name=edm]').forEach(x=>x.onchange=()=>{ed.mode=x.value;paintDeck()});$$('[data-tab].btn').forEach(x=>x.onclick=()=>{ed.tab=x.dataset.tab;$('.ed').dataset.tab=ed.tab});
+ paintLib();paintDeck()}
+function paintLib(){const q=ed.q.trim().toLowerCase(),L=Object.values(CARDS).filter(d=>(!ed.k||d.k===ed.k)&&(!ed.el||d.el===ed.el)&&(!q||(d.n+d.ty+d.th).toLowerCase().includes(q))&&(!ed.cost||(ed.cost==='b'?d.bones:ed.cost==='0'?isFree(d):d.blood==ed.cost)));
+ $('#lib').innerHTML=L.map(d=>`<div class="lc" data-id="${d.id}"><button data-z="${d.id}" aria-label="ดู ${esc(d.n)}"><img src="${full(d.id)}" alt="${esc(d.n)}" loading="lazy"></button><div class="step"><button data-m="${d.id}" aria-label="เอา ${esc(d.n)} ออก">−</button><span></span><button data-a="${d.id}" aria-label="เพิ่ม ${esc(d.n)}">+</button></div></div>`).join('')||'<p>ไม่พบการ์ดที่ตรงกับตัวกรอง</p>';paintCounts()}
+function paintCounts(){const D=deck();$$('.lc').forEach(el=>{const d=CARDS[el.dataset.id],n=D[zoneOf(d)][d.id]||0,t=copies(D,d),mx=maxCopies(d);el.querySelector('span').textContent=`${n} / ${mx}`;el.querySelector('[data-m]').disabled=!n;el.querySelector('[data-a]').disabled=t>=mx;el.querySelector('.step').classList.toggle('full',t>=mx);el.classList.toggle('out',!n)})}
+function paintDeck(){const D=deck(),m=MODES[ed.mode],e=deckErrors(D,ed.mode);$('#dSel').innerHTML=opts(decks.map(d=>[d.id,d.name]),D.id);$('#dName').value=D.name;$('#dUndo').disabled=!ed.undo.length;
+ $('#dErr').innerHTML=e.length?`<p class="err">${e.map(esc).join('<br>')}</p>`:`<p class="ok">พร้อมเล่น ${m.name}</p>`;
+ const ord='mgets',list=z=>Object.keys(D[z]).sort((a,b)=>ord.indexOf(CARDS[a].k)-ord.indexOf(CARDS[b].k)||(CARDS[a].blood||0)-(CARDS[b].blood||0)).map(id=>{const d=CARDS[id];return`<div class="row" style="--c:${KC[d.k]}"><img class="th" src="${img(id)}" alt=""><b>${esc(d.n)}</b><span>x${D[z][id]}</span><button data-m="${id}" aria-label="เอา ${esc(d.n)} ออก">−</button><button data-a="${id}" aria-label="เพิ่ม ${esc(d.n)}"${copies(D,d)>=maxCopies(d)?' disabled':''}>+</button></div>`}).join('');
+ $('#ls').innerHTML=`<h3><span>Deck</span><span>${sum(D.main)} ใบ (ใช้ ${m.min} ถึง ${m.max})</span></h3>${list('main')||'<p>กด + ใต้การ์ดเพื่อเพิ่มเข้าเด็ค</p>'}<h3><span>Special Deck</span><span>${sum(D.special)} ใบ (ไม่เกิน ${m.smax})</span></h3>${list('special')||'<p>ใส่การ์ดกรอบแดงได้ ไม่ใส่ก็เล่นได้</p>'}`;paintCounts()}
+$('#decks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)addCard(b.dataset.a,1);else if(b.dataset.m)addCard(b.dataset.m,-1);else if(b.dataset.z)zoom(CARDS[b.dataset.z])});
+// ---------- ตั้งค่าแมตช์ ----------
+const M=Object.assign({mode:'normal',hp:18,foe:'bot',d0:ed.id,d1:'starter2',name:'',rules:{}},store.get('match',{}));M.rules=cleanRules(M.rules);M.name=String(M.name||'').slice(0,16);let joinCode='';
+function drawSetup(){const all=()=>[...decks,...STARTERS.filter(s=>!decks.some(d=>d.id===s.id))];if(!MODES[M.mode])M.mode='normal';const m=MODES[M.mode];if(!m.hps.includes(M.hp))M.hp=m.hps.at(-1);for(const k of['d0','d1'])if(!all().some(d=>d.id===M[k]))M[k]=all()[0].id;
+ const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<label><input type="radio" name="${k}" value="${v}"${String(M[k])===String(v)?' checked':''}><span>${t}</span></label>`).join('')}</div>`;
+ const find=id=>all().find(d=>d.id===id),err=k=>deckErrors(find(M[k]),M.mode).join(', '),e0=err('d0'),net=M.foe==='net',e1=net?'':err('d1'),ds=all().map(d=>[d.id,d.name]);
+ const rules=`<fieldset><legend>กติกาเพิ่มเติม</legend><div class="two">${Object.entries(RULES).map(([k,r])=>`<label class="rl" for="r_${k}"><span>${r.t}</span><select id="r_${k}" name="r_${k}">${opts(Object.entries(r.opts),M.rules[k])}</select></label>`).join('')}</div></fieldset>`;
+ const cfg=`<fieldset><legend>รูปแบบ</legend>${seg('mode',Object.entries(MODES).map(([k,x])=>[k,x.name]))}</fieldset><fieldset><legend>HP เริ่มต้น</legend>${seg('hp',m.hps.map(x=>[x,x]))}</fieldset>`;
+ const pick=(k,t,e)=>`<label><span class="lbl">${t}</span><select name="${k}" id="${k}">${opts(ds,M[k])}</select><span class="err">${esc(e)}</span></label>`;
+ const foe=`<fieldset><legend>คู่แข่ง</legend>${seg('foe',[['bot','สู้กับบอท'],['two','2 คน จอเดียวกัน'],['net','ออนไลน์ 2 เครื่อง']])}</fieldset>`;
+ $('#setupForm').innerHTML=foe+(net?`<div class="two"><label><span class="lbl">ชื่อของคุณ</span><input type="text" id="nName" maxlength="16" placeholder="ผู้เล่น" value="${esc(M.name)}"></label>${pick('d0','เด็คของคุณ','')}</div>
+ <section class="nbox"><h3>เข้าห้องของเพื่อน</h3><div class="join"><input type="text" id="nCode" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="รหัสห้อง 5 ตัว" aria-label="รหัสห้อง" value="${esc(joinCode)}"><button class="btn go" type="button" id="nJoin">เข้าห้อง</button></div></section>
+ <section class="nbox"><h3>สร้างห้องใหม่</h3>${cfg}${rules}<p class="err">${esc(e0)}</p><button class="btn big" type="submit"${e0?' disabled':''}>สร้างห้อง</button></section>${netHint()}`
+ :`${cfg}<div class="two">${pick('d0',M.foe==='bot'?'เด็คของคุณ':'เด็คผู้เล่น 1',e0)}${pick('d1',M.foe==='bot'?'เด็คของบอท':'เด็คผู้เล่น 2',e1)}</div>${rules}
+ <button class="btn big" type="submit"${e0||e1?' disabled':''}>เริ่มแมตช์</button>`);
+ const save=()=>store.set('match',M);
+ if(net){$('#nName').oninput=e=>{M.name=e.target.value.trim();save()};$('#nCode').oninput=e=>{joinCode=e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};$('#nCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#nJoin').click()}};
+  $('#nJoin').onclick=()=>{if(joinCode.length!==5){toast('รหัสห้องมี 5 ตัว');return $('#nCode').focus()}new NetMatch('guest',joinCode,find(M.d0))}}
+ $('#setupForm').onchange=e=>{const n=e.target.name,v=e.target.value;if(!n)return;if(n.startsWith('r_'))M.rules[n.slice(2)]=v;else M[n]=n==='hp'?+v:v;save();drawSetup();($(`input[name=${n}][value="${CSS.escape(v)}"]`)||$(`select[name=${n}]`))?.focus()};
+ $('#setupForm').onsubmit=e=>{e.preventDefault();if(net){if(!e0)new NetMatch('host',newCode(),find(M.d0))}else start(find(M.d0),find(M.d1))}}
+// ---------- เกม ----------
+const ZN={mon:['Monsters Zone','#ab6200'],trap:['Traps Zone','#56177f'],mag:['Equip and Magic Zone','#0c9a66']};
+const PL=[['deck','Deck','#ab6200'],['special','Special\nDeck','#a90000'],['gy','Grave\nyard','#7341c5'],['void','Void','#9a2fa8'],['bones','Bones','#d3aea3'],['removed','Remove','#5b5955']];
+function start(a,b){shut();const two=M.foe==='two';const names=two?['ผู้เล่น 1','ผู้เล่น 2']:['คุณ','บอท'];
+ Object.assign(S,{two,view:0,req:null,act:null,atk:null,acts:[],last:new Map,shown:0,names});
+ S.net=null;const bot={ask:async(g,p,r)=>{await sleep(350);return Bot.ask(g,p,r)},act:async(g,p)=>{await sleep(420);return Bot.act(g,p)}};
+ const hooks={ev:(t,d)=>onEv(g,t,d)};const g=new Game({decks:[a,b],hp:M.hp,cap:MODES[M.mode].cap,rules:M.rules,agents:[Human,two?Human:bot],names,hooks});S.g=g;if(two)S.view=g.cur;
+ $('#pv').innerHTML=`<img src="${full('back')}" alt="หลังการ์ด">`;go('game');render();g.play().catch(e=>{console.error(e);toast('เกมหยุดเพราะข้อผิดพลาด ลองเริ่มแมตช์ใหม่')})}
+async function turnTo(p){if(!S.two||S.view===p)return;hidePop();await new Promise(r=>modal(`<h2>ส่งจอให้${S.names[p]}</h2><p>การ์ดบนมือจะแสดงเมื่อกดพร้อม</p><div class="acts"><button class="btn go">พร้อม</button></div>`,{cls:'sm',bind:m=>m.querySelector('button').onclick=()=>{shut();r()}}));S.view=p;S.last=new Map;render()}
+const Human={
+ async act(g,p){await turnTo(p);return new Promise(r=>{S.acts=g.actions(p);S.act=a=>{if(a.run)a.i=S.acts.findIndex(x=>x.run===a.run);S.act=null;S.acts=[];S.atk=null;hidePop();r(a)};render()})},
+ async ask(g,p,r){await turnTo(p);
+  if(r.respond)return new Promise(res=>{modal(`<h2>${esc(r.title)}</h2><div class="duel"><img src="${full(r.attacker.id)}" alt="${esc(r.attacker.d.n)}"><span>โจมตี</span>${r.target?`<img src="${full(r.target.id)}" alt="${esc(r.target.d.n)}">`:`<span>${S.names[p]} HP ${g.P[p].hp}</span>`}</div><div class="resp">${r.opts.map((o,i)=>`<button class="btn${i===r.opts.length-1?'':' go'}" data-i="${i}">${esc(o)}</button>`).join('')}</div>`,{cls:'sm',bind:m=>m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{shut();res(+b.dataset.i)})})});
+  if(r.opts)return new Promise(res=>{S.req={r,pick:i=>{S.req=null;res(i)}};render()});
+  return new Promise(res=>{const done=v=>{S.req=null;if(!$('#modal').hidden)shut();render();res(v)};S.req={r,sel:[],done,open:true};
+   const here=r.cards.every(c=>['mon','trap','mag'].includes(c.zone))||(!r.can&&r.cards.every(c=>c.zone==='hand'&&c.owner===S.view));S.req.here=here;render();if(!here)pickModal()})}};
+const ready=q=>q.sel.length>=q.r.min&&(!q.r.valid||q.r.valid(q.sel))&&q.sel.length;
+function togglePick(c){const q=S.req,r=q.r;if(r.can&&!r.can(c)||!r.cards.includes(c))return;const i=q.sel.indexOf(c);if(i>=0)q.sel.splice(i,1);else{if(q.sel.length>=r.max){if(r.max===1)q.sel=[];else return}q.sel.push(c)}
+ if(q.here){if(r.max===1&&q.sel.length&&!r.ok)return q.done(q.sel);render()}else pickModal()}
+const skipBtn=r=>r.cancel?'<button class="btn sm" data-skip>ยกเลิก</button>':r.min===0?'<button class="btn sm" data-skip>ไม่ใช้</button>':'';
+function pickModal(){const q=S.req,r=q.r,sc=$('#modal .box')?.scrollTop||0;modal(`<h2>${esc(r.title)}</h2><div class="grid">${r.cards.map((c,i)=>`<button class="card${q.sel.includes(c)?' sel':''}${r.can&&!r.can(c)?' no':''}" data-i="${i}" aria-label="${esc(c.d.n)}"><img src="${full(c.id)}" alt=""></button>`).join('')}</div><div class="acts"><span class="sp">${r.note?esc(r.note(q.sel)):''}</span>${skipBtn(r)}<button class="btn go" data-ok${ready(q)?'':' disabled'}>${r.ok||'เลือก'}</button></div>`,{bind:m=>{m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>togglePick(r.cards[b.dataset.i]));m.querySelector('[data-ok]').onclick=()=>q.done(q.sel);const s=m.querySelector('[data-skip]');if(s)s.onclick=()=>q.done(r.cancel?null:[])}});$('#modal .box').scrollTop=sc}
+// ---------- วาดกระดาน ----------
+const hidden=c=>c.zone==='hand'?c.owner!==S.view:c.zone==='deck'||c.zone==='special'||c.zone==='trap'&&!c.up&&c.ctrl!==S.view;
+function cardEl(c){const g=S.g,h=hidden(c),q=S.req,cl=['card'];
+ if(q&&q.sel&&q.here){if(q.r.cards.includes(c))cl.push(q.sel.includes(c)?'sel':'tgt')}else if(S.atk){if(S.atk.attack.includes(c))cl.push('tgt');if(S.atk.card===c)cl.push('sel')}else if(S.acts.some(a=>a.card===c))cl.push('can');
+ if(c.zone==='mon'&&c.attacks&&c.ctrl===g.cur&&g.phase===3&&!S.acts.some(a=>a.card===c)||c.zone==='trap'&&!c.up&&!h)cl.push('done');
+ const a=g.atk(c),p=g.prot(c),x=(v,b)=>v>b?'up':v<b?'dn':'';
+ return`<button class="${cl.join(' ')}" data-uid="${c.uid}" aria-label="${h?'การ์ดคว่ำ':esc(c.d.n)+(c.zone==='mon'?` PROT ${p} ATK ${a}`:'')}"><img src="${img(h?'back':c.id)}" alt="" decoding="sync">${c.zone==='mon'?`<span class="st"><b class="${x(p,c.d.p)}">P${p}</b><b class="${x(a,c.d.a)}">A${a}</b></span>${g.equips(c)?'<i class="eq"></i>':''}`:''}</button>`}
+function halfHTML(p){const g=S.g,P=g.P[p],foe=p!==S.view;
+ const trk=(k,t,c,ic,max)=>`<div class="trk" style="--c:${c};--t:url(img/_${ic}.webp)"><b>${t}</b><div class="dots">${Array.from({length:18},(_,i)=>`<i class="${i<P[k]?'on':i>=max?'off':''}"></i>`).join('')}</div></div>`;
+ const pile=([z,t,c])=>{const a=P[z],top=a.at(-1),has=S.acts.some(x=>x.card.zone===z&&x.card.owner===p)||S.req?.r.draw&&p===S.view&&(z==='deck'||z==='special')&&a.length;return`<button class="pile${has?' can':''}" style="--c:${c}" data-pile="${p}-${z}" aria-label="${t.replace('\n',' ')} ${a.length} ใบ">${t}${top?`<img src="${img(z==='deck'||z==='special'?'back':top.id)}" alt="">`:''}${a.length?`<span class="cnt">${a.length}</span>`:''}</button>`};
+ const lane=(z,i)=>`<div class="lane">${P[z].map((c,j)=>`<div class="slot" style="--c:${ZN[z][1]}" data-slot="${p}-${z}-${j}">${c?cardEl(c):''}</div>`).join('')}<div class="zl">${P[z].every(c=>!c)||1?ZN[z][0]:''}</div></div><span></span>${pile(PL[i*2])}${pile(PL[i*2+1])}`;
+ return`<div class="half${foe?' foe':''}"><div class="wood"><div class="felt track" style="height:100%">${trk('hp','Hits Point','#4d0b07','HP',g.cap)}${trk('ct','Counter Point','#5c4700','CTPoint',18)}${trk('mana','Mana','#04405f','MP',18)}</div></div><div class="wood"><div class="felt zones">${lane('trap',0)}${lane('mon',1)}${lane('mag',2)}</div></div></div>`}
+const byUid=u=>{for(const P of S.g.P)for(const z of['mon','trap','mag','hand','gy','bones','void','removed'])for(const c of P[z])if(c&&c.uid===u)return c};
+const rectOf=c=>{const e=document.querySelector(`#game [data-uid="${c.uid}"]`)||document.querySelector(`[data-pile="${c.owner}-${c.zone}"]`)||(c.zone==='hand'?$('#whoO .bk'):null);return e?e.getBoundingClientRect():null};
+function render(){const g=S.g;if(!g||$('#game').hidden)return;const v=S.view,o=1-v,me=g.P[v],foe=g.P[o],fu=document.activeElement?.dataset?.uid,mine=!!S.act;
+ const who=(p,q)=>`<span>${S.names[p]}</span><i>${ic('HP')}${q.hp}/${g.cap}</i><i>${ic('CTPoint')}${q.ct}</i><i>${ic('MP')}${q.mana}</i><i>${ic('Bones')}${g.boneTotal(p)}</i><i>มือ ${q.hand.length}</i>`;
+ $('#whoO').innerHTML=who(o,foe)+`<span class="bk">${foe.hand.slice(0,12).map(()=>`<img src="${img('back')}" alt="">`).join('')}</span>`;$('#whoM').innerHTML=who(v,me);
+ $('#board').innerHTML=halfHTML(o)+halfHTML(v);$('#hand').innerHTML=me.hand.map(cardEl).join('');
+ $('#phases').className=g.cur===v?'':'foe';$('#phases').innerHTML=PHASES.map((n,i)=>`<li class="${i===g.phase&&g.turnNo?'on':''}"${i===g.phase?' aria-current="step"':''}>${n}</li>`).join('');
+ const nx=g.phase===2?(g.noFirst()?'Setup':'Battle'):g.phase===3?'Setup':'จบเทิร์น';$('#next').textContent=mine?'ไป '+nx:g.cur===v?'กำลังเล่น':'เทิร์นคู่แข่ง';if(nx==='จบเทิร์น'&&mine)$('#next').textContent=nx;$('#next').disabled=!mine;$('#endTurn').disabled=!mine||g.phase===4;
+ const q=S.req;let pr='';if(q?.r.opts)pr=`<span>${esc(q.r.title)}</span>${q.r.opts.map((t,i)=>`<button class="btn sm" data-opt="${i}">${esc(t)}</button>`).join('')}`;else if(q?.here)pr=`<span>${esc(q.r.title)}${q.r.note?' '+esc(q.r.note(q.sel)):''}</span>${q.r.max>1||q.r.ok?`<button class="btn sm go" data-ok${ready(q)?'':' disabled'}>${q.r.ok||'เลือก'}</button>`:''}${skipBtn(q.r)}`;else if(S.atk)pr=`<span>เลือกเป้าหมายให้ ${esc(S.atk.card.d.n)}</span><button class="btn sm" data-cancel>ยกเลิก</button>`;if(!pr&&S.net)pr=S.net.notice();$('#prompt').innerHTML=pr;
+ paintLog();if(fu)document.querySelector(`#game [data-uid="${fu}"]`)?.focus({preventScroll:true});
+ // การ์ดบินระหว่างโซน
+ const now=new Map;for(const P of g.P)for(const z of['deck','special','hand','gy','bones','void','removed','mon','trap','mag'])for(const c of P[z])if(c)now.set(c.uid,{k:c.zone+c.ctrl,c});
+ let n=0;for(const [u,x] of now){const r=x.c.zone==='deck'&&S.last.get(u)?.k===x.k?S.last.get(u).r:rectOf(x.c);x.r=r;const l=S.last.get(u);if(l&&l.k!==x.k&&l.r&&r&&n<14){n++;fly(hidden(x.c)?'back':x.c.id,l.r,r,x.c.uid)}}S.last=now}
+function fly(id,a,b,uid){if(still||!a.width)return;const e=document.createElement('img');e.src=img(id);e.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;border-radius:5px;object-fit:contain`;$('#fx').append(e);const t=document.querySelector(`#game [data-uid="${uid}"]`);if(t)t.style.opacity=0;
+ const end=()=>{e.remove();if(t)t.style.opacity=''};e.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`,transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}],{duration:300/S.speed,easing:'cubic-bezier(.2,.7,.2,1)'}).onfinish=end;setTimeout(end,500)}
+const logLi=x=>`<li class="p${x.who} ${x.t.startsWith('เทิร์น ')?'tn':''}">${esc(x.t)}</li>`;
+function paintLog(){const L=S.g.log,el=$('#log');if(S.shown>L.length||!S.shown)el.innerHTML='',S.shown=0;if(L.length>S.shown){el.insertAdjacentHTML('beforeend',L.slice(S.shown).map(logLi).join(''));S.shown=L.length;el.scrollTop=1e9}}
+function preview(c){if(!c||hidden(c))return;const g=S.g,f=c.zone==='mon';$('#pv').innerHTML=`<img src="${full(c.id)}" alt="${esc(c.d.n)}">${f?`<p class="s">ตอนนี้ PROT ${g.prot(c)} / ATK ${g.atk(c)}${g.pierce(c)?' · Piercing':''}${c.tDouble?' · โจมตี 2 ครั้ง':''}</p>`:''}<p>${c.d.th}</p>`}
+// ---------- แอนิเมชันตามเหตุการณ์ ----------
+function floatAt(r,t){if(!r)return;const e=document.createElement('div');e.className='ft2';e.textContent=t;e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height/2+'px';$('#fx').append(e);if(!still)e.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1)',opacity:1,offset:.2},{transform:'translateY(-30px)',opacity:0}],{duration:1000});setTimeout(()=>e.remove(),960)}
+const cen=r=>[r.left+r.width/2,r.top+r.height/2];
+async function onEv(g,t,d){if(S.g!==g)return g.over||(g.over=true),undefined;
+ if(t==='destroy'||t==='sacrifice'){render();for(const c of d.cards){const e=document.querySelector(`#game [data-uid="${c.uid}"]`);if(e&&!still)e.animate([{filter:'none'},{filter:t==='destroy'?'brightness(3) saturate(0)':'sepia(1) saturate(9) hue-rotate(-50deg)',transform:'scale(1.12)'}],{duration:260/S.speed})}return sleep(260)}
+ if(t==='fx'){render();floatAt(rectOf(d.card),d.text);return sleep(420)}
+ if(t==='draw'){render();return sleep(g.turnNo?260:110)}
+ if(t==='declare'||t==='strike'){render();const a=document.querySelector(`#game [data-uid="${d.card.uid}"]`),b=d.target?document.querySelector(`#game [data-uid="${d.target.uid}"]`):$(d.o===S.view?'#whoM':'#whoO');if(!a||!b)return;const ra=a.getBoundingClientRect(),[x,y]=cen(ra),[u,w]=cen(b.getBoundingClientRect());
+  if(t==='declare'){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','100%');s.setAttribute('height','100%');s.innerHTML=`<line x1="${x}" y1="${y}" x2="${u}" y2="${w}" stroke="#160a07" stroke-width="14" stroke-linecap="round"/><line x1="${x}" y1="${y}" x2="${u}" y2="${w}" stroke="#ff4a35" stroke-width="7" stroke-linecap="round"/><circle cx="${u}" cy="${w}" r="13" fill="#ff4a35" stroke="#160a07" stroke-width="4"/>`;$('#fx').append(s);await sleep(650);s.remove()}
+  else if(!still){const e=document.createElement('img');e.src=img(d.card.id);e.style.cssText=`left:${ra.left}px;top:${ra.top}px;width:${ra.width}px;border-radius:5px`;$('#fx').append(e);e.animate([{transform:'none'},{transform:`translate(${(u-x)*.85}px,${(w-y)*.85}px) scale(1.15)`,offset:.45},{transform:'none'}],{duration:380/S.speed,easing:'ease-in'});await sleep(360);e.remove()}return}
+ if(t==='hurt'){render();floatAt($(d.p===S.view?'#whoM':'#whoO').getBoundingClientRect(),`HP -${d.n}`);if(!still)$('#board').animate([{translate:'0'},{translate:'-9px'},{translate:'8px'},{translate:'0'}],{duration:260});return sleep(500)}
+ if(t==='cast'||t==='flip'){render();const e=document.createElement('img');e.src=full(d.card.id);e.alt='';e.style.cssText='left:50%;top:46%;height:min(56vh,460px);translate:-50% -50%;border-radius:12px;box-shadow:0 20px 60px #000';$('#fx').append(e);if(!still)e.animate([{transform:'scale(.5)',opacity:0},{transform:'none',opacity:1}],{duration:180});await sleep(850);e.remove();return}
+ if(t==='dice'){const pip=n=>{const m={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];return`<div class="die">${Array.from({length:9},(_,i)=>`<i class="${m.includes(i)?'d':''}"></i>`).join('')}</div>`};const show=r=>modal(`<h2>Test My Luck</h2><div class="dice">${[0,1].map(i=>`<div>${S.names[i]}${pip(r[i])}</div>`).join('')}</div>`,{cls:'sm'});if(!still)for(let i=0;i<7;i++){show([0,1].map(()=>1+Math.random()*6|0));await sleep(90)}show(d.r);await sleep(1300);shut();return}
+ if(t==='turn'){render();const b=document.createElement('div');b.className='ft2';b.style.cssText='left:50%;top:45%;font-size:34px;padding:16px 30px';b.textContent=isMe(d.p)?'เทิร์นของคุณ':`เทิร์นของ ${S.names[d.p]}`;$('#fx').append(b);await sleep(750);b.remove();return}
+ if(t==='over'){S.act=null;S.req=null;S.acts=[];S.atk=null;hidePop();render();const two=S.two,net=S.net;modal(`<p class="win">${two?S.names[d.w]+' ชนะ':isMe(d.w)?'คุณชนะ':'คุณแพ้'}</p><p style="text-align:center">${net&&net.why?esc(net.why)+' · ':''}จบในเทิร์นที่ ${g.turnNo} · HP ${g.P[0].hp} ต่อ ${g.P[1].hp}</p><div class="acts"><button class="btn" data-m>Main Menu</button><button class="btn go" data-r${net&&net.why?' disabled':''}>เล่นอีกครั้ง</button></div>`,{cls:'sm',bind:m=>{m.querySelector('[data-m]').onclick=()=>{net&&net.leave();S.g=null;shut();go('menu')};m.querySelector('[data-r]').onclick=()=>{if(net)return net.rematch(m.querySelector('[data-r]'));S.g=null;shut();go('setup')}}});return}
+ render();if(t==='phase')return sleep(d.i===5||d.i===1?160:60);if(t==='summon'||t==='set')return sleep(330);if(t==='move')return sleep(120)}
+// ---------- การควบคุม ----------
+function hidePop(){$('#pop').hidden=true;$('#pop').innerHTML=''}
+function cancelAtk(){if(S.atk){S.atk=null;render()}}
+function doAct(a,slot){hidePop();if(a.attack&&a.attack.length){S.atk=a;return render()}S.act({run:a.run,arg:a.attack?undefined:slot})}
+function popFor(c,rect,A,slot){preview(c);const small=innerWidth<=1020;if(!A.length&&!small)return hidePop();
+ $('#pop').innerHTML=A.map((a,i)=>`<button class="btn sm go" data-a="${i}">${esc(a.label)}</button>`).join('')+(small?'<button class="btn sm" data-v>ดูการ์ด</button>':'');const P=$('#pop');P.hidden=false;const w=P.offsetWidth,h=P.offsetHeight;P.style.left=Math.max(8,Math.min(innerWidth-w-8,rect.left+rect.width/2-w/2))+'px';P.style.top=(rect.top-h-8>8?rect.top-h-8:Math.min(innerHeight-h-8,rect.bottom+8))+'px';
+ P.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)doAct(A[b.dataset.a],slot);else{hidePop();zoom(c.d)}}}
+function pileView(p,z){const g=S.g,a=g.P[p][z],nm=PILES[z];if(z==='deck'||z==='special')return toast(`${nm}: เหลือ ${a.length} ใบ`);
+ const A=S.acts,show=()=>modal(`<h2>${nm} ของ${S.names[p]} (${a.length})</h2><div class="grid">${a.map((c,i)=>`<div><button class="card" data-i="${i}" aria-label="${esc(c.d.n)}"><img src="${full(c.id)}" alt=""></button>${A.filter(x=>x.card===c).map(x=>`<button class="btn sm go" style="white-space:normal;width:100%;margin-top:6px" data-a="${A.indexOf(x)}">${esc(x.label)}</button>`).join('')}</div>`).reverse().join('')||'<p>ยังไม่มีการ์ด</p>'}</div><div class="acts"><button class="btn" data-x>ปิด</button></div>`,{onClose:shut,bind:m=>{m.querySelector('[data-x]').onclick=shut;m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>zoom(a[b.dataset.i].d,show));m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const x=A[b.dataset.a];shut();if(S.act)doAct(x)})}});show()}
+let drag=null,noClick=false;
+$('#game').addEventListener('click',e=>{if(noClick){noClick=false;return}if(e.target.closest('#pop')||!S.g)return;const b=e.target.closest('button');
+ if(!b){hidePop();return}const q=S.req;
+ if(b.dataset.opt)return q.pick(+b.dataset.opt);if('ok'in b.dataset)return q.done(q.sel);if('skip'in b.dataset)return q.done(q.r.cancel?null:[]);if('cancel'in b.dataset)return cancelAtk();
+ if(b.dataset.pile){const [p,z]=b.dataset.pile.split('-');if(q?.r.draw&&+p===S.view&&(z==='deck'||z==='special'))return q.pick(z==='deck'?0:1);return pileView(+p,z)}
+ if(b.dataset.uid){const c=byUid(b.dataset.uid);if(!c)return;if(q?.here&&q.r.cards.includes(c))return togglePick(c);
+  if(S.atk){const a=S.atk;if(a.attack.includes(c))return S.act({run:a.run,arg:c});if(a.card===c)return cancelAtk();S.atk=null;render()}
+  popFor(c,b.getBoundingClientRect(),S.act?S.acts.filter(a=>a.card===c):[]);}});
+$('#game').addEventListener('pointerover',e=>{const b=e.target.closest('[data-uid]');if(b&&S.g&&e.pointerType==='mouse')preview(byUid(b.dataset.uid))});
+$('#game').addEventListener('pointerdown',e=>{noClick=false;const b=e.target.closest('[data-uid]');if(!b||!S.act||S.req||e.button)return;const c=byUid(b.dataset.uid),A=S.acts.filter(a=>a.card===c&&(a.zone||a.attack));if(!A.length||(c.zone!=='hand'&&e.pointerType!=='mouse'))return;drag={c,A,x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!drag)return;if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;hidePop();drag.el=document.createElement('img');drag.el.className='ghost2';drag.el.src=img(drag.c.id);document.body.append(drag.el);const zs=new Set(drag.A.map(a=>a.zone));$$('[data-slot]').forEach(s=>{const[p,z]=s.dataset.slot.split('-');if(+p===S.view&&zs.has(z)&&(z!=='mon'||!s.firstChild||drag.c.d.blood))s.classList.add('drop')});for(const a of drag.A)for(const t of a.attack||[])document.querySelector(`#game [data-uid="${t.uid}"]`)?.classList.add('tgt')}
+ drag.el.style.left=e.clientX+'px';drag.el.style.top=e.clientY+'px'});
+const endDrag=e=>{const d=drag;drag=null;if(!d?.el)return;d.el.remove();noClick=true;setTimeout(()=>noClick=false,0);if(!S.act)return;const at=document.elementFromPoint(e.clientX,e.clientY);render();if(e.type==='pointercancel')return;
+ const s=at?.closest('[data-slot]'),u=at?.closest('[data-uid]')?.dataset.uid,atk=d.A.find(a=>a.attack);
+ if(atk){if(!atk.attack.length){if(at?.closest('.half.foe,#whoO'))S.act({run:atk.run})}else{const t=atk.attack.find(x=>x.uid===u);if(t)S.act({run:atk.run,arg:t})}return}
+ if(!s)return;const[p,z,i]=s.dataset.slot.split('-');if(+p!==S.view)return;const A=d.A.filter(a=>a.zone===z);if(A.length===1)doAct(A[0],+i);else if(A.length)popFor(d.c,s.getBoundingClientRect(),A,+i)};
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+$('#next').onclick=()=>S.act?.('next');$('#endTurn').onclick=()=>S.act?.('end');
+$('#speed').onclick=()=>{S.speed=S.speed===1?2:1;store.set('speed',S.speed);$('#speed').textContent='x'+S.speed};$('#speed').textContent='x'+S.speed;$('#speed').setAttribute('aria-label','ความเร็วเกม');
+$('#logBtn').onclick=()=>modal(`<h2>บันทึกการเล่น</h2><ol style="font-size:15px">${S.g.log.map(logLi).reverse().join('')}</ol><div class="acts"><button class="btn" data-x>ปิด</button></div>`,{cls:'sm',onClose:shut,bind:m=>m.querySelector('[data-x]').onclick=shut});
+$('#quit').onclick=()=>{if(!S.req||S.req.here||S.req.r.opts)confirmBox('ออกจากแมตช์นี้?',()=>{const g=S.g;if(S.net)S.net.leave();S.g=null;if(g)g.over=true;S.act=S.req=null;go('menu')},'ออก')};
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{hidePop();if(S.g){S.last=new Map;render()}},120)});
+// ---------- ออนไลน์: สองเครื่องรันเกมชุดเดียวกัน ส่งหากันเฉพาะการตัดสินใจ ----------
+const onClaude=()=>!!window.claude?.use;
+const netHint=()=>`<p class="hint">${onClaude()?'เล่นบนหน้านี้: แชร์หน้านี้ให้เพื่อนด้วยการเชิญรายคน เพื่อนต้องล็อกอิน claude.ai แล้วใส่รหัสห้องเดียวกัน':'ทั้งสองคนต้องต่ออินเทอร์เน็ตและเปิดหน้านี้ค้างไว้ตลอดแมตช์'}</p>`;
+const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
+const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const stamp=g=>{let h=g.turnNo*31+g.phase;for(const p of g.P)for(const z of['hp','mana','ct','deck','special','hand','gy','bones','void','removed'])h=(h*33+(p[z].length??p[z]))|0;for(const p of g.P)for(const c of p.mon)h=(h*33+(c?+c.uid.slice(1):0))|0;return h};
+const NAME=n=>String(n||'').replace(/[^\p{L}\p{M}\p{N} _.!?-]/gu,'').trim().slice(0,16)||'ผู้เล่น';
+class NetMatch{
+ constructor(role,code,d){Object.assign(this,{role,code,me:{v:2,pid:Math.random().toString(36).slice(2,12),role,name:NAME(M.name),deck:{main:d.main,special:d.special},ack:0,base:0,mv:[],hb:0},peer:null,inq:[],gone:new Set,wait:null,seen:0,lost:false,gid:0});
+  if(role==='host')this.me.cfg={mode:M.mode,hp:M.hp,rules:{...M.rules}};this.lobby('กำลังเชื่อมต่อ');this.open()}
+ async open(){try{this.t=await openNet(this.code,this.role,s=>this.recv(s),e=>this.fail(e));if(this.closed)return this.t.close();this.push();this.hbT=setInterval(()=>{this.me.hb++;this.push();this.watch()},2500);if(!this.peer)this.lobby(this.role==='host'?'รอเพื่อนเข้าห้อง':'กำลังหาห้อง')}catch(e){this.fail(e.message)}}
+ push(){if(this.t&&!this.closed)this.t.put(JSON.parse(JSON.stringify(this.me)))}
+ lobby(t,x=''){if(S.net===this&&S.g||this.lt===t&&!$('#modal').hidden)return;this.lt=t;const link=!onClaude()&&location.protocol.startsWith('http')?location.href.split('#')[0]+'#room-'+this.code.toLowerCase():'';modal(`<h2>${this.role==='host'?'ห้องของคุณ':'เข้าห้อง'}</h2><p class="code">${esc(this.code)}</p><p class="mid" role="status">${esc(t)}</p>${x}<div class="acts">${this.role==='host'?`<button class="btn" data-c>${link?'คัดลอกลิงก์ห้อง':'คัดลอกรหัส'}</button>`:''}<button class="btn" data-x>ยกเลิก</button></div>`,{cls:'sm',bind:m=>{m.querySelector('[data-x]').onclick=()=>{this.leave();shut()};const c=m.querySelector('[data-c]');if(c)c.onclick=()=>{try{navigator.clipboard.writeText(link||this.code).then(()=>toast('คัดลอกแล้ว'),()=>toast(link||this.code))}catch{toast(link||this.code)}}}})}
+ fail(msg){if(this.closed)return;if(S.net===this&&S.g){toast(msg);return}this.leave();modal(`<h2>เชื่อมต่อไม่ได้</h2><p>${esc(msg)}</p><div class="acts"><button class="btn" data-x>ปิด</button></div>`,{cls:'sm',onClose:shut,bind:m=>m.querySelector('[data-x]').onclick=shut})}
+ recv(s){if(this.closed||!s||typeof s!=='object'||s.v!==2||s.role===this.role||typeof s.pid!=='string'||this.gone.has(s.pid))return;if(s.bye)this.gone.add(s.pid);
+  if(this.role==='host'){if(this.peer&&this.peer.pid!==s.pid)return;if(!this.peer){this.me.guest=s.pid}}
+  else{if(this.peer&&this.peer.pid!==s.pid)return;if(s.guest&&s.guest!==this.me.pid&&!this.gid)return this.fail('ห้องนี้มีผู้เล่นครบแล้ว')}
+  const first=!this.peer;this.peer=s;this.seen=Date.now();if(this.lost){this.lost=false;render()}
+  if(s.bye){if(S.net===this&&S.g){if(!S.g.over){this.why=`${NAME(s.name)} ออกจากแมตช์`;S.g.surrender(1-S.view)}else{const b=$('#modal [data-r]');if(b){b.disabled=true;b.textContent='คู่แข่งออกแล้ว'}}return}return this.role==='host'?(this.peer=null,delete this.me.guest,this.push(),this.lobby('เพื่อนออกจากห้อง กำลังรอคนใหม่')):this.fail('เจ้าของห้องปิดห้องแล้ว')}
+  if(this.role==='host'){if(first)this.push();if(!this.gid){const e=this.badDeck(s.deck,this.me.cfg.mode);if(e){this.lobby(`${NAME(s.name)} เข้าห้องแล้ว แต่เด็คยังใช้ไม่ได้: ${e}`);return}return this.begin()}
+   if(S.g?.over&&s.again===this.gid&&this.me.again===this.gid)return this.begin()}
+  else{if(!this.gid&&s.cfg&&MODES[s.cfg.mode]){const e=this.badDeck(this.me.deck,s.cfg.mode);if(e)return this.lobby(`ห้องนี้เป็น ${MODES[s.cfg.mode].name} เด็คของคุณยังใช้ไม่ได้: ${e}`)}
+   const st=s.start;if(st&&st.gid!==this.gid&&s.guest===this.me.pid)return this.launch(st)}
+  if(this.gid&&s.gid===this.gid)this.sync(s)}
+ badDeck(d,mode){try{return deckErrors(cleanDeck(d),mode).join(', ')}catch{return'อ่านเด็คไม่ได้'}}
+ begin(){this.launch({gid:(Math.random()*1e9|0)+1,seed:Math.random()*2**31|0,cfg:this.me.cfg,decks:[this.me.deck,this.peer.deck],names:[this.me.name,NAME(this.peer.name)]})}
+ launch(st){try{const c=st.cfg,m=MODES[c.mode],decks=st.decks.map(cleanDeck);if(!m||!m.hps.includes(c.hp)||decks.some(d=>deckErrors(d,c.mode).length))throw 0;
+   let names=st.names.map(NAME);if(names[0]===names[1])names=names.map((n,i)=>`${n} ${i+1}`);
+   this.gid=st.gid;this.inq=[];this.wait=null;this.why='';Object.assign(this.me,{gid:st.gid,ack:0,base:0,mv:[]});delete this.me.again;if(this.role==='host')this.me.start=st;this.push();
+   const my=this.role==='host'?0:1,rng=seeded(st.seed);shut();Object.assign(S,{two:false,net:this,view:my,req:null,act:null,atk:null,acts:[],last:new Map,shown:0,names});
+   const ag=[0,1].map(i=>i===my?this.local():this.remote());
+   const g=new Game({decks,hp:c.hp,cap:m.cap,rules:c.rules,agents:ag,names,rng,hooks:{ev:(t,d)=>onEv(g,t,d)}});S.g=g;$('#pv').innerHTML=`<img src="${full('back')}" alt="หลังการ์ด">`;go('game');render();g.play().catch(e=>{console.error(e);this.broken()});if(this.peer?.gid===this.gid)this.sync(this.peer)}catch(e){console.error(e);this.fail('ข้อมูลห้องไม่ถูกต้อง ลองสร้างห้องใหม่')}}
+ broken(){if(this.closed)return;const g=S.g;if(g)g.over=true;this.leave();S.act=S.req=null;S.g=null;modal('<h2>แมตช์หยุดกลางคัน</h2><p>เกมของสองเครื่องไม่ตรงกัน ให้รีเฟรชหน้าทั้งสองเครื่องแล้วสร้างห้องใหม่</p><div class="acts"><button class="btn" data-x>กลับ Main Menu</button></div>',{cls:'sm',bind:m=>m.querySelector('[data-x]').onclick=()=>{shut();go('menu')}})}
+ // ส่งรายการที่อีกฝ่ายยังไม่ยืนยันซ้ำทุกครั้ง ข้อความหายจึงไม่ทำให้เกมค้าง
+ sync(s){const a=Math.min(Math.max(+s.ack||0,this.me.base),this.me.base+this.me.mv.length);let ch=false;if(a>this.me.base){this.me.mv.splice(0,a-this.me.base);this.me.base=a;ch=true}
+  if(this.me.start&&this.me.start.gid===this.gid){delete this.me.start;ch=true}
+  if(Array.isArray(s.mv)){const skip=this.me.ack-(+s.base||0);if(skip>=0){const nw=s.mv.slice(skip);if(nw.length){this.inq.push(...nw);this.me.ack+=nw.length;ch=true}}}
+  if(ch)this.push();this.pump()}
+ pump(){if(this.wait&&this.inq.length){const w=this.wait;this.wait=null;w(this.inq.shift())}}
+ next(){return new Promise(r=>{this.wait=r;this.pump()})}
+ out(g,v){this.me.mv.push([this.st,v]);this.push()}
+ local(){return{act:async(g,p)=>{this.st=stamp(g);const a=await Human.act(g,p);if(g.over)return a;const v=typeof a==='string'?a:[a.i,a.arg==null?null:typeof a.arg==='number'?a.arg:a.arg.uid];this.out(g,v);return a},
+  ask:async(g,p,r)=>{this.st=stamp(g);const a=await Human.ask(g,p,r);if(!g.over)this.out(g,a==null?null:typeof a==='number'?a:a.map(c=>r.cards.indexOf(c)));return a}}}
+ async take(g,asking){this.asking=asking;render();const m=await this.next();this.asking=false;if(g.over)throw new GameOver;if(!Array.isArray(m)||m[0]!==stamp(g))throw Error('desync');return m[1]}
+ remote(){const bad=()=>{throw Error('bad move')};return{
+  act:async(g,p)=>{const v=await this.take(g,false);if(v==='next'||v==='end')return v;const a=Array.isArray(v)&&g.actions(p)[v[0]];if(!a)bad();let arg;if(a.attack){if(a.attack.length)arg=a.attack.find(c=>c.uid===v[1])||bad()}else if(v[1]!=null)arg=[0,1,2,3,4].includes(v[1])?v[1]:bad();return{run:a.run,arg}},
+  ask:async(g,p,r)=>{const v=await this.take(g,true);if(r.opts)return Number.isInteger(v)&&v>=0&&v<r.opts.length?v:bad();if(v===null)return r.cancel?null:bad();if(!Array.isArray(v)||new Set(v).size!==v.length)bad();const c=v.map(i=>r.cards[i]||bad());if(c.length<(r.cancel?0:r.min)||c.length>r.max||c.length&&(r.valid&&!r.valid(c)||r.can&&!c.every(r.can)))bad();return c}}}
+ watch(){const l=!!this.gid&&Date.now()-this.seen>12000;if(l!==this.lost){this.lost=l;render()}}
+ notice(){if(!S.g||S.g.over)return'';const n=esc(S.names[1-S.view]);return this.lost?`<span>ยังไม่มีสัญญาณจาก ${n} กำลังรอให้กลับมา</span>`:this.asking?`<span>รอ ${n} ตัดสินใจ</span>`:''}
+ rematch(b){this.me.again=this.gid;b.disabled=true;b.textContent='รอคู่แข่งตกลง';this.push();if(this.peer)this.recv(this.peer)}
+ leave(){if(this.closed)return;this.me.bye=1;this.push();this.closed=true;clearInterval(this.hbT);const t=this.t;setTimeout(()=>t&&t.close(),800);if(S.net===this)S.net=null}
+}
+addEventListener('pagehide',()=>{if(S.net)S.net.leave()});
+window.__S=S;route();
+}
