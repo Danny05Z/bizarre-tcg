@@ -99,3 +99,4 @@ aside{background:#1c0706dd;border-right:3px solid var(--black);padding:12px;disp
 .seg.tight label{flex-basis:100px}.seg.tight span{min-height:44px}.seg small{display:block;font-weight:500;font-size:14px}.lnk{border:0;background:none;padding:10px 0;min-height:44px;font-weight:700;text-decoration:underline;cursor:pointer;color:inherit}
 .lc>button{position:relative}.lc em{position:absolute;left:0;top:14%;background:var(--red);color:#fff;font-style:normal;font-weight:700;font-size:15px;padding:3px 12px;border:2px solid var(--black);border-left:0;border-radius:0 6px 6px 0}
 #bans{display:grid;grid-template-rows:auto auto minmax(0,1fr)}#bans .bar .sp{flex:1}.bn{padding:12px 16px;background:#1c0706cc;font-size:15px}.bn p{max-width:80ch}
+.step small,.row b small{display:block;font-weight:500;font-size:13px;line-height:1.15}

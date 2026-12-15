@@ -33,7 +33,10 @@ lego:{n:'Lego Brick',f:'Traps/Lego Brick',k:'t',ty:'Counter Trap',th:'เมื�
 baiter:{n:'Master Baiter',f:'Traps/Master Baiter',k:'t',ty:'Counter Trap',th:'หงายเพื่อยกเลิกการโจมตี · โดนประกาศโจมตีอีกครั้งตอนหงายอยู่: ทำลายใบนี้ แล้วลง Big Shark จากมือได้'},
 luck:{n:'Test My Luck',f:'Traps/Test My Luck',k:'t',ty:'Counter Trap',th:'ยกเลิกการโจมตี แล้วทุกคนทอย D6 ฝ่ายที่แต้มต่ำกว่าเสียการ์ดบนสนามทั้งหมด'}
 };
-for(const id in CARDS){const c=CARDS[id];if(c.alt){CARDS[id]={...CARDS[c.alt],f:c.f,alt:c.alt}}CARDS[id].id=id;CARDS[id].base=CARDS[id].alt||id}
+for(const id in CARDS){const c=CARDS[id];if(c.alt){CARDS[id]={...CARDS[c.alt],f:c.f,alt:c.alt}}CARDS[id].id=id}
+// ชื่อเดียวกัน = การ์ดใบเดียวกัน ต่างแค่ภาพ (นับจำนวน, ban list และเอฟเฟกต์ร่วมกัน)
+const ARTS={};for(const id in CARDS){const c=CARDS[id],k=c.n.trim().toLowerCase();(ARTS[k]??=[]).push(id);c.base=ARTS[k][0];if(c.base!==id)c.alt=c.base}
+const artsOf=d=>ARTS[d.n.trim().toLowerCase()];
 const isMon=d=>d.k==='m'||d.k==='s';
 const isFree=d=>isMon(d)&&!d.blood&&!d.bones;
 const maxCopies=d=>isFree(d)?5:3;
