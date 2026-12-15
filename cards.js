@@ -53,6 +53,6 @@ const STARTERS=[
 {id:'starter3',name:'OPDST Original (Ultimate)',main:{rabbit:4,micro:4,fatcat:4,cutest:2,notw:2,ant:3,unarmed:2,pocket:2,wheel:2,roomba:2,chef:1,bird:1,unexa:1,armed:1,maid:1,fish:1,shark:1,baiter:3,luck:1,hijack:1,buylow:1},special:{dog:2,eye:2}}];
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 function deckErrors(d,mode,fmt='ultimate',bans=BANS){const m=MODES[mode],e=[],n=sum(d.main),s=sum(d.special),by={};
- if(n<m.min)e.push(`Deck ขาดอีก ${m.min-n} ใบ`);if(n>m.max)e.push(`Deck เกิน ${n-m.max} ใบ`);if(s>m.smax)e.push(`Special Deck เกิน ${s-m.smax} ใบ`);
+ if(n<m.min)e.push(`${L('Deck ขาดอีก')} ${N(m.min-n)}`);if(n>m.max)e.push(`${L('Deck เกิน')} ${N(n-m.max)}`);if(s>m.smax)e.push(`${L('Special Deck เกิน')} ${N(s-m.smax)}`);
  for(const [id,q] of [...Object.entries(d.main),...Object.entries(d.special)]){const c=CARDS[id];by[c.base]=(by[c.base]||0)+q}
- for(const b in by){const l=limitOf(CARDS[b],fmt,bans);if(by[b]>l)e.push(l?`${CARDS[b].n} เกิน ${l} ใบ`:`${CARDS[b].n} ถูกแบนใน Standard`)}return e}
+ for(const b in by){const l=limitOf(CARDS[b],fmt,bans);if(by[b]>l)e.push(l?`${CARDS[b].n} ${L('เกิน')} ${N(l)}`:`${CARDS[b].n} ${L('ถูกแบนใน Standard')}`)}return e}
