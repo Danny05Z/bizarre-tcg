@@ -41,7 +41,7 @@ const MODES={normal:{name:'Normal match',min:40,max:60,smax:30,hps:[9,12,15,18],
 // Standard ใช้ ban list, Ultimate ปลดล็อกทุกใบ
 const FORMATS={standard:'Standard',ultimate:'Ultimate'};
 // จำนวนสูงสุดต่อเด็คใน Standard: 0 = แบน, 1 หรือ 2 = จำกัด, ไม่อยู่ในรายการ = ใส่ได้เต็มจำนวน
-const BANS={hijack:0,dog:1,pocket:1,lego:2};
+const BANS={hijack:1,dog:1,pocket:1,lego:2};
 const cleanBans=o=>{const r={};for(const id in o||{})if(Object.hasOwn(CARDS,id)&&!CARDS[id].alt){const n=o[id];if(Number.isInteger(n)&&n>=0&&n<maxCopies(CARDS[id]))r[id]=n}return r};
 const limitOf=(d,fmt,bans)=>fmt==='standard'&&bans&&bans[d.base]!=null?Math.min(maxCopies(d),bans[d.base]):maxCopies(d);
 const STARTERS=[
