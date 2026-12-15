@@ -26,6 +26,7 @@ shark:{n:'Big Shark',f:'Monsters/Big Shark',k:'m',el:'Water',ty:'Fish',p:4,a:4,b
 fish:{n:'Very Black Very Long Fish',f:'Monsters/Very Black Very Long Fish',k:'m',el:'Dark',ty:'Fish',p:3,a:5,blood:4,th:'โจมตี: PROT เป้าหมาย -1 · Quick-Skill: ทิ้ง 1 ใบเพื่อลด ATK มอนสเตอร์คู่แข่งทั้งหมด 1'},
 dog:{n:'.50Cal Boston Bot Dog',f:'Monsters/.50Cal Boston Bot Dog',k:'s',el:'Earth',ty:'Cyber',p:3,a:6,blood:5,pierce:1,th:'Piercing · Skill: ทำลายการ์ดบนสนาม 1 ใบ แล้วโจมตีไม่ได้ในเทิร์นนี้'},
 eye:{n:'Purple Eye',f:'Monsters/Purple Eye',k:'s',el:'Dark',ty:'Shadows',p:3,a:3,blood:5,th:'อัญเชิญ: ทำลายทุกใบบนสนาม ได้ +1/+1 ต่อทุก 2 ใบ · Skill: ส่ง Dark 1 ใบจากเด็คลง Graveyard · โจมตี: ต้องส่ง Dark ใน Graveyard ทั้งหมดไป Void'},
+clanker:{n:'Clanker Beyond The Clanker',f:'Monsters/Clanker Beyond The Clanker',k:'s',el:'Wind',ty:'Cyber',p:1,a:1,blood:6,th:'ได้ +1/+1 ต่อการ์ดชื่อ Bot หรือ Clanker บนสนาม Graveyard, Bones และ Void ของเรา · Skill (2 Mana ต่อใบ): เปลี่ยนชื่อการ์ดของเราเป็น Bot ในเทิร์นนี้ · กำลังจะถูกทำลาย: ส่ง Bot หรือ Clanker 2 ใบไป Remove เพื่อรอด'},
 buylow:{n:'Buy Low Sell High',f:'Magic/Buy low Sell High',k:'g',ty:'Normal Magic',th:'จั่ว 3 ใบ แล้วส่งจากมือลง Graveyard 1 ใบ และ Bones 1 ใบ'},
 hijack:{n:'Hijacker',f:'Magic/Hijacker',k:'g',ty:'Normal Magic',th:'จ่าย 2 Mana: ยึดมอนสเตอร์คู่แข่ง 1 ตัว'},
 rock:{n:'Throwable Rock',f:'Magic/Throwable Rock',k:'e',ty:'Equipments',th:'ติดตั้ง: ATK +1 · ส่งจากสนามลง Graveyard เพื่อทำลายมอนสเตอร์ 1 ตัว'},
@@ -50,7 +51,8 @@ const limitOf=(d,fmt,bans)=>fmt==='standard'&&bans&&bans[d.base]!=null?Math.min(
 const STARTERS=[
 {id:'starter1',name:'OPDST Starter',main:{rabbit:4,micro:4,fatcat:4,cutest:2,notw:2,ant:3,unarmed:2,pocket:1,wheel:2,roomba:2,chef:2,bird:1,unexa:1,armed:1,maid:1,fish:1,shark:1,baiter:3,luck:1,lego:1,buylow:1},special:{dog:1,eye:2}},
 {id:'starter2',name:'Priest and Friends',main:{gator:5,rabbit:5,micro:5,cutest2:3,albert:3,hr:2,priest2:3,maid2:1,ant:3,unarmed:2,rock:3,lego:2,buylow:3},special:{dog:1,eye:1}},
-{id:'starter3',name:'OPDST Original (Ultimate)',main:{rabbit:4,micro:4,fatcat:4,cutest:2,notw:2,ant:3,unarmed:2,pocket:2,wheel:2,roomba:2,chef:1,bird:1,unexa:1,armed:1,maid:1,fish:1,shark:1,baiter:3,luck:1,hijack:1,buylow:1},special:{dog:2,eye:2}}];
+{id:'starter3',name:'OPDST Original (Ultimate)',main:{rabbit:4,micro:4,fatcat:4,cutest:2,notw:2,ant:3,unarmed:2,pocket:2,wheel:2,roomba:2,chef:1,bird:1,unexa:1,armed:1,maid:1,fish:1,shark:1,baiter:3,luck:1,hijack:1,buylow:1},special:{dog:2,eye:2}},
+{id:'starter4',name:'Clanker Bots',main:{micro:5,rabbit:5,fatcat:5,gator:3,cutest:3,pocket:1,roomba:3,armed:3,unexa:3,maid:2,buylow:3,lego:2,baiter:2},special:{clanker:3,dog:1}}];
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 function deckErrors(d,mode,fmt='ultimate',bans=BANS){const m=MODES[mode],e=[],n=sum(d.main),s=sum(d.special),by={};
  if(n<m.min)e.push(`${L('Deck ขาดอีก')} ${N(m.min-n)}`);if(n>m.max)e.push(`${L('Deck เกิน')} ${N(n-m.max)}`);if(s>m.smax)e.push(`${L('Special Deck เกิน')} ${N(s-m.smax)}`);

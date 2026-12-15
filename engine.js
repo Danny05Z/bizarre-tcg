@@ -10,6 +10,8 @@ first:{t:'เทิร์นแรกของเกม',opts:{no:'ห้าม�
 comeback:{t:'Comeback ทุก 5 ดาเมจ',opts:{on:'เปิด',off:'ปิด|off'}},
 deckout:{t:'ต้องจั่วแต่ไม่มีการ์ดเหลือ',opts:{none:'ไม่แพ้ แค่จั่วไม่ได้',lose:'แพ้ทันที'}}};
 const cleanRules=r=>Object.fromEntries(Object.entries(RULES).map(([k,v])=>[k,r&&Object.hasOwn(v.opts,r[k])?r[k]:Object.keys(v.opts)[0]]));
+// ชื่อปัจจุบันของการ์ด (Skill ของ Clanker เปลี่ยนชื่อเป็น Bot ได้จนจบเทิร์น)
+const nameOf=c=>c.alias||c.d.n,isBot=c=>/\bBot\b/.test(nameOf(c)),isClank=c=>/\b(Bot|Clanker)\b/.test(nameOf(c));
 class GameOver extends Error{}
 class Game{
  constructor({decks,hp,cap,agents,names,hooks={},rng=Math.random,first,rules}){
@@ -28,10 +30,12 @@ class Game{
  mons(p){return this.P[p].mon.filter(Boolean)}
  field(p){const q=this.P[p];return[...q.mon,...q.mag,...q.trap].filter(Boolean)}
  free(p,z){return this.P[p][z].indexOf(null)}
- ants(p){return this.mons(p).filter(c=>/\bAnt\b/.test(c.d.n)).length}
+ ants(p){return this.mons(p).filter(c=>/\bAnt\b/.test(nameOf(c))).length}
  equips(c){return[0,1].flatMap(p=>this.P[p].mag.filter(e=>e&&e.equipTo===c)).length}
- atk(c){let a=c.d.a+c.tA+c.pA+c.bA;if(c.zone==='mon'){a+=this.equips(c);if(c.d.id==='ant'&&c.ctrl===this.cur&&this.phase>=2)a+=this.ants(c.ctrl)}return Math.max(0,a)}
- prot(c){return Math.max(0,c.d.p+c.tP+c.pP+c.bP)}
+ atk(c){let a=c.d.a+c.tA+c.pA+c.bA;if(c.zone==='mon'){a+=this.equips(c);if(c.d.id==='ant'&&c.ctrl===this.cur&&this.phase>=2)a+=this.ants(c.ctrl);if(c.d.base==='clanker')a+=this.clanks(c.ctrl).length}return Math.max(0,a)}
+ prot(c){return Math.max(0,c.d.p+c.tP+c.pP+c.bP+(c.zone==='mon'&&c.d.base==='clanker'?this.clanks(c.ctrl).length:0))}
+ mine(p){const q=this.P[p];return[...this.field(p),...q.gy,...q.bones,...q.void]}
+ clanks(p){return this.mine(p).filter(isClank)}
  pierce(c){return!!(c.d.pierce||c.tPierce)}
  val(c){return this.atk(c)*1.6+this.prot(c)+(this.pierce(c)?1:0)+(isFree(c.d)?0:.6)+({maid:1,priest:1.5,chef:1}[c.d.base]||0)}
  bloodOf(c){return c.d.base==='cutest'?2:c.d.base==='pocket'?3:1}
@@ -57,13 +61,19 @@ class Game{
    if(c.d.base==='pocket')this.queue.push(()=>this.pocket(c))}
   if(c.d.base==='bird'&&reason==='destroy'&&was==='mon')this.queue.push(()=>this.birdGift(ctrl))}
  async flush(){while(this.queue.length)await this.queue.shift()()}
- async pocket(me){const p=me.owner,q=this.P[p],cs=[...q.gy,...q.bones].filter(c=>c!==me&&isMon(c.d)&&/\bBot\b/.test(c.d.n));if(!cs.length)return;
+ async pocket(me){const p=me.owner,q=this.P[p],cs=[...q.gy,...q.bones].filter(c=>c!==me&&isMon(c.d)&&isBot(c));if(!cs.length)return;
   const [c]=await this.ask(p,{title:L('Pocket Bot: เลือก "Bot" 1 ใบขึ้นมือ'),cards:cs,min:0,max:1,score:c=>this.val(c)+1})||[];
   if(c){this.move(c,'hand');this.say(`${L('Pocket Bot นำ')} ${c.d.n} ${L('ขึ้นมือ')}`,p);await this.ev('move')}}
  async birdGift(p){const cs=this.mons(p);if(!cs.length)return;const [c]=await this.ask(p,{title:L('The Big White Bird: เลือกเพื่อน 1 ตัวรับ PROT +2'),cards:cs,min:0,max:1,score:c=>this.val(c)+1})||[];
   if(c){c.tP+=2;this.say(`${c.d.n} ${L('ได้ PROT +2')}`,p);await this.ev('fx',{card:c,text:'PROT +2'})}}
  async destroy(cs,by){cs=[].concat(cs).filter(c=>['mon','trap','mag'].includes(c.zone));if(!cs.length)return 0;
+  for(const c of cs.filter(c=>c.d.base==='clanker'))if(c.zone==='mon'&&await this.clankSave(c))cs=cs.filter(x=>x!==c);
+  cs=cs.filter(c=>['mon','trap','mag'].includes(c.zone));if(!cs.length)return 0;
   await this.ev('destroy',{cards:cs});for(const c of cs){if(!['mon','trap','mag'].includes(c.zone))continue;this.say(`${c.d.n} ${L('ถูกทำลาย')}${by?L(' โดย ')+by:''}`,c.ctrl);this.move(c,'gy','destroy')}await this.ev('move');return cs.length}
+ // Clanker: กำลังจะถูกทำลาย ส่ง Bot/Clanker ใบอื่น 2 ใบไป Remove เพื่อรอด
+ async clankSave(c){const p=c.ctrl,cs=this.clanks(p).filter(x=>x!==c);if(cs.length<2)return false;const cost=x=>x.zone==='mon'?this.val(x):x.zone==='void'?.1:.3;
+  const s=await this.ask(p,{title:L('Clanker กำลังจะถูกทำลาย: ส่ง Bot หรือ Clanker 2 ใบไป Remove เพื่อรอด?'),cards:cs,min:0,max:2,valid:s=>s.length===2,note:s=>`${s.length}/2`,ok:L('ตกลง'),ai:()=>{const t=[...cs].sort((a,b)=>cost(a)-cost(b)).slice(0,2);return t.reduce((v,x)=>v+cost(x),0)<this.val(c)?t:[]}});
+  if(!s||s.length!==2)return false;for(const x of s)this.move(x,'removed','effect');this.say(`${c.d.n} ${L('รอดจากการถูกทำลาย')}`,p);await this.ev('move');await this.ev('fx',{card:c,text:L('รอด')});return true}
  async draw(p,n=1,from='deck'){for(let i=0;i<n;i++){const q=this.P[p];if(!q[from].length)break;const c=q[from][q[from].length-1];this.move(c,'hand');await this.ev('draw',{p})}}
  // ---------- อัญเชิญ ----------
  async summon(c,p,{how,slot,mats=[]}){const q=this.P[p],from=c.zone;if(slot==null||q.mon[slot])slot=this.free(p,'mon');if(slot<0)return false;
@@ -82,8 +92,8 @@ class Game{
     if(g){this.move(g,'hand');this.say(`${L('Fat Cat นำ')} ${g.d.n} ${L('ขึ้นมือ')}`,p)}this.shuffle(q.deck);await this.ev('move')}}
   if(d==='roomba'&&this.once(q,'roombaA'))await this.popBackrow(p,'roombaA');
   if(d==='notw'&&this.once(q,'notw')){const cs=q.gy.filter(x=>!isMon(x.d));if(cs.length){const [t]=await this.ask(p,{title:L('Not A Waifu: เลือก Trap/Magic 1 ใบขึ้นมือ'),cards:cs,min:0,max:1,score:()=>1})||[];if(t){this.use(q,'notw');this.move(t,'hand');this.say(`${L('นำ')} ${t.d.n} ${L('ขึ้นมือ')}`,p);await this.ev('move')}}}
-  if(d==='unexa'&&how==='sacrifice')await this.search(p,L('Unexa AI Bot: เลือก "Bot" 1 ใบจากเด็ค'),x=>isMon(x.d)&&/\bBot\b/.test(x.d.n)&&x.d.base!=='unexa');
-  if(d==='albert'&&hand&&this.once(q,'albert')&&await this.search(p,L('Albert: เลือก "Doll" 1 ใบจากเด็ค'),x=>/\bDoll\b/.test(x.d.n)))this.use(q,'albert');
+  if(d==='unexa'&&how==='sacrifice')await this.search(p,L('Unexa AI Bot: เลือก "Bot" 1 ใบจากเด็ค'),x=>isMon(x.d)&&isBot(x)&&x.d.base!=='unexa');
+  if(d==='albert'&&hand&&this.once(q,'albert')&&await this.search(p,L('Albert: เลือก "Doll" 1 ใบจากเด็ค'),x=>/\bDoll\b/.test(nameOf(x))))this.use(q,'albert');
   if(d==='hr'&&this.once(q,'hr')){const t=[...q.deck,...q.hand,...q.gy,...q.void].find(x=>x.d.n==='IT Support Guy');if(t&&this.free(p,'mon')>=0){this.use(q,'hr');await this.summon(t,p,{how:'special'})}}
   if(d==='eye'){const n=await this.destroy([...this.field(opp),...this.field(p)].filter(x=>x.d.base!=='eye'),'Purple Eye');const k=Math.floor(n/2);if(k&&c.zone==='mon'){c.pA+=k;c.pP+=k;await this.ev('fx',{card:c,text:`+${k} / +${k}`})}}
   await this.flush();return true}
@@ -91,7 +101,7 @@ class Game{
   if(t){this.move(t,'hand');this.say(`${L('หยิบ')} ${t.d.n} ${L('จากเด็ค')}`,p)}this.shuffle(q.deck);await this.ev('move');return!!t}
  async popBackrow(p,key){const opp=this.P[1-p],cs=[...opp.trap,...opp.mag].filter(Boolean);if(!cs.length)return false;
   const [t]=await this.ask(p,{title:L('Roomba Bot: เลือก Trap/Magic ของคู่แข่งที่จะทำลาย'),cards:cs,min:0,max:1,score:()=>1})||[];if(!t)return false;this.use(this.P[p],key);await this.destroy(t,'Roomba Bot');return true}
- handVal(c){const d=c.d;return isMon(d)?d.a*1.2+d.p*.8+1:({buylow:4,hijack:6,rock:5,lego:5,baiter:4,luck:3}[d.base])}
+ handVal(c){const d=c.d;if(d.base==='clanker')return 1+2*(2+this.clanks(c.owner).length);return isMon(d)?d.a*1.2+d.p*.8+1:({buylow:4,hijack:6,rock:5,lego:5,baiter:4,luck:3}[d.base])}
  // ---------- เลือกเครื่องสังเวย ----------
  bestSac(p,need,exact){const m=this.mons(p);let best=null;for(let b=1;b<1<<m.length;b++){const s=m.filter((_,i)=>b>>i&1);if(exact?s.length!==exact:!this.sacOk(s,need))continue;const v=s.reduce((t,c)=>t+this.val(c)*(c.d.base==='cutest'||c.d.base==='pocket'?.3:isFree(c.d)?.5:1),0);if(!best||v<best.v)best={s,v}}return best}
  sacOk(s,need){const t=s.reduce((a,c)=>a+this.bloodOf(c),0);return t>=need&&s.every(c=>t-this.bloodOf(c)<need)}
@@ -109,7 +119,7 @@ class Game{
      const ok=s=>{const t=s.reduce((a,x)=>a+this.bonesOf(x),0);return t>=d.bones&&s.every(x=>t-this.bonesOf(x)<d.bones)};
      const s=await this.ask(p,{title:`${L('จ่าย')} ${d.bones} ${L('Bones (ย้ายไป Remove)')}`,cards:[...q.bones],min:1,max:d.bones,ok:L('จ่าย'),cancel:true,valid:ok,note:s=>`${s.reduce((a,x)=>a+this.bonesOf(x),0)}/${d.bones} Bones`,ai:()=>{const s=[];for(const x of[...q.bones].sort((a,b)=>this.bonesOf(a)-this.bonesOf(b))){s.push(x);if(s.reduce((a,y)=>a+this.bonesOf(y),0)>=d.bones)break}while(!ok(s)&&s.length)s.shift();return s}});if(!s||!s.length)return;
      for(const x of s)this.move(x,'removed');this.say(`${L('จ่าย')} ${d.bones} Bones`,p);await this.summon(c,p,{how:'normal',slot})},{zone:'mon'});
-    if(d.base==='armed'&&this.once(q,'armedFx')&&this.mons(p).some(m=>m.d.n==='Roomba Bot')){
+    if(d.base==='armed'&&this.once(q,'armedFx')&&this.mons(p).some(m=>nameOf(m)==='Roomba Bot')){
      add(c,L('ลงฟรี: สังเวย 1 ตัว'),()=>{const b=this.bestSac(p,0,1);return b&&b.v<3?5:-1},async slot=>{const s=await this.ask(p,{title:L('Armed Roomba Bot: สังเวยมอนสเตอร์ 1 ตัว'),cards:this.mons(p),min:1,max:1,cancel:true,ai:()=>this.bestSac(p,0,1).s});if(!s||!s.length)return;this.use(q,'armedFx');await this.sacrifice(s);await this.summon(c,p,{how:'special',slot})},{zone:'mon'});
      if(q.hand.length>2&&this.free(p,'mon')>=0)add(c,L('ลงฟรี: ทิ้ง 2 ใบ'),()=>q.hand.length>5?2:-1,async slot=>{const s=await this.ask(p,{title:L('ทิ้ง 2 ใบลง Graveyard'),cards:q.hand.filter(x=>x!==c),min:2,max:2,ok:L('ทิ้ง'),cancel:true,score:x=>20-this.handVal(x)});if(!s||!s.length)return;this.use(q,'armedFx');for(const x of s)this.move(x,'gy','discard');await this.ev('move');await this.summon(c,p,{how:'special',slot});await this.flush()},{zone:'mon'})}}
    if(d.k==='t'&&this.free(p,'trap')>=0)add(c,L('หมอบ Trap'),()=>4,async slot=>{if(slot==null||q.trap[slot])slot=this.free(p,'trap');this.detach(c);c.zone='trap';c.up=false;q.trap[slot]=c;this.say(L('หมอบ Trap 1 ใบ'),p);await this.ev('set',{card:c})},{zone:'trap'});
@@ -122,6 +132,8 @@ class Game{
   if(main||setup)for(const c of q.mag)if(c&&c.d.base==='rock'&&all().length)add(c,L('ขว้างหิน: ทำลาย 1 ตัว'),()=>this.mons(opp).some(x=>this.val(x)>=4)?6:-1,async()=>{const s=await this.ask(p,{title:L('เลือกมอนสเตอร์ที่จะทำลาย'),cards:all(),min:1,max:1,cancel:true,score:x=>foe(x)?this.val(x):-50});if(!s||!s.length)return;this.move(c,'gy');await this.destroy(s,'Throwable Rock');await this.flush()});
   if(main)for(const c of this.mons(p)){const b=c.d.base,ready=this.once(c,'skill');
    if(b==='dog'&&ready&&[...this.field(0),...this.field(1)].length>1)add(c,L('Skill: ทำลาย 1 ใบ'),()=>{const can=!this.noFirst()&&!c.attacks,best=Math.max(-1,...this.mons(opp).map(x=>this.val(x)));return best>=4||(!can&&this.field(opp).length)?6:-1},async()=>{const s=await this.ask(p,{title:L('.50Cal: เลือกการ์ด 1 ใบบนสนามที่จะทำลาย'),cards:[...this.field(opp),...this.field(p)],min:1,max:1,cancel:true,score:x=>foe(x)?(x.zone==='mon'?this.val(x):2):-50});if(!s||!s.length)return;this.use(c,'skill');c.noAttack=1;await this.destroy(s,c.d.n);await this.flush()});
+   if(b==='clanker'&&ready&&q.mana>=2){const cs=this.mine(p).filter(x=>!isClank(x));if(cs.length)add(c,L('Skill (2 Mana ต่อใบ): เปลี่ยนชื่อเป็น Bot'),()=>this.noFirst()||q.mana<4?-1:2.5,async()=>{const mx=Math.min(Math.floor(q.mana/2),cs.length);
+     const s=await this.ask(p,{title:L('Clanker: เลือกการ์ดที่จะเปลี่ยนชื่อเป็น Bot สูงสุด {0} ใบ (ใบละ 2 Mana)',mx),cards:cs,min:1,max:mx,cancel:true,ok:L('ตกลง'),note:s=>`${s.length*2} Mana`,score:()=>1});if(!s||!s.length)return;this.use(c,'skill');q.mana-=2*s.length;for(const x of s)x.alias='Bot';this.say(L('เปลี่ยนชื่อการ์ดเป็น Bot: {0}',s.map(x=>x.d.n).join(', ')),p);await this.ev('fx',{card:c,text:`+${s.length} / +${s.length}`})})}
    if(b==='chef'&&ready&&q.ct>=2)add(c,'Skill (2 Counter)',()=>this.mons(opp).some(x=>(x.d.blood||0)<=2)?6:-1,async()=>{const cs=all().filter(x=>(x.d.blood||0)<=2);const s=await this.ask(p,{title:L('Chef: เลือกมอนสเตอร์ไม่เกิน 2 Blood'),cards:cs,min:1,max:1,cancel:true,score:x=>foe(x)?this.val(x):-50});if(!s||!s.length)return;this.use(c,'skill');q.ct-=2;await this.destroy(s,'Chef');await this.search(p,L('เลือก Jerky 1 ใบ'),x=>/jerky/i.test(x.d.n));await this.flush()});
    if(b==='hr'&&ready&&q.ct>=2)add(c,'Skill (2 Counter)',()=>this.mons(opp).some(x=>!isFree(x.d))?6:-1,async()=>{const s=await this.ask(p,{title:L('H.R Guy: เลือกมอนสเตอร์ส่งกลับมือเจ้าของ'),cards:all(),min:1,max:1,cancel:true,score:x=>foe(x)?this.val(x):-50});if(!s||!s.length)return;this.use(c,'skill');q.ct-=2;this.move(s[0],'hand');this.say(`${s[0].d.n} ${L('กลับขึ้นมือ')}`,p);await this.ev('move')});
    if(b==='priest'&&ready&&q.mana>=2)add(c,'Skill (2 Mana): PROT -1',()=>this.mons(opp).some(x=>EVIL.includes(x.d.ty)&&this.prot(x))?4:-1,async()=>{this.use(c,'skill');q.mana-=2;for(const x of all())if(EVIL.includes(x.d.ty)){x.tP--;await this.ev('fx',{card:x,text:'PROT -1'})}this.say(L('Undead, Shadows, Spirit, Fiend ทุกตัว PROT -1'),p)});
@@ -130,7 +142,7 @@ class Game{
    if(b==='eye'&&ready&&q.deck.some(x=>isMon(x.d)&&x.d.el==='Dark'))add(c,L('Skill: ส่ง Dark ลง Graveyard'),()=>q.deck.length>3?5:-1,async()=>{const s=await this.ask(p,{title:L('เลือก Dark monster 1 ใบจากเด็คลง Graveyard'),cards:q.deck.filter(x=>isMon(x.d)&&x.d.el==='Dark'),min:1,max:1,cancel:true,score:x=>20-this.val(x)});if(!s||!s.length)return;this.use(c,'skill');this.move(s[0],'gy','effect');this.shuffle(q.deck);this.say(`${s[0].d.n} ${L('ลง Graveyard')}`,p);await this.ev('move');await this.flush()})}
   if(main){
    for(const c of q.gy)if(c.d.base==='unexa'&&this.once(c,'gy')&&this.mons(p).length>=2)add(c,L('Sacrifice Summon จาก Graveyard (2 ตัว)'),()=>{const b=this.bestSac(p,0,2);return b&&b.v<3.5?4:-1},async slot=>{const s=await this.ask(p,{title:L('Unexa AI Bot: สังเวย 2 ตัว'),cards:this.mons(p),min:2,max:2,ok:L('สังเวย'),cancel:true,ai:()=>this.bestSac(p,0,2).s});if(!s||!s.length)return;this.use(c,'gy');await this.sacrifice(s);await this.summon(c,p,{how:'sacrifice',slot,mats:s});await this.flush()});
-   if(this.once(q,'albertV')&&this.free(p,'mon')>=0){const dolls=x=>[...q.gy,...q.void].filter(y=>y!==x&&isMon(y.d)&&/\bDoll\b/.test(y.d.n)&&(y.d.blood||0)<=3);
+   if(this.once(q,'albertV')&&this.free(p,'mon')>=0){const dolls=x=>[...q.gy,...q.void].filter(y=>y!==x&&isMon(y.d)&&/\bDoll\b/.test(nameOf(y))&&(y.d.blood||0)<=3);
     for(const c of q.void)if(c.d.base==='albert'&&dolls(c).length)add(c,L('ส่งไป Remove เพื่อชุบ Doll'),()=>3,async()=>{const s=await this.ask(p,{title:L('Albert: เลือก Doll สูงสุด 2 ใบ (ใบแรกที่เลือกจะถูกอัญเชิญ)'),cards:dolls(c),min:1,max:2,ok:L('ตกลง'),cancel:true,score:()=>1});if(!s||!s.length)return;this.use(q,'albertV');this.move(c,'removed');for(const x of s.slice(1))this.move(x,'deck','effect',true);await this.summon(s[0],p,{how:'special'})})}
    if(this.once(q,'hrG')&&this.free(p,'mon')>=0&&this.field(p).some(x=>x.d.n==='The Tower'))for(const c of q.gy)if(c.d.base==='hr')add(c,L('Special Summon จาก Graveyard'),()=>5,async()=>{this.use(q,'hrG');await this.summon(c,p,{how:'special'})})}
   if(ph==='Battle'){for(const c of this.mons(p)){const t=this.targets(c);if(t)add(c,t.length?L('โจมตี'):L('โจมตีผู้เล่น'),()=>0,x=>this.attack(c,x),{attack:t})}}
@@ -158,7 +170,7 @@ class Game{
   if(!t&&this.mons(o).length){this.say(L('มีมอนสเตอร์มาขวาง การโจมตีตรงจบลง'),p);return}
   await this.ev('strike',{card:a,target:t,o});
   if(!t){if(this.atk(a)>0)await this.hurt(o,(this.rules.direct==='atk'?this.atk(a):1)+(this.pierce(a)?1:0));return}
-  if(this.atk(a)>this.prot(t)){const pc=this.pierce(a);await this.destroy(t,a.d.n);if(pc)await this.hurt(o,1);await this.flush()}
+  if(this.atk(a)>this.prot(t)){const pc=this.pierce(a),dead=await this.destroy(t,a.d.n);if(pc&&dead)await this.hurt(o,1);await this.flush()}
   else{this.say(`ATK ${this.atk(a)} ${L('ไม่เกิน PROT')} ${this.prot(t)} ${L('การโจมตีไร้ผล')}`,p);await this.ev('fx',{card:t,text:'Void'})}
   }finally{for(const x of[a,t])if(x){x.bA=0;x.bP=0}}await this.flush()}
  noFirst(){return this.turnNo<=1&&this.rules.first==='no'}
@@ -201,6 +213,7 @@ class Game{
   if(!this.skip){await this.setPhase(4);await this.loop(p)}
   this.skip=false;await this.setPhase(5);
   for(const x of[0,1])for(const c of this.mons(x))Object.assign(c,{tA:0,tP:0,attacks:0,tPierce:0,tDouble:0,tWeak:0,noAttack:0});
+  for(const q of this.P)for(const z of['mon','trap','mag',...Object.keys(PILES)])for(const c of q[z])if(c)delete c.alias;
   this.cur=o}
  async loop(p){for(;;){const a=await this.agents[p].act(this,p);if(this.over)throw new GameOver;if(a==='next')return;if(a==='end'){this.skip=true;return}await a.run(a.arg);await this.flush();await this.ev('move')}}
  async play(){try{await this.ev('start');for(const p of[0,1])await this.draw(p,5);for(;;)await this.turn()}catch(e){if(!(e instanceof GameOver))throw e}return this.winner}
