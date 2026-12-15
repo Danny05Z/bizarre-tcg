@@ -7,6 +7,7 @@ direct:{t:'ดาเมจโจมตีตรง',opts:{one:'1 HP (Piercing 2)
 mana:{t:'Mana ต้นเทิร์น',opts:{both:'ทั้งสองฝ่ายได้ 1',turn:'เฉพาะเจ้าของเทิร์นได้ 1'}},
 setup:{t:'Setup Phase',opts:{set:'หมอบ Trap ใช้ Magic/Equip',summon:'อัญเชิญมอนสเตอร์ได้ด้วย'}},
 first:{t:'เทิร์นแรกของเกม',opts:{no:'ห้ามโจมตี',yes:'โจมตีได้'}},
+comeback:{t:'Comeback ทุก 5 ดาเมจ',opts:{on:'เปิด',off:'ปิด|off'}},
 deckout:{t:'ต้องจั่วแต่ไม่มีการ์ดเหลือ',opts:{none:'ไม่แพ้ แค่จั่วไม่ได้',lose:'แพ้ทันที'}}};
 const cleanRules=r=>Object.fromEntries(Object.entries(RULES).map(([k,v])=>[k,r&&Object.hasOwn(v.opts,r[k])?r[k]:Object.keys(v.opts)[0]]));
 class GameOver extends Error{}
@@ -14,7 +15,7 @@ class Game{
  constructor({decks,hp,cap,agents,names,hooks={},rng=Math.random,first,rules}){
   this.rules=cleanRules(rules);
   Object.assign(this,{agents,names,hooks,rng,cap,over:false,turnNo:0,phase:0,log:[],queue:[],uid:0});
-  this.P=decks.map((d,i)=>{const p={i,hp,mana:0,ct:0,used:{},deck:[],special:[],hand:[],gy:[],bones:[],void:[],removed:[],mon:[null,null,null,null,null],trap:[null,null,null,null,null],mag:[null,null,null,null,null]};
+  this.P=decks.map((d,i)=>{const p={i,hp,mana:0,ct:0,dmg:0,used:{},deck:[],special:[],hand:[],gy:[],bones:[],void:[],removed:[],mon:[null,null,null,null,null],trap:[null,null,null,null,null],mag:[null,null,null,null,null]};
    for(const z of ['main','special'])for(const id in d[z])for(let q=0;q<d[z][id];q++)p[z==='main'?'deck':'special'].push(this.make(id,i,z==='main'?'deck':'special'));
    this.shuffle(p.deck);this.shuffle(p.special);return p});
   this.cur=first??(rng()<.5?0:1)}
@@ -174,7 +175,15 @@ class Game{
    if(i>=R.length)return;await R[i].run()}}
  async luck(c,o,st){c.up=true;st.neg=true;this.say(L('Test My Luck ยกเลิกการโจมตี'),o);await this.ev('flip',{card:c});let r;do{r=[0,1].map(()=>1+Math.floor(this.rng()*6));await this.ev('dice',{r})}while(r[0]===r[1]);
   const l=r[0]<r[1]?0:1;this.say(`${L('ทอยได้')} ${r[0]} ${L('ต่อ')} ${r[1]}: ${this.names[l]} ${L('เสียการ์ดทั้งสนาม')}`,l);await this.destroy(this.field(l).filter(x=>x!==c),'Test My Luck');if(c.zone==='trap')this.move(c,'gy');await this.ev('move');await this.flush()}
- async hurt(p,n){this.gain(p,'hp',-n);this.say(`${this.names[p]} ${L('เสีย')} ${n} HP`,p);await this.ev('hurt',{p,n});if(this.P[p].hp<=0)await this.finish(1-p)}
+ // Comeback: เสีย HP สะสมครบทุก 5 เลือกการ์ดไม่มีคอสต์ 5 ใบจากเด็ค คู่แข่งสุ่มหยิบ 2 ใบแบบไม่เห็นหน้าให้ขึ้นมือ
+ async comeback(p){const q=this.P[p],cs=q.deck.filter(c=>isFree(c.d)),need=Math.min(5,cs.length);if(!need)return;
+  const top=()=>[...cs].sort((a,b)=>this.handVal(b)-this.handVal(a)).slice(0,need);
+  const s=await this.ask(p,{title:L('Comeback: เลือกการ์ดไม่มีคอสต์ {0} ใบจากเด็ค',need),cards:cs,min:0,max:need,valid:s=>s.length===need,note:s=>`${s.length}/${need}`,ai:top});if(!s||!s.length)return;
+  this.say(`${this.names[p]} ${L('ใช้ Comeback')}`,p);const pool=[...s];this.shuffle(pool);let got=pool;
+  if(pool.length>2)got=await this.ask(1-p,{title:L('Comeback: สุ่มเลือก 2 ใบให้ {0}',this.names[p]),cards:pool,blind:true,min:2,max:2,ok:L('เลือก'),score:()=>0});
+  for(const c of got)this.move(c,'hand');this.shuffle(q.deck);this.say(`${this.names[p]}: ${L('Comeback {0} ขึ้นมือ',N(got.length))}`,p);await this.ev('move')}
+ async hurt(p,n){const q=this.P[p],lost=Math.min(q.hp,n),k=Math.floor(q.dmg/5);q.dmg+=lost;if(this.rules.comeback==='on')for(let i=k;i<Math.floor(q.dmg/5);i++)this.queue.push(()=>this.comeback(p));
+  this.gain(p,'hp',-n);this.say(`${this.names[p]} ${L('เสีย')} ${n} HP`,p);await this.ev('hurt',{p,n});if(this.P[p].hp<=0)await this.finish(1-p)}
  async finish(w){if(this.over)return;this.over=true;this.winner=w;this.say(`${this.names[w]} ${L('ชนะ')}`,w);await this.ev('over',{w});throw new GameOver}
  surrender(p){if(!this.over){this.over=true;this.winner=1-p;this.say(`${this.names[p]} ${L('ยอมแพ้')}`,p);this.hooks.ev&&this.hooks.ev('over',{w:1-p})}}
  // ---------- เทิร์น ----------
