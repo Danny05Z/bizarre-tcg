@@ -8,7 +8,7 @@ mana:{t:'Mana ต้นเทิร์น',opts:{both:'ทั้งสองฝ�
 setup:{t:'Setup Phase',opts:{set:'หมอบ Trap ใช้ Magic/Equip',summon:'อัญเชิญมอนสเตอร์ได้ด้วย'}},
 first:{t:'เทิร์นแรกของเกม',opts:{no:'ห้ามโจมตี',yes:'โจมตีได้'}},
 comeback:{t:'Comeback ทุก 5 ดาเมจ',opts:{on:'เปิด',off:'ปิด|off'}},
-deckout:{t:'ต้องจั่วแต่ไม่มีการ์ดเหลือ',opts:{none:'ไม่แพ้ แค่จั่วไม่ได้',lose:'แพ้ทันที'}}};
+emptydeck:{t:'เมื่อ Deck หมด',opts:{lose:'แพ้ (ไม่นับ Special Deck)',none:'ไม่แพ้'}}};
 const cleanRules=r=>Object.fromEntries(Object.entries(RULES).map(([k,v])=>[k,r&&Object.hasOwn(v.opts,r[k])?r[k]:Object.keys(v.opts)[0]]));
 // ชื่อปัจจุบันของการ์ด (Skill ของ Clanker เปลี่ยนชื่อเป็น Bot ได้จนจบเทิร์น)
 const nameOf=c=>c.alias||c.d.n,isBot=c=>/\bBot\b/.test(nameOf(c)),isClank=c=>/\b(Bot|Clanker)\b/.test(nameOf(c));
@@ -125,7 +125,7 @@ class Game{
      add(c,L('ลงฟรี: สังเวย 1 ตัว'),()=>{const b=this.bestSac(p,0,1);return b&&b.v<3?5:-1},async slot=>{const s=await this.ask(p,{title:L('Armed Roomba Bot: สังเวยมอนสเตอร์ 1 ตัว'),cards:this.mons(p),min:1,max:1,cancel:true,ai:()=>this.bestSac(p,0,1).s});if(!s||!s.length)return;this.use(q,'armedFx');await this.sacrifice(s);await this.summon(c,p,{how:'special',slot})},{zone:'mon'});
      if(q.hand.length>2&&this.free(p,'mon')>=0)add(c,L('ลงฟรี: ทิ้ง 2 ใบ'),()=>q.hand.length>5?2:-1,async slot=>{const s=await this.ask(p,{title:L('ทิ้ง 2 ใบลง Graveyard'),cards:q.hand.filter(x=>x!==c),min:2,max:2,ok:L('ทิ้ง'),cancel:true,score:x=>20-this.handVal(x)});if(!s||!s.length)return;this.use(q,'armedFx');for(const x of s)this.move(x,'gy','discard');await this.ev('move');await this.summon(c,p,{how:'special',slot});await this.flush()},{zone:'mon'})}}
    if(d.k==='t'&&this.free(p,'trap')>=0)add(c,L('หมอบ Trap'),()=>4,async slot=>{if(slot==null||q.trap[slot])slot=this.free(p,'trap');this.detach(c);c.zone='trap';c.up=false;q.trap[slot]=c;this.say(L('หมอบ Trap 1 ใบ'),p);await this.ev('set',{card:c})},{zone:'trap'});
-   if(d.base==='buylow'&&q.deck.length)add(c,L('ใช้ Magic'),()=>7,async()=>{await this.cast(c,p);await this.draw(p,3);
+   if(d.base==='buylow'&&q.deck.length)add(c,L('ใช้ Magic'),()=>this.rules.emptydeck==='lose'&&q.deck.length<8?-1:7,async()=>{await this.cast(c,p);await this.draw(p,3);
      for(const [z,t] of[['gy','Graveyard'],['bones','Bones']]){if(!q.hand.length)break;const s=await this.ask(p,{title:`${L('เลือก 1 ใบจากมือส่งไป')} ${t}`,cards:[...q.hand],min:1,max:1,score:x=>20-this.handVal(x)});this.move(s[0],z,'effect');await this.ev('move')}this.endCast(c);await this.ev('move');await this.flush()},{zone:'mag'});
    if(d.base==='hijack'&&q.mana>=2&&this.mons(opp).length&&this.free(p,'mon')>=0)add(c,L('ใช้ Magic (2 Mana)'),()=>Math.max(...this.mons(opp).map(x=>this.val(x)))>=3.5?8:-1,async()=>{const s=await this.ask(p,{title:L('Hijacker: เลือกมอนสเตอร์ที่จะยึด'),cards:this.mons(opp),min:1,max:1,cancel:true,score:x=>this.val(x)});if(!s||!s.length)return;
      await this.cast(c,p);q.mana-=2;const t=s[0];if(t.zone==='mon'){this.P[opp].mon[this.P[opp].mon.indexOf(t)]=null;t.ctrl=p;q.mon[this.free(p,'mon')]=t;this.say(`${L('ยึด')} ${t.d.n}`,p)}this.endCast(c);await this.ev('move')},{zone:'mag'});
@@ -213,8 +213,10 @@ class Game{
   for(const x of[0,1])if(x===p||this.rules.mana==='both')this.gain(x,'mana',1);await this.ev('move');
   for(const c of this.mons(p))if(c.d.base==='worker'){const i=await this.ask(p,{title:L('Underpaid Worker: เลือกสิ่งที่จะได้รับ'),opts:['+1 Mana','+1 Counter'],ai:()=>this.mons(p).some(x=>['chef','hr'].includes(x.d.base))&&q.ct<4?1:0});await this.paid(c,p,[['mana',1,'Mana'],['ct',1,'Counter']][i])}
   await this.setPhase(1);let from=q.deck.length?'deck':q.special.length?'special':null;
-  if(q.deck.length&&q.special.length)from=['deck','special'][await this.ask(p,{title:L('จั่วการ์ดจากกองไหน?'),draw:true,opts:[`Deck (${q.deck.length})`,`Special Deck (${q.special.length})`],ai:()=>!q.hand.some(c=>c.d.k==='s')&&this.turnNo>4&&this.rng()<.3?1:0})];
-  if(from)await this.draw(p,1,from);else if(this.rules.deckout==='lose'){this.say(`${this.names[p]} ${L('ไม่มีการ์ดให้จั่ว')}`,p);await this.finish(o)}
+  // Win Condition: เริ่ม Draw Phase โดย Deck หมด = แพ้ แม้ยังมี Special Deck
+  if(this.rules.emptydeck==='lose'&&!q.deck.length){this.why=L('Deck ของ {0} หมด',this.names[p]);this.say(this.why,p);await this.finish(o)}
+  if(q.deck.length&&q.special.length)from=['deck','special'][await this.ask(p,{title:L('จั่วการ์ดจากกองไหน?'),draw:true,opts:[`Deck (${q.deck.length})`,`Special Deck (${q.special.length})`],ai:()=>this.rules.emptydeck==='lose'&&q.deck.length<4?1:!q.hand.some(c=>c.d.k==='s')&&this.turnNo>4&&this.rng()<.3?1:0})];
+  if(from)await this.draw(p,1,from);
   await this.setPhase(2);
   for(const [b,res,key,t] of[['chef','ct','chefA','Counter'],['priest','mana','priestA','Mana'],['maid','mana','maidA','Mana']]){const c=this.mons(p).find(m=>m.d.base===b);if(c&&this.once(q,key)){this.use(q,key);this.gain(p,res,1);this.say(`${c.d.n}: ${t} +1`,p);await this.ev('fx',{card:c,text:`${t} +1`})}}
   const n=this.ants(o);if(n)for(const c of this.mons(o))if(c.d.base==='ant'){c.tP+=n;await this.ev('fx',{card:c,text:`PROT +${n}`})}
