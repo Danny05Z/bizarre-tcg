@@ -23,3 +23,28 @@ async function openNet(code,role,onState,onError){
   if(conn?.open){let seen=false;c.on('data',s=>{if(seen)return;seen=true;if(last?.guest===s?.pid){const o=conn;conn=c;try{o.close()}catch{}bind(c);c.send(last);onState(s)}else{c.send(last);setTimeout(()=>c.close(),500)}});return}bind(c)});
  else dial();
  return{put,close:()=>{closed=true;clearTimeout(retry);peer.destroy()}}}
+
+// ---------- ห้องสาธารณะ ----------
+// บน claude.ai ประกาศผ่าน presence ของหน้า, บนเว็บตัวเองไม่มีเซิร์ฟเวอร์กลาง จึงใช้ช่องประกาศ PUB_SLOTS ช่องบน PeerJS:
+// ห้องที่รอคนจะจองช่องว่างช่องแรก คนหาห้องต่อไปถามทุกช่อง
+const PUB_SLOTS=12,pubId=i=>'bizarre-tcg-pub-'+i;
+function advertise(info,onFull){let closed=false,stop=()=>{};const ad={close(){closed=true;stop()}};
+ if(window.claude?.use){(async()=>{const room=await window.claude.use('room');if(!room||closed)return;stop=()=>{room.presence({lob:null}).catch(()=>{})};await room.presence({lob:info});if(closed)stop()})().catch(()=>{});return ad}
+ if(!window.Peer)return ad;
+ const at=i=>{if(closed)return;if(i>PUB_SLOTS)return onFull();let up=false;const p=new Peer(pubId(i),window.TCG_PEER||{});stop=()=>p.destroy();
+  p.on('open',()=>{up=true});p.on('connection',c=>c.on('open',()=>c.send({lob:info})));
+  p.on('error',e=>{if(closed||up)return;p.destroy();e.type==='unavailable-id'?at(i+1):setTimeout(()=>at(i),4000)});
+  p.on('disconnected',()=>setTimeout(()=>{if(!closed&&up&&!p.destroyed&&p.disconnected)p.reconnect()},1500))};
+ at(1);return ad}
+function findRooms(onList,onState){let closed=false,stop=()=>{},scan=()=>{};
+ const NO=()=>onState('error');
+ if(window.claude?.use){(async()=>{const room=await Promise.race([window.claude.use('room'),new Promise(r=>setTimeout(()=>r(null),20000))]);if(closed)return;if(!room)return NO();
+  stop=room.onPeers(({peers})=>{onList(peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.lob).map(p=>p.presence.lob));onState('ready')},NO)})().catch(NO)}
+ else if(!window.Peer)setTimeout(NO,0);
+ else{const p=new Peer(window.TCG_PEER||{}),conns=new Map,rooms=new Map,emit=()=>{if(!closed)onList([...rooms.values()])};let tm,first;
+  scan=()=>{if(closed||!p.open)return;for(let i=1;i<=PUB_SLOTS;i++){const old=conns.get(i);if(old&&(old.open||Date.now()-old.t0<10000))continue;old?.close();const c=p.connect(pubId(i),{reliable:true,serialization:'json'});if(!c)continue;c.t0=Date.now();conns.set(i,c);
+   c.on('data',m=>{if(m?.lob){rooms.set(i,m.lob);emit()}});c.on('close',()=>{if(conns.get(i)!==c)return;conns.delete(i);if(rooms.delete(i))emit()})}};
+  p.on('open',()=>{scan();first??=setTimeout(()=>onState('ready'),3500);tm??=setInterval(scan,6000)});
+  p.on('error',e=>{if(e.type==='peer-unavailable'){const i=+(/pub-(\d+)/.exec(e.message)||[])[1],c=conns.get(i);if(c&&!c.open){conns.delete(i);c.close()}}else if(!p.open&&!closed)NO()});p.on('disconnected',()=>setTimeout(()=>{if(!closed&&!p.destroyed&&p.disconnected)p.reconnect()},1500));
+  stop=()=>{clearInterval(tm);clearTimeout(first);p.destroy()}}
+ return{scan:()=>scan(),close(){closed=true;stop()}}}
