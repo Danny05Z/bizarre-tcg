@@ -32,12 +32,15 @@ clanker:{n:'Clanker Beyond The Clanker',f:'Monsters/Clanker Beyond The Clanker',
 buylow:{n:'Buy Low Sell High',f:'Magic/Buy low Sell High',k:'g',ty:'Normal Magic',th:'จั่ว 3 ใบ แล้วส่งจากมือลง Graveyard 1 ใบ และ Bones 1 ใบ'},
 hijack:{n:'Hijacker',f:'Magic/Hijacker',k:'g',ty:'Normal Magic',th:'จ่าย 2 Mana: ยึดมอนสเตอร์คู่แข่ง 1 ตัว'},
 wild4:{n:'The Wild Draw Four (+4)',f:'Magic/The Wild Draw Four (+4)',k:'g',ty:'Normal Magic',th:'จ่าย 4 Mana แล้วเลือกสีลับ 1 สี คู่แข่งเดาได้ 2 ครั้ง · ถูกครั้งแรก: จั่วคนละ 2 ใบ · ถูกครั้งที่สอง: เราจั่ว 3 ใบ คู่แข่งจั่ว 1 ใบ · ไม่ถูกเลย: เราจั่ว 4 ใบ · จั่วจาก Deck หรือ Special Deck ก็ได้'},
+cookie:{n:'Cookies',f:'Magic/Cookies',k:'g',ty:'Consumable',th:'ทอย D6 แล้วเลือกรับ HP หรือ Mana เท่ากับแต้มที่ทอยได้'},
 rock:{n:'Throwable Rock',f:'Magic/Throwable Rock',k:'e',ty:'Equipments',th:'ติดตั้ง: ATK +1 · ส่งจากสนามลง Graveyard เพื่อทำลายมอนสเตอร์ 1 ตัว'},
 stick:{n:'Stick',f:'Magic/Stick',k:'e',ty:'Equipment',th:'ติดตั้ง: ATK +1 · จ่าย 1 Mana: ตัวที่ติดตั้งได้ ATK +1 เพิ่ม จนกว่าใบนี้จะออกจากสนาม ใช้ซ้ำได้'},
 chair:{n:'Plastic Chair',f:'Magic/Plastic Chair',k:'e',ty:'Equipment',th:'ติดตั้ง: ถ้ามอนสเตอร์ตัวนั้นกำลังจะถูกทำลาย ทำลายใบนี้แทน · จ่าย 2 Mana: ตัวที่ติดตั้งได้ PROT +2 จนจบเทิร์นคู่แข่ง ใช้ซ้ำได้'},
 lego:{n:'Lego Brick',f:'Traps/Lego Brick',k:'t',ty:'Counter Trap',th:'เมื่อมอนสเตอร์ประกาศโจมตี: ทำลายตัวนั้น'},
 baiter:{n:'Master Baiter',f:'Traps/Master Baiter',k:'t',ty:'Counter Trap',th:'หงายเพื่อยกเลิกการโจมตี · โดนประกาศโจมตีอีกครั้งตอนหงายอยู่: ทำลายใบนี้ แล้วลง Big Shark จากมือได้'},
-cookies:{n:'Cookies Box',f:'Traps/Cookies Box',k:'t',ty:'Counter Trap',th:'มอนสเตอร์ของเรากำลังจะถูกทำลายจากการต่อสู้: ตัวนั้นไม่ถูกทำลาย แล้วหยิบ Cookies หรือ Needles 1 ใบจากเด็ค (ยังไม่มีการ์ดสองใบนี้)'},
+cookies:{n:'Cookies Box',f:'Traps/Cookies Box',k:'t',ty:'Counter Trap',th:'มอนสเตอร์ของเรากำลังจะถูกทำลายจากการต่อสู้: ตัวนั้นไม่ถูกทำลาย แล้วหยิบ Cookies หรือ Needles 1 ใบจากเด็ค'},
+needles:{n:'The Needles',f:'Traps/The Needles',k:'t',ty:'Counter Trap',th:'คู่แข่งประกาศโจมตี: ส่งใบนี้ลง Graveyard แล้วมอนสเตอร์ทุกตัวบนสนามคู่แข่งมี PROT และ ATK เหลือครึ่งเดียว (ปัดลง) จนจบเทิร์นถัดไปของคู่แข่ง'},
+needles2:{n:'The Needles',f:'Traps/The Needles2',alt:'needles'},
 luck:{n:'Test My Luck',f:'Traps/Test My Luck',k:'t',ty:'Counter Trap',th:'ยกเลิกการโจมตี แล้วทุกคนทอย D6 ฝ่ายที่แต้มต่ำกว่าเสียการ์ดบนสนามทั้งหมด'}
 };
 for(const id in CARDS){const c=CARDS[id];if(c.alt){CARDS[id]={...CARDS[c.alt],f:c.f,alt:c.alt}}CARDS[id].id=id}
