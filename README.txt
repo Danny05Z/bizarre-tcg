@@ -1,4 +1,4 @@
-Bizarre TCG demo
+Bizarre TCG Early Access
 
 วิธีลงเว็บ
 1. แตก zip แล้วอัปโหลดไฟล์ทั้งหมดในโฟลเดอร์นี้ขึ้นโฮสต์ โดยให้ index.html อยู่ชั้นนอกสุด
