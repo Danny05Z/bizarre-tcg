@@ -36,6 +36,7 @@ cookie:{n:'Cookies',f:'Magic/Cookies',k:'g',ty:'Consumable',th:'ทอย D6 แ
 rock:{n:'Throwable Rock',f:'Magic/Throwable Rock',k:'e',ty:'Equipments',th:'ติดตั้ง: ATK +1 · ส่งจากสนามลง Graveyard เพื่อทำลายมอนสเตอร์ 1 ตัว'},
 stick:{n:'Stick',f:'Magic/Stick',k:'e',ty:'Equipment',th:'ติดตั้ง: ATK +1 · จ่าย 1 Mana: ตัวที่ติดตั้งได้ ATK +1 เพิ่ม จนกว่าใบนี้จะออกจากสนาม ใช้ซ้ำได้'},
 chair:{n:'Plastic Chair',f:'Magic/Plastic Chair',k:'e',ty:'Equipment',th:'ติดตั้ง: ถ้ามอนสเตอร์ตัวนั้นกำลังจะถูกทำลาย ทำลายใบนี้แทน · จ่าย 2 Mana: ตัวที่ติดตั้งได้ PROT +2 จนจบเทิร์นคู่แข่ง ใช้ซ้ำได้'},
+flare:{n:'.50 Cal Flare Gun',f:'Magic/.50 Cal Flare Gun',k:'e',ty:'Equipment',th:'ติดตั้ง: ATK ของมอนสเตอร์ตัวนั้นเป็น 99 จนกว่าใบนี้จะออกจากสนาม · ถ้าตัวที่ติดตั้งประกาศโจมตี หลังโจมตีจบตัวนั้นถูกทำลาย'},
 lego:{n:'Lego Brick',f:'Traps/Lego Brick',k:'t',ty:'Counter Trap',th:'เมื่อมอนสเตอร์ประกาศโจมตี: ทำลายตัวนั้น'},
 baiter:{n:'Master Baiter',f:'Traps/Master Baiter',k:'t',ty:'Counter Trap',th:'หงายเพื่อยกเลิกการโจมตี · โดนประกาศโจมตีอีกครั้งตอนหงายอยู่: ทำลายใบนี้ แล้วลง Big Shark จากมือได้'},
 cookies:{n:'Cookies Box',f:'Traps/Cookies Box',k:'t',ty:'Counter Trap',th:'มอนสเตอร์ของเรากำลังจะถูกทำลายจากการต่อสู้: ตัวนั้นไม่ถูกทำลาย แล้วหยิบ Cookies หรือ Needles 1 ใบจากเด็ค'},
