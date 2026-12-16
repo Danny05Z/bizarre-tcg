@@ -1,5 +1,6 @@
 const PHASES=['Standby','Draw','Main','Battle','Setup','End'];
 const PILES={deck:'Deck',special:'Special Deck',hand:'มือ',gy:'Graveyard',bones:'Bones',void:'Void',removed:'Remove'};
+const WILD=[['แดง','#c4161c'],['น้ำเงิน','#1a3fb0'],['เหลือง','#8a6a00'],['เขียว','#0b7a3b']];
 const EVIL=['Undead','Shadows','Spirit','Fiend'];
 // กติกาที่เลือกได้ในหน้าตั้งค่าแมตช์ (ตัวแรกของ opts = ค่าเริ่มต้น)
 const RULES={
@@ -103,7 +104,7 @@ class Game{
   if(t){this.move(t,'hand');this.say(`${L('หยิบ')} ${t.d.n} ${L('จากเด็ค')}`,p)}this.shuffle(q.deck);await this.ev('move');return!!t}
  async popBackrow(p,key){const opp=this.P[1-p],cs=[...opp.trap,...opp.mag].filter(Boolean);if(!cs.length)return false;
   const [t]=await this.ask(p,{title:L('Roomba Bot: เลือก Trap/Magic ของคู่แข่งที่จะทำลาย'),cards:cs,min:0,max:1,score:()=>1})||[];if(!t)return false;this.use(this.P[p],key);await this.destroy(t,'Roomba Bot');return true}
- handVal(c){const d=c.d;if(d.base==='clanker')return 1+2*(2+this.clanks(c.owner).length);return isMon(d)?d.a*1.2+d.p*.8+1:({buylow:4,hijack:6,rock:5,stick:4,cookies:4,lego:5,baiter:4,luck:3}[d.base])}
+ handVal(c){const d=c.d;if(d.base==='clanker')return 1+2*(2+this.clanks(c.owner).length);return isMon(d)?d.a*1.2+d.p*.8+1:({buylow:4,wild4:4,hijack:6,rock:5,stick:4,cookies:4,lego:5,baiter:4,luck:3}[d.base])}
  // ---------- เลือกเครื่องสังเวย ----------
  bestSac(p,need,exact){const m=this.mons(p);let best=null;for(let b=1;b<1<<m.length;b++){const s=m.filter((_,i)=>b>>i&1);if(exact?s.length!==exact:!this.sacOk(s,need))continue;const v=s.reduce((t,c)=>t+this.val(c)*(c.d.base==='cutest'||c.d.base==='pocket'?.3:isFree(c.d)?.5:1),0);if(!best||v<best.v)best={s,v}}return best}
  sacOk(s,need){const t=s.reduce((a,c)=>a+this.bloodOf(c),0);return t>=need&&s.every(c=>t-this.bloodOf(c)<need)}
@@ -127,6 +128,7 @@ class Game{
    if(d.k==='t'&&this.free(p,'trap')>=0)add(c,L('หมอบ Trap'),()=>4,async slot=>{if(slot==null||q.trap[slot])slot=this.free(p,'trap');this.detach(c);c.zone='trap';c.up=false;q.trap[slot]=c;this.say(L('หมอบ Trap 1 ใบ'),p);await this.ev('set',{card:c})},{zone:'trap'});
    if(d.base==='buylow'&&q.deck.length)add(c,L('ใช้ Magic'),()=>this.rules.emptydeck==='lose'&&q.deck.length<8?-1:7,async()=>{await this.cast(c,p);await this.draw(p,3);
      for(const [z,t] of[['gy','Graveyard'],['bones','Bones']]){if(!q.hand.length)break;const s=await this.ask(p,{title:`${L('เลือก 1 ใบจากมือส่งไป')} ${t}`,cards:[...q.hand],min:1,max:1,score:x=>20-this.handVal(x)});this.move(s[0],z,'effect');await this.ev('move')}this.endCast(c);await this.ev('move');await this.flush()},{zone:'mag'});
+   if(d.base==='wild4'&&q.mana>=4)add(c,L('ใช้ Magic (4 Mana)'),()=>q.hand.length>7||this.rules.emptydeck==='lose'&&q.deck.length+q.special.length<8?-1:5,async()=>{await this.cast(c,p);q.mana-=4;await this.wild4(p);this.endCast(c);await this.ev('move');await this.flush()},{zone:'mag'});
    if(d.base==='hijack'&&q.mana>=2&&this.mons(opp).length&&this.free(p,'mon')>=0)add(c,L('ใช้ Magic (2 Mana)'),()=>Math.max(...this.mons(opp).map(x=>this.val(x)))>=3.5?8:-1,async()=>{const s=await this.ask(p,{title:L('Hijacker: เลือกมอนสเตอร์ที่จะยึด'),cards:this.mons(opp),min:1,max:1,cancel:true,score:x=>this.val(x)});if(!s||!s.length)return;
      await this.cast(c,p);q.mana-=2;const t=s[0];if(t.zone==='mon'){this.P[opp].mon[this.P[opp].mon.indexOf(t)]=null;t.ctrl=p;q.mon[this.free(p,'mon')]=t;this.say(`${L('ยึด')} ${t.d.n}`,p)}this.endCast(c);await this.ev('move')},{zone:'mag'});
    if(d.k==='e'&&this.free(p,'mag')>=0&&all().length)add(c,L('ติดตั้ง Equip'),()=>this.mons(p).length||d.base==='rock'&&this.mons(opp).some(x=>this.val(x)>3)?3.5:-1,async slot=>{const s=await this.ask(p,{title:L('{0}: เลือกมอนสเตอร์รับ ATK +1',d.n),cards:all(),min:1,max:1,cancel:true,score:x=>(foe(x)?-50:0)+this.atk(x)});if(!s||!s.length)return;
@@ -156,6 +158,16 @@ class Game{
    const s=await this.ask(p,{title:`${c.d.n}: ${L('ทิ้งการ์ด 1 ใบ')}`,cards:[...q.hand],min:1,max:1,cancel:true,score:x=>20-this.handVal(x)});if(!s||!s.length)return;this.use(c,'quick');this.move(s[0],'gy','discard');
    if(b==='shark'){c.tA+=2;c.tP+=2;await this.ev('fx',{card:c,text:'+2 / +2'})}else for(const m of this.mons(1-p)){m.tA--;await this.ev('fx',{card:m,text:'ATK -1'})}
    this.say(`${c.d.n} ${L('ใช้ Quick-Skill')}`,p);await this.flush()}})}return R}
+ // The Wild Draw Four: เลือกสีลับ คู่แข่งเดา 2 ครั้ง แล้วจั่วตามผล
+ async wild4(p){const o=1-p,N4=[0,1,2,3],pick=(who,title,ids)=>this.ask(who,{title,opts:ids.map(i=>L(WILD[i][0])),sw:ids.map(i=>WILD[i][1]),ai:()=>Math.floor(Math.random()*ids.length)}).then(i=>ids[i]);
+  const col=await pick(p,L('The Wild Draw Four: เลือกสีลับ คู่แข่งจะไม่เห็น'),N4);this.say(`${this.names[p]} ${L('เลือกสีแล้ว')}`,p);
+  const a=await pick(o,L('เดาสีที่ {0} เลือก (ครั้งที่ 1 จาก 2)',this.names[p]),N4);let me=4,foe=0;
+  if(a===col){me=2;foe=2}else{this.say(L('{0} เดาสี{1} ไม่ถูก',this.names[o],L(WILD[a][0])),o);const b=await pick(o,L('ไม่ถูก เดาอีกครั้ง (ครั้งที่ 2 จาก 2)'),N4.filter(i=>i!==a));if(b===col){me=3;foe=1}else this.say(L('{0} เดาสี{1} ไม่ถูก',this.names[o],L(WILD[b][0])),o)}
+  this.say(L('เฉลย: สี{0}',L(WILD[col][0])),p);await this.drawAny(p,me);if(foe)await this.drawAny(o,foe)}
+ // จั่ว n ใบ เลือกกองได้ทีละใบ หรือหยุดก่อนครบ
+ async drawAny(p,n){const q=this.P[p];for(let i=1;i<=n;i++){const z=['deck','special'].filter(x=>q[x].length);if(!z.length)return;const low=this.rules.emptydeck==='lose'&&q.deck.length<6;
+   const k=await this.ask(p,{title:L('จั่วใบที่ {0} จาก {1}: เลือกกอง',i,n),draw:z.length===2,opts:[...z.map(x=>`${PILES[x]} (${q[x].length})`),L('หยุดจั่ว')],ai:()=>{const s=z.indexOf('special');if(s>=0&&(low||i>1&&!q.hand.some(c=>c.d.k==='s')))return s;return low?z.length:0}});
+   if(k>=z.length)return;await this.draw(p,1,z[k]);this.say(`${this.names[p]} ${L('จั่ว 1 ใบจาก {0}',PILES[z[k]])}`,p)}}
  async cast(c,p){this.detach(c);c.zone='cast';this.say(`${L('ใช้')} ${c.d.n}`,p);await this.ev('cast',{card:c})}
  endCast(c){this.move(c,'gy','effect')}
  // ---------- การต่อสู้ ----------

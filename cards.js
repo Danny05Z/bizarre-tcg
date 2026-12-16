@@ -30,6 +30,7 @@ eye:{n:'Purple Eye',f:'Monsters/Purple Eye',k:'s',el:'Dark',ty:'Shadows',p:3,a:3
 clanker:{n:'Clanker Beyond The Clanker',f:'Monsters/Clanker Beyond The Clanker',k:'s',el:'Wind',ty:'Cyber',p:1,a:1,blood:6,th:'ได้ +1/+1 ต่อการ์ดชื่อ Bot หรือ Clanker บนสนาม Graveyard, Bones และ Void ของเรา · Skill (2 Mana ต่อใบ): เปลี่ยนชื่อการ์ดของเราเป็น Bot ในเทิร์นนี้ · กำลังจะถูกทำลาย: ส่ง Bot หรือ Clanker 2 ใบไป Remove เพื่อรอด'},
 buylow:{n:'Buy Low Sell High',f:'Magic/Buy low Sell High',k:'g',ty:'Normal Magic',th:'จั่ว 3 ใบ แล้วส่งจากมือลง Graveyard 1 ใบ และ Bones 1 ใบ'},
 hijack:{n:'Hijacker',f:'Magic/Hijacker',k:'g',ty:'Normal Magic',th:'จ่าย 2 Mana: ยึดมอนสเตอร์คู่แข่ง 1 ตัว'},
+wild4:{n:'The Wild Draw Four (+4)',f:'Magic/The Wild Draw Four (+4)',k:'g',ty:'Normal Magic',th:'จ่าย 4 Mana แล้วเลือกสีลับ 1 สี คู่แข่งเดาได้ 2 ครั้ง · ถูกครั้งแรก: จั่วคนละ 2 ใบ · ถูกครั้งที่สอง: เราจั่ว 3 ใบ คู่แข่งจั่ว 1 ใบ · ไม่ถูกเลย: เราจั่ว 4 ใบ · จั่วจาก Deck หรือ Special Deck ก็ได้'},
 rock:{n:'Throwable Rock',f:'Magic/Throwable Rock',k:'e',ty:'Equipments',th:'ติดตั้ง: ATK +1 · ส่งจากสนามลง Graveyard เพื่อทำลายมอนสเตอร์ 1 ตัว'},
 stick:{n:'Stick',f:'Magic/Stick',k:'e',ty:'Equipment',th:'ติดตั้ง: ATK +1 · จ่าย 1 Mana: ตัวที่ติดตั้งได้ ATK +1 เพิ่ม จนกว่าใบนี้จะออกจากสนาม ใช้ซ้ำได้'},
 lego:{n:'Lego Brick',f:'Traps/Lego Brick',k:'t',ty:'Counter Trap',th:'เมื่อมอนสเตอร์ประกาศโจมตี: ทำลายตัวนั้น'},
@@ -44,7 +45,7 @@ const artsOf=d=>ARTS[d.n.trim().toLowerCase()];
 const isMon=d=>d.k==='m'||d.k==='s';
 const isFree=d=>isMon(d)&&!d.blood&&!d.bones;
 const maxCopies=d=>isFree(d)?5:3;
-const MODES={normal:{name:'Normal match',min:40,max:60,smax:30,hps:[9,12,15,18],cap:18},quick:{name:'Quick match',min:25,max:60,smax:12,hps:[6],cap:6}};
+const MODES={normal:{name:'Normal match',min:40,max:60,smax:30,hps:[9,12,15,18],cap:18},quick:{name:'Quick match',min:20,max:40,smax:12,hps:[6],cap:6}};
 // Standard ใช้ ban list, Ultimate ปลดล็อกทุกใบ
 const FORMATS={standard:'Standard',ultimate:'Ultimate'};
 // จำนวนสูงสุดต่อเด็คใน Standard: 0 = แบน, 1 หรือ 2 = จำกัด, ไม่อยู่ในรายการ = ใส่ได้เต็มจำนวน
