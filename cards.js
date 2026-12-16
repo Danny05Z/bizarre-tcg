@@ -11,6 +11,7 @@ wheel:{n:'Wheelchair Spirit',f:'Monsters/Wheelchair Spirit',k:'m',el:'Wind',ty:'
 roomba:{n:'Roomba Bot',f:'Monsters/Roomba Bot',k:'m',el:'Wind',ty:'Cyber',p:1,a:1,blood:1,th:'อัญเชิญ: ทำลาย Trap/Magic คู่แข่ง 1 ใบ · Skill: สังเวยตัวเองเพื่อทำลายอีก 1 ใบ'},
 chef:{n:'Chef',f:'Monsters/Chef',k:'m',el:'Fire',ty:'Human',p:1,a:2,blood:1,th:'เริ่ม Main: Counter +1 · Skill (2 Counter): ทำลายมอนสเตอร์ที่ใช้ไม่เกิน 2 Blood แล้วหยิบ Jerky จากเด็ค (ยังไม่มีการ์ด Jerky)'},
 albert:{n:'The Joyful Doll: Albert',f:'Monsters/The Joyful Doll Albert',k:'m',el:'Dark',ty:'Fairy',p:2,a:0,blood:1,th:'ลงจากมือ: หยิบ "Doll" 1 ใบจากเด็ค · อยู่ใน Void: ส่งใบนี้ไป Remove เพื่อชุบ Doll จาก Graveyard/Void'},
+worker:{n:'Underpaid Worker',f:'Monsters/Underpaid Worker',k:'m',el:'Dark',ty:'Human',p:1,a:1,blood:1,th:'อัญเชิญ: เลือกรับ 1 HP, 2 Mana หรือ 2 Counter · Standby ของเรา: เลือกรับ 1 Mana หรือ 1 Counter'},
 armed:{n:'Armed Roomba Bot',f:'Monsters/Armed Roomba Bot',k:'m',el:'Wind',ty:'Cyber',p:1,a:2,blood:2,th:'อัญเชิญ: ATK +1 และได้ Piercing ในเทิร์นนี้ · มี Roomba Bot: สังเวย 1 ตัวหรือทิ้ง 2 ใบเพื่อลงโดยไม่จ่ายคอสต์'},
 unexa:{n:'Unexa AI Bot',f:'Monsters/Unexa AI Bot',k:'m',el:'Dark',ty:'Cyber',p:2,a:2,blood:2,th:'Sacrifice Summon: หยิบ "Bot" 1 ใบจากเด็ค · อยู่ใน Graveyard: สังเวย 2 ตัวเพื่อกลับมา'},
 bird:{n:'The Big White Bird',f:'Monsters/The Big White Bird',k:'m',el:'Light',ty:'Wing Beast',p:3,a:0,blood:2,th:'คู่แข่งต้องโจมตีนกตัวนี้ก่อน · ถูกทำลาย: เพื่อน 1 ตัวได้ PROT +2 ในเทิร์นนี้'},
@@ -30,8 +31,10 @@ clanker:{n:'Clanker Beyond The Clanker',f:'Monsters/Clanker Beyond The Clanker',
 buylow:{n:'Buy Low Sell High',f:'Magic/Buy low Sell High',k:'g',ty:'Normal Magic',th:'จั่ว 3 ใบ แล้วส่งจากมือลง Graveyard 1 ใบ และ Bones 1 ใบ'},
 hijack:{n:'Hijacker',f:'Magic/Hijacker',k:'g',ty:'Normal Magic',th:'จ่าย 2 Mana: ยึดมอนสเตอร์คู่แข่ง 1 ตัว'},
 rock:{n:'Throwable Rock',f:'Magic/Throwable Rock',k:'e',ty:'Equipments',th:'ติดตั้ง: ATK +1 · ส่งจากสนามลง Graveyard เพื่อทำลายมอนสเตอร์ 1 ตัว'},
+stick:{n:'Stick',f:'Magic/Stick',k:'e',ty:'Equipment',th:'ติดตั้ง: ATK +1 · จ่าย 1 Mana: ตัวที่ติดตั้งได้ ATK +1 เพิ่ม จนกว่าใบนี้จะออกจากสนาม ใช้ซ้ำได้'},
 lego:{n:'Lego Brick',f:'Traps/Lego Brick',k:'t',ty:'Counter Trap',th:'เมื่อมอนสเตอร์ประกาศโจมตี: ทำลายตัวนั้น'},
 baiter:{n:'Master Baiter',f:'Traps/Master Baiter',k:'t',ty:'Counter Trap',th:'หงายเพื่อยกเลิกการโจมตี · โดนประกาศโจมตีอีกครั้งตอนหงายอยู่: ทำลายใบนี้ แล้วลง Big Shark จากมือได้'},
+cookies:{n:'Cookies Box',f:'Traps/Cookies Box',k:'t',ty:'Counter Trap',th:'มอนสเตอร์ของเรากำลังจะถูกทำลายจากการต่อสู้: ตัวนั้นไม่ถูกทำลาย แล้วหยิบ Cookies หรือ Needles 1 ใบจากเด็ค (ยังไม่มีการ์ดสองใบนี้)'},
 luck:{n:'Test My Luck',f:'Traps/Test My Luck',k:'t',ty:'Counter Trap',th:'ยกเลิกการโจมตี แล้วทุกคนทอย D6 ฝ่ายที่แต้มต่ำกว่าเสียการ์ดบนสนามทั้งหมด'}
 };
 for(const id in CARDS){const c=CARDS[id];if(c.alt){CARDS[id]={...CARDS[c.alt],f:c.f,alt:c.alt}}CARDS[id].id=id}

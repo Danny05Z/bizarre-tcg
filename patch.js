@@ -1,5 +1,10 @@
 // Patch notes: เวอร์ชันใหม่ใส่ไว้บนสุด ตัวแรกคือเวอร์ชันปัจจุบันที่แสดงในเมนู
 const PATCHES=[
+{v:'0.8.4',d:'16 ธ.ค. 2026',t:'การ์ดใหม่ 3 ใบและกติกา Piercing',n:[
+ ['ใหม่','Underpaid Worker (RSDM002) มอนสเตอร์ 1 Blood ให้ HP, Mana หรือ Counter'],
+ ['ใหม่','Stick (RSDM001) อุปกรณ์ ATK +1 และจ่าย Mana เพื่อเพิ่ม ATK ได้'],
+ ['ใหม่','Cookies Box (RSDM003) กับดักช่วยมอนสเตอร์ไม่ให้ถูกทำลายจากการต่อสู้'],
+ ['ปรับ','Piercing ทำให้เสีย HP แม้มอนสเตอร์ไม่ถูกทำลาย ยกเว้นมีเอฟเฟกต์กัน Piercing']]},
 {v:'0.7.4',d:'16 ธ.ค. 2026',t:'การ์ดใหม่: Clanker Beyond The Clanker',n:[
  ['ใหม่','Clanker Beyond The Clanker (SPCK001) การ์ด Special ใช้ 6 Blood แข็งแกร่งขึ้นตามจำนวน Bot และ Clanker ของคุณ'],
  ['ใหม่','เด็คตัวอย่าง Clanker Bots'],
