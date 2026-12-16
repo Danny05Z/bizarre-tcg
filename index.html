@@ -3,7 +3,7 @@
 <title>Bizarre TCG demo</title>
 <meta name="claude:search" content="A playable demo of the Bizarre TCG trading card game. Play against a bot, a second person on one screen, or a friend online with a room code, on a wooden two-sided board with trap, monster and magic zones, and build main and special decks in a deck editor. Standard format uses an editable ban list; Ultimate allows every card. Dark red carpet table with illustrated cards. Also: card game, TCG simulator, deck builder.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Patua+One&family=Bai+Jamjuree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=0.8.6"></head><body>
+<link rel="stylesheet" href="style.css?v=0.8.7"></head><body>
 <main id="menu" class="view">
  <div id="lang" role="group" aria-label="Language / ภาษา"><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div>
  <div class="fan" aria-hidden="true"></div>
@@ -14,7 +14,8 @@
 <main id="patch" class="view page" hidden><header class="bar"><button class="btn sm" data-go="menu">กลับ</button><h2>Patch notes</h2></header><div class="sheet" id="patchList"></div></main>
 <main id="rules" class="view page" hidden><header class="bar"><button class="btn sm" data-go="menu">กลับ</button><h2>กติกา</h2></header>
 <div class="sheet rules">
-<section><h3>เงื่อนไขการชนะ</h3><p>ชนะเมื่อทำข้อใดข้อหนึ่งได้</p><ul><li>HP ของคู่แข่งเหลือ 0</li><li>Deck ของคู่แข่งหมด ไม่นับ Special Deck</li></ul><p>ใครเริ่ม Draw Phase โดยไม่มีการ์ดใน Deck จะแพ้</p><p>เริ่มเกมจั่วคนละ 5 ใบ</p><p>Normal match ใช้ HP 9, 12, 15 หรือ 18 ส่วน Quick match ใช้ 6</p></section>
+<section><h3>เงื่อนไขการชนะ</h3><p>ชนะเมื่อทำข้อใดข้อหนึ่งได้</p><ul><li>HP ของคู่แข่งเหลือ 0</li><li>Deck ของคู่แข่งหมด ไม่นับ Special Deck</li></ul></section>
+<section><h3>การเตรียมเกม</h3><p>ใครเริ่ม Draw Phase โดยไม่มีการ์ดใน Deck จะแพ้</p><p>เริ่มเกมจั่วคนละ 5 ใบ</p><p>Normal match ใช้ HP 9, 12, 15 หรือ 18 ส่วน Quick match ใช้ 6</p></section>
 <section><h3>ลำดับเทิร์น</h3><ol><li><b>Standby</b> ทุกคนได้ 1 Mana</li><li><b>Draw</b> จั่ว 1 ใบจาก Deck หรือ Special Deck</li><li><b>Main</b> อัญเชิญ หมอบ Trap ใช้ Magic และ Skill</li><li><b>Battle</b> โจมตีตัวละ 1 ครั้ง</li><li><b>Setup</b> หมอบ Trap ใช้ Magic หรือ Equip เพิ่ม</li><li><b>End</b> เอฟเฟกต์ชั่วคราวหมดลง</li></ol></section>
 <section><h3>การอัญเชิญ</h3><p>การ์ด Req:None ลงได้ฟรี ไม่จำกัดจำนวนต่อเทิร์น</p><p><b>Blood</b> สังเวยมอนสเตอร์บนสนามให้ครบจำนวน</p><p><b>Bones</b> ย้ายการ์ดจากกอง Bones ไป Remove ใบละ 1 Bone</p></section>
 <section><h3>การโจมตี</h3><p>ATK มากกว่า PROT จึงทำลายเป้าหมายได้ ถ้าเท่ากันหรือน้อยกว่า การโจมตีไร้ผล</p><p>Piercing ที่ ATK มากกว่า PROT ทำให้เจ้าของเสีย 1 HP แม้มอนสเตอร์จะรอด ยกเว้นมีเอฟเฟกต์กัน Piercing</p><p>สนามคู่แข่งไม่มีมอนสเตอร์ จึงโจมตีผู้เล่นได้ เสีย 1 HP หรือ 2 HP ถ้ามี Piercing</p></section>
@@ -32,4 +33,4 @@
  <div id="pop" hidden></div><div id="fx" aria-hidden="true"></div>
 </main>
 <div id="modal" hidden></div><div id="toast" role="status"></div>
-<script src="lang.js?v=0.8.6"></script><script src="cards.js?v=0.8.6"></script><script src="info.js?v=0.8.6"></script><script src="engine.js?v=0.8.6"></script><script src="patch.js?v=0.8.6"></script><script src="peerjs.min.js"></script><script src="config.js?v=0.8.6"></script><script src="net.js?v=0.8.6"></script><script src="ui.js?v=0.8.6"></script></body></html>
+<script src="lang.js?v=0.8.7"></script><script src="cards.js?v=0.8.7"></script><script src="info.js?v=0.8.7"></script><script src="engine.js?v=0.8.7"></script><script src="patch.js?v=0.8.7"></script><script src="peerjs.min.js"></script><script src="config.js?v=0.8.7"></script><script src="net.js?v=0.8.7"></script><script src="ui.js?v=0.8.7"></script></body></html>
