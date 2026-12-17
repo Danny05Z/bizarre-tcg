@@ -34,7 +34,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 const route=()=>{const h=location.hash.slice(1);if(/^room-[a-z0-9]{5}$/.test(h)){joinCode=h.slice(5).toUpperCase();M.tab='find';go('online');return}if(h==='decks'||h==='rules'||h==='bans'||h==='patch'||h==='cards')go(h)};addEventListener('hashchange',()=>route());
 $('.fan').innerHTML=[['shark',-2],['dog',2],['priest2',-1],['maid2',1],['eye',0]].map(([c,i])=>`<img src="${full(c)}" alt="" style="--i:${i}">`).join('');
 // ลิงก์ Google Form สำหรับรับ Feedback ถ้าว่างไว้ ปุ่มในเมนูจะซ่อน
-const FEEDBACK_URL='';if(FEEDBACK_URL){$('#fb').href=FEEDBACK_URL;$('#fb').hidden=false}
+const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSdzflmYRGTsRBQzz4xASvAGYUjt3SBwIvDSCM13AfhPkt6wNg/viewform';if(FEEDBACK_URL){$('#fb').href=FEEDBACK_URL;$('#fb').hidden=false}
 const TXT=[];{const w=document.createTreeWalker(document.body,4);for(let n;n=w.nextNode();)if(/[\u0e00-\u0e7f]/.test(n.data)&&!n.parentElement.closest('script,#lang'))TXT.push([n,n.data])}
 function paintStatic(){document.documentElement.lang=lang;for(const[n,t]of TXT){const k=t.trim();n.data=t.replace(k,()=>L(k))}$$('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
 $('#ver').textContent=`${L('Patch notes เวอร์ชัน')} ${PATCHES[0].v}`;
