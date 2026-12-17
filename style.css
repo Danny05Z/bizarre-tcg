@@ -123,3 +123,4 @@ aside{background:#1c0706dd;border-right:3px solid var(--black);padding:12px;disp
 #fb{text-decoration:none}#fb:not([hidden]){display:flex;align-items:center;justify-content:center}
 #menu{overflow:hidden auto}.title nav #fb{grid-column:auto}
 @media(min-width:761px) and (max-height:860px){.title{gap:12px}.title h1{font-size:clamp(48px,11vh,88px)}.title nav{grid-template-columns:1fr 1fr;gap:10px;width:min(440px,44vw)}.title .big{grid-column:1/-1}}
+.title nav #fb{background:#1450b8;color:#fff}.title nav #fb:hover{background:#1b60d6}
