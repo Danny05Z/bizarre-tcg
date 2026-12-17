@@ -132,7 +132,7 @@ const EN={
 'แถบนี้บอกเฟสของเทิร์น มี 6 เฟส เริ่มที่ Standby ทุกคนได้ 1 Mana':'This bar shows the phase of the turn. There are 6. In Standby, everyone gains 1 Mana',
 'Draw จั่วการ์ด 1 ใบ คุณได้ Stick มาแล้ว':'In Draw, you draw 1 card. You got Stick',
 'Main คือเฟสหลัก ใช้อัญเชิญ หมอบกับดัก ใช้ Magic และ Skill ลอง Normal Summon Rabbit มันได้ ATK +1 ในเทิร์นที่ลง':'Main is where you summon, set traps, and use Magic and Skills. Normal Summon Rabbit: it gets ATK +1 on the turn it is summoned',
-'กดปุ่ม "ไป Battle" ที่มุมขวาบนเพื่อเริ่มโจมตี':'Press "Go to Battle" at the top right to start attacking',
+'กดปุ่ม "ไป Battle" เพื่อเริ่มโจมตี':'Press "Go to Battle" to start attacking',
 'มอนสเตอร์โจมตีได้ตัวละ 1 ครั้งต่อเทิร์น ต้องมี ATK มากกว่า PROT จึงทำลายได้ ถ้าเท่ากันหรือน้อยกว่าจะไม่มีผล':'Each monster attacks once per turn. It needs more ATK than the PROT of the target to destroy it. Equal or less does nothing',
 'Chef มี ATK 2 ส่วน Fat Cat มี PROT 1 กด Chef แล้วกดโจมตี จากนั้นกด Fat Cat':'Chef has 2 ATK and Fat Cat has 1 PROT. Press Chef, then Attack, then press Fat Cat',
 'สนามบอทว่างแล้วจึงโจมตีผู้เล่นได้ กด Rabbit แล้วโจมตี บอทจะเสีย 1 HP':'The bot has no monsters, so you can attack the player. Press Rabbit and attack. The bot loses 1 HP',

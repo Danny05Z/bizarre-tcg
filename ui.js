@@ -241,7 +241,7 @@ const LESSONS=()=>{const hand=b=>g=>uidEl(onF(g,0,'hand',b)),mon=b=>g=>uidEl(onF
  {t:L('แถบนี้บอกเฟสของเทิร์น มี 6 เฟส เริ่มที่ Standby ทุกคนได้ 1 Mana'),el:ph(1)},
  {t:L('Draw จั่วการ์ด 1 ใบ คุณได้ Stick มาแล้ว'),el:ph(2)},
  {t:L('Main คือเฟสหลัก ใช้อัญเชิญ หมอบกับดัก ใช้ Magic และ Skill ลอง Normal Summon Rabbit มันได้ ATK +1 ในเทิร์นที่ลง'),el:hand('rabbit'),want:use('rabbit','hand')},
- {t:L('กดปุ่ม "ไป Battle" ที่มุมขวาบนเพื่อเริ่มโจมตี'),el:()=>'#next',key:'next'},
+ {t:L('กดปุ่ม "ไป Battle" เพื่อเริ่มโจมตี'),el:()=>'#next',key:'next'},
  {t:L('มอนสเตอร์โจมตีได้ตัวละ 1 ครั้งต่อเทิร์น ต้องมี ATK มากกว่า PROT จึงทำลายได้ ถ้าเท่ากันหรือน้อยกว่าจะไม่มีผล'),el:ph(4)},
  {t:L('Chef มี ATK 2 ส่วน Fat Cat มี PROT 1 กด Chef แล้วกดโจมตี จากนั้นกด Fat Cat'),el:g=>S.atk?uidEl(onF(g,1,'mon','fatcat')):mon('chef')(g),want:a=>a.attack&&a.card.d.base==='chef'},
  {t:L('สนามบอทว่างแล้วจึงโจมตีผู้เล่นได้ กด Rabbit แล้วโจมตี บอทจะเสีย 1 HP'),el:mon('rabbit'),want:a=>a.attack&&a.card.d.base==='rabbit'},
