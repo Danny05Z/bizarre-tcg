@@ -257,6 +257,12 @@ const coach={
  show(s,next){const T=S.tut,c=$('#coach');T.el=s.el;T.opt=s.opt;c.hidden=false;c.classList.toggle('over',!$('#modal').hidden);c.innerHTML=`<b>${Math.min(T.i+1,T.steps.length)}/${T.steps.length}</b><p>${esc(s.t)}</p>${next?`<button class="btn sm go">${L('ถัดไป')}</button>`:''}`;if(next){const b=c.querySelector('button');b.onclick=next;b.focus({preventScroll:true})}this.mark()},
  mark(){$$('.hl').forEach(e=>e.classList.remove('hl'));const T=S.tut;if(!T)return;const s=T.el?.(S.g);if(s)$(s)?.classList.add('hl');if(T.opt!=null)$$('#prompt [data-opt]').forEach((b,i)=>b.disabled=i!==T.opt)},
  clear(){const T=S.tut;if(T)T.el=T.opt=T.key=null;$('#coach').classList.remove('over');this.mark()},
+ // ลูกศรชี้สิ่งที่ต้องกดถัดไป คืน [element, ด้านที่วางลูกศร]
+ aim(){const v=e=>e&&e.getBoundingClientRect().width?e:null,q=s=>v($(s));if(!$('#modal').hidden)return[q('#modal .hl'),'l'];const n=q('#coach button');if(n)return[n,'b'];
+  if(!$('#pop').hidden)return[q('#pop [data-a]'),'t'];if(S.req)return[q('#prompt [data-ok]:not([disabled])')||S.req.sel&&q('#board .card.tgt')||q('#prompt.hl [data-opt]')||q('.hl'),'t'];if(S.atk)return[q('#board .card.tgt'),'t'];if(!S.act)return[];const h=q('.hl');return[h,h?.closest('.ctl')?(innerWidth>=1200?'l':'b'):'t']},
+ track(){const a=$('#arrow'),T=S.tut;const f=()=>{if(S.tut!==T){if(!S.tut)a.hidden=true;return}requestAnimationFrame(f);let[e,d]=this.aim();a.hidden=!e;if(!e)return;const r=e.getBoundingClientRect(),z=a.offsetWidth,g=4;
+   if(d==='t'&&r.top<z+20)d='b';if(d==='b'&&r.bottom+z+20>innerHeight)d='t';if(d==='l'&&r.left<z+20)d='t';
+   const x=d==='l'?r.left-z-g:Math.max(4,Math.min(innerWidth-z-4,r.left+r.width/2-z/2)),y=d==='l'?r.top+r.height/2-z/2:d==='t'?r.top-z-g:r.bottom+g;if(a.dataset.d!==d)a.dataset.d=d;a.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`};f()},
  hide(){S.tut=null;this.mark();const c=$('#coach');c.hidden=true;c.innerHTML=''}};
 const Pupil={
  async act(g,p){const T=S.tut;for(;;){const s=T.steps[T.i];if(!s){g.over=true;tutEnd();return new Promise(()=>{})}
@@ -272,7 +278,7 @@ function lesson(n){shut();const l=LESSONS()[n],names=[L('คุณ'),L('บอ�
  const fill={main:{rabbit:5,micro:5,unarmed:3,shark:2}},g=new Game({decks:[fill,fill],hp:9,cap:9,first:0,agents:[Pupil,tutBot(l)],names,hooks:{ev:(t,d)=>{if(S.g===g&&S.tut&&t==='turn'&&d.p===1)coach.show({t:L('ถึงเทิร์นของบอท ดูว่าบอททำอะไร')});return onEv(g,t,d)}}});
  const put=(p,z,ids)=>(ids||[]).forEach((id,i)=>{const c=g.make(id,p,z);if(z==='mon')g.P[p].mon[i]=c;else g.P[p][z].push(c)});
  put(0,'hand',l.hand);put(0,'deck',[...l.top||[]].reverse());put(0,'special',l.special);put(0,'mon',l.mon);put(1,'mon',l.foe);put(1,'hand',['rabbit','micro','unarmed']);g.turnNo=l.turn||0;g.P[0].mana=l.mana||0;if(l.foeHp)g.P[1].hp=l.foeHp;
- S.g=g;$('#pv').innerHTML=`<img src="${full('back')}" alt="">`;go('game');render();(async()=>{for(;;)await g.turn()})().catch(e=>{if(e instanceof GameOver)return;console.error(e);toast(L('เกมหยุดเพราะข้อผิดพลาด ลองเริ่มแมตช์ใหม่'))})}
+ S.g=g;$('#pv').innerHTML=`<img src="${full('back')}" alt="">`;go('game');render();coach.track();(async()=>{for(;;)await g.turn()})().catch(e=>{if(e instanceof GameOver)return;console.error(e);toast(L('เกมหยุดเพราะข้อผิดพลาด ลองเริ่มแมตช์ใหม่'))})}
 function tutEnd(){const{n,l}=S.tut,all=LESSONS(),nx=all[n+1];tutDone[l.id]=1;store.set('tut',tutDone);coach.hide();modal(`<p class="win">${L('จบบทที่ {0}',n+1)}</p><p>${esc(l.end)}</p><div class="acts"><button class="btn" data-l>${L('เลือกบท')}</button><button class="btn go" data-n>${nx?`${L('บทต่อไป')}: ${esc(nx.t)}`:L('เล่นกับบอท')}</button></div>`,{cls:'sm',bind:m=>{m.querySelector('[data-l]').onclick=()=>{S.g=null;shut();go('tutorial')};const b=m.querySelector('[data-n]');b.onclick=()=>{S.g=null;shut();nx?lesson(n+1):go('quickplay')};b.focus({preventScroll:true})}})}
 // ---------- การควบคุม ----------
 $('#pv').onclick=e=>{const b=e.target.closest('[data-det]');if(b){e.stopPropagation();zoom(CARDS[b.dataset.det])}};
