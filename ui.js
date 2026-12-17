@@ -198,6 +198,21 @@ async function onEv(g,t,d){if(S.g!==g)return g.over||(g.over=true),undefined;
 // ขั้น: want/key = ต้องทำ (n ครั้ง), asks = คำถามที่ตามมา, resp = ตอบโต้หรือเลือกกองจั่ว, นอกนั้นเป็นคำอธิบาย
 const uidEl=c=>c?`[data-uid="${c.uid}"]`:'',onF=(g,p,z,b)=>g.P[p][z].find(c=>c&&c.d.base===b);
 const LESSONS=()=>{const hand=b=>g=>uidEl(onF(g,0,'hand',b)),mon=b=>g=>uidEl(onF(g,0,'mon',b)),use=(b,z)=>a=>a.card.d.base===b&&a.card.zone===z,is=b=>c=>c.d.base===b,ph=n=>()=>`#phases li:nth-child(${n})`;return[
+{id:'battle',img:['unarmed','shark'],t:L('การต่อสู้และเฟส'),d:L('6 เฟสในหนึ่งเทิร์น วิธีโจมตี และวิธีชนะ'),
+ end:L('โจมตีมอนสเตอร์ให้หมดสนาม แล้วโจมตีผู้เล่นตรงๆ จน HP เหลือ 0 ระวัง Deck หมดก่อนด้วย เพราะจะแพ้'),
+ turn:2,foeHp:2,hand:['rabbit','lego'],top:['stick','micro'],mon:['chef'],foe:['fatcat'],bot:['end'],steps:[
+ {t:L('แถบนี้บอกเฟสของเทิร์น มี 6 เฟส เริ่มที่ Standby ทุกคนได้ 1 Mana'),el:ph(1)},
+ {t:L('Draw จั่วการ์ด 1 ใบ คุณได้ Stick มาแล้ว'),el:ph(2)},
+ {t:L('Main คือเฟสหลัก ใช้อัญเชิญ หมอบกับดัก ใช้ Magic และ Skill ลอง Normal Summon Rabbit มันได้ ATK +1 ในเทิร์นที่ลง'),el:hand('rabbit'),want:use('rabbit','hand')},
+ {t:L('กดปุ่ม "ไป Battle" เพื่อเริ่มโจมตี'),el:()=>'#next',key:'next'},
+ {t:L('บนการ์ด P คือ PROT ใช้ป้องกัน และ A คือ ATK ใช้โจมตี ต้องมี ATK มากกว่า PROT จึงทำลายเป้าหมายได้ แต่ละตัวโจมตีได้ 1 ครั้งต่อเทิร์น'),el:ph(4)},
+ {t:L('Chef มี ATK 2 ส่วน Fat Cat มี PROT 1 กด Chef แล้วกดโจมตี จากนั้นกด Fat Cat'),el:g=>S.atk?uidEl(onF(g,1,'mon','fatcat')):mon('chef')(g),want:a=>a.attack&&a.card.d.base==='chef'},
+ {t:L('สนามบอทว่างแล้วจึงโจมตีผู้เล่นได้ กด Rabbit แล้วโจมตี บอทจะเสีย 1 HP'),el:mon('rabbit'),want:a=>a.attack&&a.card.d.base==='rabbit'},
+ {t:L('โจมตีครบแล้ว กดปุ่ม "ไป Setup"'),el:()=>'#next',key:'next'},
+ {t:L('Setup ใช้เตรียมตัวก่อนจบเทิร์น หมอบกับดักหรือใช้ Magic และ Equip เพิ่มได้ ลองหมอบ Lego Brick'),el:hand('lego'),want:use('lego','hand')},
+ {t:L('กด "จบเทิร์น" เข้าสู่ End เอฟเฟกต์ชั่วคราวอย่าง ATK +1 ของ Rabbit จะหมดลง'),el:()=>'#next',key:'next'},
+ {t:L('เทิร์นใหม่เริ่มที่ Standby อีกครั้ง บอทเหลือ 1 HP และไม่มีมอนสเตอร์ กด "ไป Battle"'),el:()=>'#next',key:'next'},
+ {t:L('กด Chef แล้วโจมตีเพื่อชนะ ในแมตช์จริง เทิร์นแรกของเกมจะโจมตีไม่ได้'),el:mon('chef'),want:a=>a.attack&&a.card.d.base==='chef'}]},
 {id:'summon',img:['rabbit','chef','dog'],t:L('พื้นฐานการอัญเชิญ'),d:L('ลงมอนสเตอร์ไม่มีคอสต์ 1 Blood, 2 Blood ขึ้นไป และการ์ด Special'),
  end:L('จำนวนหยดเลือดคือ Blood ที่ต้องสังเวยให้ครบ ไม่ว่าจะเป็นการ์ดธรรมดาหรือ Special'),
  hand:['rabbit','rabbit','rabbit','chef','armed','micro','micro'],top:['micro'],special:['dog'],bot:['end'],steps:[
@@ -234,22 +249,7 @@ const LESSONS=()=>{const hand=b=>g=>uidEl(onF(g,0,'hand',b)),mon=b=>g=>uidEl(onF
  {resp:'lego',t:L('บอทโจมตี Chef ของคุณ กดใช้ Lego Brick เพื่อทำลายตัวที่โจมตี')},
  {resp:'baiter',t:L('บอทโจมตีอีกครั้ง คราวนี้กดใช้ Master Baiter เพื่อยกเลิกการโจมตี')},
  {t:L('Chef รอดทั้งสองครั้ง Lego Brick ใช้แล้วลง Graveyard'),el:()=>'[data-pile="0-gy"]'},
- {t:L('ส่วน Master Baiter หงายค้างไว้ ถ้าโดนโจมตีอีกครั้งมันจะถูกทำลาย แล้วคุณลง Big Shark จากมือได้ฟรี'),el:g=>uidEl(onF(g,0,'trap','baiter'))}]},
-{id:'battle',img:['unarmed','shark'],t:L('การต่อสู้และเฟส'),d:L('6 เฟสในหนึ่งเทิร์น วิธีโจมตี และวิธีชนะ'),
- end:L('โจมตีมอนสเตอร์ให้หมดสนาม แล้วโจมตีผู้เล่นตรงๆ จน HP เหลือ 0 ระวัง Deck หมดก่อนด้วย เพราะจะแพ้'),
- turn:2,foeHp:2,hand:['rabbit','lego'],top:['stick','micro'],mon:['chef'],foe:['fatcat'],bot:['end'],steps:[
- {t:L('แถบนี้บอกเฟสของเทิร์น มี 6 เฟส เริ่มที่ Standby ทุกคนได้ 1 Mana'),el:ph(1)},
- {t:L('Draw จั่วการ์ด 1 ใบ คุณได้ Stick มาแล้ว'),el:ph(2)},
- {t:L('Main คือเฟสหลัก ใช้อัญเชิญ หมอบกับดัก ใช้ Magic และ Skill ลอง Normal Summon Rabbit มันได้ ATK +1 ในเทิร์นที่ลง'),el:hand('rabbit'),want:use('rabbit','hand')},
- {t:L('กดปุ่ม "ไป Battle" เพื่อเริ่มโจมตี'),el:()=>'#next',key:'next'},
- {t:L('มอนสเตอร์โจมตีได้ตัวละ 1 ครั้งต่อเทิร์น ต้องมี ATK มากกว่า PROT จึงทำลายได้ ถ้าเท่ากันหรือน้อยกว่าจะไม่มีผล'),el:ph(4)},
- {t:L('Chef มี ATK 2 ส่วน Fat Cat มี PROT 1 กด Chef แล้วกดโจมตี จากนั้นกด Fat Cat'),el:g=>S.atk?uidEl(onF(g,1,'mon','fatcat')):mon('chef')(g),want:a=>a.attack&&a.card.d.base==='chef'},
- {t:L('สนามบอทว่างแล้วจึงโจมตีผู้เล่นได้ กด Rabbit แล้วโจมตี บอทจะเสีย 1 HP'),el:mon('rabbit'),want:a=>a.attack&&a.card.d.base==='rabbit'},
- {t:L('โจมตีครบแล้ว กดปุ่ม "ไป Setup"'),el:()=>'#next',key:'next'},
- {t:L('Setup ใช้เตรียมตัวก่อนจบเทิร์น หมอบกับดักหรือใช้ Magic และ Equip เพิ่มได้ ลองหมอบ Lego Brick'),el:hand('lego'),want:use('lego','hand')},
- {t:L('กด "จบเทิร์น" เข้าสู่ End เอฟเฟกต์ชั่วคราวอย่าง ATK +1 ของ Rabbit จะหมดลง'),el:()=>'#next',key:'next'},
- {t:L('เทิร์นใหม่เริ่มที่ Standby อีกครั้ง บอทเหลือ 1 HP และไม่มีมอนสเตอร์ กด "ไป Battle"'),el:()=>'#next',key:'next'},
- {t:L('กด Chef แล้วโจมตีเพื่อชนะ ในแมตช์จริง เทิร์นแรกของเกมจะโจมตีไม่ได้'),el:mon('chef'),want:a=>a.attack&&a.card.d.base==='chef'}]}]};
+ {t:L('ส่วน Master Baiter หงายค้างไว้ ถ้าโดนโจมตีอีกครั้งมันจะถูกทำลาย แล้วคุณลง Big Shark จากมือได้ฟรี'),el:g=>uidEl(onF(g,0,'trap','baiter'))}]}]};
 const tutDone=store.get('tut',{})||{};
 function drawTut(){$('#tutorial').innerHTML=`<header class="bar"><button class="btn sm" data-go="play">${L('กลับ')}</button><h2>Tutorial</h2></header><div class="les">${LESSONS().map((s,i)=>`<button data-les="${i}"><span class="pcs" aria-hidden="true">${s.img.map(c=>`<img src="${full(c)}" alt="">`).join('')}</span><span><b>${i+1}. ${esc(s.t)}</b><small>${esc(s.d)}</small>${tutDone[s.id]?`<em>${L('เรียนแล้ว')}</em>`:''}</span></button>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-les]');if(b)lesson(+b.dataset.les)});
