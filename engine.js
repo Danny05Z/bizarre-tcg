@@ -36,7 +36,7 @@ class Game{
  chairOf(c){return[0,1].flatMap(p=>this.P[p].mag).find(e=>e&&e.equipTo===c&&e.d.base==='chair')}
  dolls(p){return[...this.mons(0),...this.mons(1),...this.P[p].gy].filter(isDoll).length}
  gunOf(c){return[0,1].flatMap(p=>this.P[p].mag).find(e=>e&&e.equipTo===c&&e.d.base==='flare')}
- atk(c){if(c.zone==='mon'&&this.gunOf(c))return 99;let a=c.d.a+c.tA+c.pA+c.bA;if(c.zone==='mon'){a+=this.equips(c)+(c.bobs||[]).length;if(c.d.id==='ant'&&c.ctrl===this.cur&&this.phase>=2)a+=this.ants(c.ctrl);if(c.d.base==='clanker')a+=this.clanks(c.ctrl).length}return this.half(c,a)}
+ atk(c){if(c.zone==='mon'&&this.gunOf(c))return 99;let a=c.d.a+c.tA+c.pA+c.bA;if(c.zone==='mon'){a+=this.equips(c)+(c.bobs||[]).length+(c.kills||0);if(c.d.id==='ant'&&c.ctrl===this.cur&&this.phase>=2)a+=this.ants(c.ctrl);if(c.d.base==='clanker')a+=this.clanks(c.ctrl).length}return this.half(c,a)}
  // The Needles: เหลือครึ่งเดียว ปัดลง (โดนซ้ำหารซ้ำ)
  half(c,n){return Math.floor(Math.max(0,n)/2**(c.hv||[]).length)}
  prot(c){return this.half(c,c.d.p+c.tP+c.pP+c.bP+(c.gP||[]).reduce((s,x)=>s+x.n,0)+(c.zone==='mon'&&c.d.base==='clanker'?this.clanks(c.ctrl).length:0))}
@@ -53,7 +53,7 @@ class Game{
  // ---------- การย้ายการ์ด ----------
  detach(c){const q=this.P[c.ctrl];for(const z of['mon','trap','mag']){const i=q[z].indexOf(c);if(i>=0)q[z][i]=null}
   const o=this.P[c.owner];for(const z in PILES){const i=o[z].indexOf(c);if(i>=0)o[z].splice(i,1)}}
- clean(c){Object.assign(c,{tA:0,tP:0,pA:0,pP:0,bA:0,bP:0,attacks:0,tPierce:0,tDouble:0,tWeak:0,noAttack:0,equipTo:null,bonus:0,bobs:[],gP:[],hv:[],up:true,ctrl:c.owner})}
+ clean(c){Object.assign(c,{tA:0,tP:0,pA:0,pP:0,bA:0,bP:0,attacks:0,tPierce:0,tDouble:0,tWeak:0,noAttack:0,equipTo:null,bonus:0,bobs:[],gP:[],hv:[],kills:0,up:true,ctrl:c.owner})}
  move(c,zone,reason,bottom){const was=c.zone,onField=was==='mon'||was==='trap'||was==='mag';
   if(c.d.base==='cutest'&&zone==='gy'&&(reason==='sacrifice'||reason==='destroy'))zone='bones';
   if(reason==='sacrifice'&&['rabbit','micro','fatcat','gator'].includes(c.d.base))zone='bones';
@@ -73,12 +73,19 @@ class Game{
   if(c){this.move(c,'hand');this.say(`${L('Pocket Bot นำ')} ${c.d.n} ${L('ขึ้นมือ')}`,p);await this.ev('move')}}
  async birdGift(p){const cs=this.mons(p);if(!cs.length)return;const [c]=await this.ask(p,{title:L('The Big White Bird: เลือกเพื่อน 1 ตัวรับ PROT +2'),cards:cs,min:0,max:1,score:c=>this.val(c)+1})||[];
   if(c){c.tP+=2;this.say(`${c.d.n} ${L('ได้ PROT +2')}`,p);await this.ev('fx',{card:c,text:'PROT +2'})}}
- async destroy(cs,by){cs=[].concat(cs).filter(c=>['mon','trap','mag'].includes(c.zone));if(!cs.length)return 0;
+ // who = ผู้เล่นที่ทำลาย (ใช้กับ Hellborn) ค่าเริ่มต้นคือเจ้าของเทิร์น
+ async destroy(cs,by,who=this.cur){cs=[].concat(cs).filter(c=>['mon','trap','mag'].includes(c.zone));if(!cs.length)return 0;
   // Plastic Chair: ถูกทำลายแทนมอนสเตอร์ที่ติดตั้ง
   for(const c of cs.slice()){const e=c.zone==='mon'&&this.chairOf(c);if(!e)continue;cs=cs.filter(x=>x!==c);if(!cs.includes(e))cs.push(e);this.say(L('Plastic Chair ถูกทำลายแทน {0}',c.d.n),c.ctrl);await this.ev('fx',{card:c,text:L('รอด')})}
   for(const c of cs.filter(c=>c.d.base==='clanker'))if(c.zone==='mon'&&await this.clankSave(c))cs=cs.filter(x=>x!==c);
   cs=cs.filter(c=>['mon','trap','mag'].includes(c.zone));if(!cs.length)return 0;
-  await this.ev('destroy',{cards:cs});for(const c of cs){if(!['mon','trap','mag'].includes(c.zone))continue;this.say(`${c.d.n} ${L('ถูกทำลาย')}${by?L(' โดย ')+by:''}`,c.ctrl);this.move(c,'gy','destroy')}await this.ev('move');return cs.length}
+  await this.ev('destroy',{cards:cs});for(const c of cs){if(!['mon','trap','mag'].includes(c.zone))continue;this.say(`${c.d.n} ${L('ถูกทำลาย')}${by?L(' โดย ')+by:''}`,c.ctrl);this.move(c,'gy','destroy')}await this.ev('move');
+  for(const c of cs)if(c.zone==='gy')await this.onDestroyed(c,who);return cs.length}
+ // Hellborn / Hell Blade: ผลหลังถูกทำลาย
+ async onDestroyed(c,who){const p=c.owner,q=this.P[p],o=1-p;
+  if(c.d.base==='hellborn'&&who!==p&&this.mons(o).length){const n=Math.min(2,this.mons(o).length),s=await this.ask(p,{title:L('Hellborn: เลือกมอนสเตอร์คู่แข่ง {0} ตัว PROT -1',n),cards:this.mons(o),min:n,max:n,score:x=>this.val(x)})||[];
+   const till=this.cur===o?this.turnNo+1:this.turnNo;for(const x of s){(x.gP??=[]).push({n:-1,till});await this.ev('fx',{card:x,text:'PROT -1'})}if(s.length)this.say(L('Hellborn: PROT -1 จนถึงเทิร์นถัดไปของคู่แข่ง'),p)}
+  if(c.d.base==='hblade'&&this.once(q,'hbladeFx')&&this.free(p,'mon')>=0){const h=q.gy.filter(x=>x.d.base==='hellborn');if(h.length){const s=await this.ask(p,{title:L('Hell Blade: Special Summon Hellborn จาก Graveyard?'),cards:h,min:0,max:1,score:()=>1})||[];if(s[0]){this.use(q,'hbladeFx');await this.summon(s[0],p,{how:'special'})}}}}
  // Clanker: กำลังจะถูกทำลาย ส่ง Bot/Clanker ใบอื่น 2 ใบไป Remove เพื่อรอด
  async clankSave(c){const p=c.ctrl,cs=this.clanks(p).filter(x=>x!==c);if(cs.length<2)return false;const cost=x=>x.zone==='mon'?this.val(x):x.zone==='void'?.1:.3;
   const s=await this.ask(p,{title:L('Clanker กำลังจะถูกทำลาย: ส่ง Bot หรือ Clanker 2 ใบไป Remove เพื่อรอด?'),cards:cs,min:0,max:2,valid:s=>s.length===2,note:s=>`${s.length}/2`,ok:L('ตกลง'),ai:()=>{const t=[...cs].sort((a,b)=>cost(a)-cost(b)).slice(0,2);return t.reduce((v,x)=>v+cost(x),0)<this.val(c)?t:[]}});
@@ -131,6 +138,8 @@ class Game{
      const ok=s=>{const t=s.reduce((a,x)=>a+this.bonesOf(x),0);return t>=d.bones&&s.every(x=>t-this.bonesOf(x)<d.bones)};
      const s=await this.ask(p,{title:`${L('จ่าย')} ${d.bones} ${L('Bones (ย้ายไป Remove)')}`,cards:[...q.bones],min:1,max:d.bones,ok:L('จ่าย'),cancel:true,valid:ok,note:s=>`${s.reduce((a,x)=>a+this.bonesOf(x),0)}/${d.bones} Bones`,ai:()=>{const s=[];for(const x of[...q.bones].sort((a,b)=>this.bonesOf(a)-this.bonesOf(b))){s.push(x);if(s.reduce((a,y)=>a+this.bonesOf(y),0)>=d.bones)break}while(!ok(s)&&s.length)s.shift();return s}});if(!s||!s.length)return;
      for(const x of s)this.move(x,'removed');this.say(`${L('จ่าย')} ${d.bones} Bones`,p);await this.summon(c,p,{how:'normal',slot})},{zone:'mon'});
+    if(d.base==='hblade'&&this.mons(p).some(m=>m.d.base==='hellborn'))add(c,L('ลงฟรี: สังเวย Hellborn'),()=>6,async slot=>{const h=this.mons(p).filter(m=>m.d.base==='hellborn'),s=h.length>1?await this.ask(p,{title:L('Hell Blade: เลือก Hellborn ที่จะสังเวย'),cards:h,min:1,max:1,cancel:true,score:x=>-this.val(x)}):h;if(!s||!s.length)return;
+     await this.sacrifice(s);this.gain(p,'mana',2);this.say(L('Hellborn: ได้ 2 Mana'),p);await this.ev('fx',{card:c,text:'Mana +2'});await this.summon(c,p,{how:'special',slot});await this.flush()},{zone:'mon'});
     if(d.base==='armed'&&this.once(q,'armedFx')&&this.mons(p).some(m=>nameOf(m)==='Roomba Bot')){
      add(c,L('ลงฟรี: สังเวย 1 ตัว'),()=>{const b=this.bestSac(p,0,1);return b&&b.v<3?5:-1},async slot=>{const s=await this.ask(p,{title:L('Armed Roomba Bot: สังเวยมอนสเตอร์ 1 ตัว'),cards:this.mons(p),min:1,max:1,cancel:true,ai:()=>this.bestSac(p,0,1).s});if(!s||!s.length)return;this.use(q,'armedFx');await this.sacrifice(s);await this.summon(c,p,{how:'special',slot})},{zone:'mon'});
      if(q.hand.length>2&&this.free(p,'mon')>=0)add(c,L('ลงฟรี: ทิ้ง 2 ใบ'),()=>q.hand.length>5?2:-1,async slot=>{const s=await this.ask(p,{title:L('ทิ้ง 2 ใบลง Graveyard'),cards:q.hand.filter(x=>x!==c),min:2,max:2,ok:L('ทิ้ง'),cancel:true,score:x=>20-this.handVal(x)});if(!s||!s.length)return;this.use(q,'armedFx');for(const x of s)this.move(x,'gy','discard');await this.ev('move');await this.summon(c,p,{how:'special',slot});await this.flush()},{zone:'mon'})}}
@@ -156,6 +165,7 @@ class Game{
    if(b==='hr'&&ready&&q.ct>=2)add(c,'Skill (2 Counter)',()=>this.mons(opp).some(x=>!isFree(x.d))?6:-1,async()=>{const s=await this.ask(p,{title:L('H.R Guy: เลือกมอนสเตอร์ส่งกลับมือเจ้าของ'),cards:all(),min:1,max:1,cancel:true,score:x=>foe(x)?this.val(x):-50});if(!s||!s.length)return;this.use(c,'skill');q.ct-=2;this.move(s[0],'hand');this.say(`${s[0].d.n} ${L('กลับขึ้นมือ')}`,p);await this.ev('move')});
    if(b==='priest'&&ready&&q.mana>=2)add(c,'Skill (2 Mana): PROT -1',()=>this.mons(opp).some(x=>EVIL.includes(x.d.ty)&&this.prot(x))?4:-1,async()=>{this.use(c,'skill');q.mana-=2;for(const x of all())if(EVIL.includes(x.d.ty)){x.tP--;await this.ev('fx',{card:x,text:'PROT -1'})}this.say(L('Undead, Shadows, Spirit, Fiend ทุกตัว PROT -1'),p)});
    if(b==='maid'&&ready&&q.mana>=3)add(c,'Skill (3 Mana)',()=>this.mons(p).some(x=>this.atk(x)>1)&&!this.noFirst()?3:-1,async()=>{const s=await this.ask(p,{title:L('Magical Maid: เลือกมอนสเตอร์ของเรา 1 ตัว'),cards:this.mons(p),min:1,max:1,cancel:true,score:x=>this.atk(x)});if(!s||!s.length)return;const o=await this.ask(p,{title:`${L('เลือกความสามารถให้')} ${s[0].d.n}`,opts:['Piercing',L('โจมตีได้ 2 ครั้ง'),L('โจมตีแล้ว PROT เป้าหมาย -1')],ai:()=>this.mons(opp).length?1:0});this.use(c,'skill');q.mana-=3;s[0][['tPierce','tDouble','tWeak'][o]]=1;await this.ev('fx',{card:s[0],text:['Piercing',L('โจมตี 2 ครั้ง'),L('PROT เป้าหมาย -1')][o]})});
+   if(b==='hblade'&&ready&&q.mana>=2&&[0,1].some(x=>[...this.P[x].trap,...this.P[x].mag].some(Boolean)))add(c,L('Skill (2 Mana): ทำลาย Magic/Trap'),()=>[...this.P[opp].trap,...this.P[opp].mag].some(Boolean)?4:-1,async()=>{const s=await this.ask(p,{title:L('Hell Blade: เลือก Magic หรือ Trap 1 ใบที่จะทำลาย'),cards:[0,1].flatMap(x=>[...this.P[x].trap,...this.P[x].mag]).filter(Boolean),min:1,max:1,cancel:true,score:x=>foe(x)?2:-50});if(!s||!s.length)return;this.use(c,'skill');q.mana-=2;await this.destroy(s,c.d.n,p);await this.flush()});
    if(b==='roomba'&&this.once(q,'roombaS')&&[...this.P[opp].trap,...this.P[opp].mag].some(Boolean))add(c,L('Skill: สังเวยเพื่อทำลาย Trap/Magic'),()=>-1,async()=>{const o=this.P[opp],s=await this.ask(p,{title:L('เลือก Trap/Magic ของคู่แข่ง'),cards:[...o.trap,...o.mag].filter(Boolean),min:1,max:1,cancel:true,score:()=>1});if(!s||!s.length)return;this.use(q,'roombaS');await this.sacrifice([c]);await this.destroy(s,'Roomba Bot');await this.flush()});
    if(b==='eye'&&ready&&q.deck.some(x=>isMon(x.d)&&x.d.el==='Dark'))add(c,L('Skill: ส่ง Dark ลง Graveyard'),()=>q.deck.length>3?5:-1,async()=>{const s=await this.ask(p,{title:L('เลือก Dark monster 1 ใบจากเด็คลง Graveyard'),cards:q.deck.filter(x=>isMon(x.d)&&x.d.el==='Dark'),min:1,max:1,cancel:true,score:x=>20-this.val(x)});if(!s||!s.length)return;this.use(c,'skill');this.move(s[0],'gy','effect');this.shuffle(q.deck);this.say(`${s[0].d.n} ${L('ลง Graveyard')}`,p);await this.ev('move');await this.flush()})}
   if(main){
@@ -186,7 +196,7 @@ class Game{
  // ---------- การต่อสู้ ----------
  targets(c){if(this.noFirst()||c.noAttack||c.attacks>=(c.tDouble?2:1)||this.atk(c)<1)return null;const m=this.mons(1-c.ctrl),b=m.filter(x=>x.d.base==='bird');return b.length?b:m}
  // .50 Cal Flare Gun: ตัวที่ติดตั้งประกาศโจมตีแล้วถูกทำลายหลังโจมตีจบ แม้การโจมตีถูกยกเลิก
- async attack(a,t){const gun=this.gunOf(a);this.declared=null;await this.battle(a,t);if(gun&&this.declared===a&&a.zone==='mon'){await this.destroy(a,gun.d.n);await this.flush()}}
+ async attack(a,t){const gun=this.gunOf(a);this.declared=null;await this.battle(a,t);if(gun&&this.declared===a&&a.zone==='mon'){await this.destroy(a,gun.d.n,gun.ctrl);await this.flush()}}
  async battle(a,t){const p=a.ctrl,o=1-p,list=this.targets(a);if(!list||(list.length?!list.includes(t):t))return;a.attacks++;this.declared=a;
   this.say(`${a.d.n} ${L('โจมตี|log')}${t?' '+t.d.n:L('ผู้เล่นโดยตรง')}`,p);const st={neg:false};
   try{await this.ev('declare',{card:a,target:t,o});
@@ -201,7 +211,7 @@ class Game{
   await this.ev('strike',{card:a,target:t,o});
   if(!t){if(this.atk(a)>0)await this.hurt(o,(this.rules.direct==='atk'?this.atk(a):1)+(this.pierce(a)?1:0));return}
   if(this.atk(a)>this.prot(t)){const g=await this.bobGuard(t,o);if(g){const v=this.atk(a)>this.prot(g);await this.ev('fx',{card:g,text:L('รอด')});if(v&&this.pierce(a)&&!g.d.noPierce)await this.hurt(o,1);await this.flush();return}
-   const pc=this.pierce(a)&&!t.d.noPierce;if(!await this.cookies(t,o))await this.destroy(t,a.d.n); // Piercing เสีย HP แม้เป้าหมายรอด ยกเว้นการ์ดที่มี noPierce:1 (กัน Piercing)
+   const pc=this.pierce(a)&&!t.d.noPierce;if(!await this.cookies(t,o)&&await this.destroy(t,a.d.n,p)&&t.zone!=='mon'&&a.d.base==='hblade'&&a.zone==='mon'){a.kills=(a.kills||0)+1;await this.ev('fx',{card:a,text:'ATK +1'})} // Piercing เสีย HP แม้เป้าหมายรอด ยกเว้นการ์ดที่มี noPierce:1 (กัน Piercing)
    if(pc)await this.hurt(o,1);await this.flush()}
   else{this.say(`ATK ${this.atk(a)} ${L('ไม่เกิน PROT')} ${this.prot(t)} ${L('การโจมตีไร้ผล')}`,p);await this.ev('fx',{card:t,text:'Void'})}
   }finally{for(const x of[a,t])if(x){x.bA=0;x.bP=0}}await this.flush()}
@@ -218,7 +228,7 @@ class Game{
  wins(a,t){return t?this.atk(a)>this.prot(t):this.atk(a)>0}
  async respond(o,a,t,st){for(;;){if(st.neg||a.zone!=='mon')return;const q=this.P[o],R=[],threat=this.wins(a,t)&&(!t||this.val(t)>=2);
    for(const c of q.trap)if(c&&!c.up){const b=c.d.base;
-    if(b==='lego')R.push({card:c,label:L('Lego Brick: ทำลายตัวที่โจมตี'),ai:this.val(a)>=2.5||threat?9:-1,run:async()=>{c.up=true;await this.ev('flip',{card:c});await this.destroy(a,'Lego Brick');if(c.zone==='trap')this.move(c,'gy');await this.flush()}});
+    if(b==='lego')R.push({card:c,label:L('Lego Brick: ทำลายตัวที่โจมตี'),ai:this.val(a)>=2.5||threat?9:-1,run:async()=>{c.up=true;await this.ev('flip',{card:c});await this.destroy(a,'Lego Brick',o);if(c.zone==='trap')this.move(c,'gy');await this.flush()}});
     if(b==='baiter')R.push({card:c,label:L('Master Baiter: ยกเลิกการโจมตี'),ai:threat?7:-1,run:async()=>{c.up=true;st.neg=true;this.say(L('Master Baiter ยกเลิกการโจมตี'),o);await this.ev('flip',{card:c})}});
     if(b==='needles'){const gun=this.gunOf(a),h=gun?99:Math.floor(this.atk(a)/2),n=this.mons(1-o).filter(x=>this.val(x)>=2.5).length;R.push({card:c,label:L('The Needles: ATK และ PROT ศัตรูเหลือครึ่งเดียว'),ai:t?(threat&&h<=this.prot(t)?8:n>=3?4:-1):h<1||this.rules.direct==='atk'&&!gun||n>=3?6:-1,run:async()=>{c.up=true;await this.ev('flip',{card:c});if(c.zone==='trap')this.move(c,'gy','effect');await this.ev('move');
      for(const m of this.mons(1-o)){(m.hv??=[]).push(this.turnNo+2);await this.ev('fx',{card:m,text:'1/2'})}this.say(L('The Needles: มอนสเตอร์ของ {0} มี ATK และ PROT เหลือครึ่งเดียว',this.names[1-o]),o);await this.flush()}})}
@@ -229,7 +239,7 @@ class Game{
    const i=await this.ask(o,{title:`${a.d.n} (ATK ${this.atk(a)}) ${L('โจมตี|log')}${t?` ${t.d.n} (PROT ${this.prot(t)})`:L('คุณโดยตรง')}`,respond:true,attacker:a,target:t,opts:[...R.map(r=>r.label),L('ปล่อยให้โจมตี')],cards2:R.map(r=>r.card),ai:()=>{let b=R.length,v=0;R.forEach((r,j)=>{if(r.ai>v){v=r.ai;b=j}});return b}});
    if(i>=R.length)return;await R[i].run()}}
  async luck(c,o,st){c.up=true;st.neg=true;this.say(L('Test My Luck ยกเลิกการโจมตี'),o);await this.ev('flip',{card:c});let r;do{r=[0,1].map(()=>1+Math.floor(this.rng()*6));await this.ev('dice',{r})}while(r[0]===r[1]);
-  const l=r[0]<r[1]?0:1;this.say(`${L('ทอยได้')} ${r[0]} ${L('ต่อ')} ${r[1]}: ${this.names[l]} ${L('เสียการ์ดทั้งสนาม')}`,l);await this.destroy(this.field(l).filter(x=>x!==c),'Test My Luck');if(c.zone==='trap')this.move(c,'gy');await this.ev('move');await this.flush()}
+  const l=r[0]<r[1]?0:1;this.say(`${L('ทอยได้')} ${r[0]} ${L('ต่อ')} ${r[1]}: ${this.names[l]} ${L('เสียการ์ดทั้งสนาม')}`,l);await this.destroy(this.field(l).filter(x=>x!==c),'Test My Luck',o);if(c.zone==='trap')this.move(c,'gy');await this.ev('move');await this.flush()}
  // Comeback: เสีย HP สะสมครบทุก 5 เลือกการ์ดไม่มีคอสต์ 5 ใบจากเด็ค คู่แข่งสุ่มหยิบ 2 ใบแบบไม่เห็นหน้าให้ขึ้นมือ
  async comeback(p){const q=this.P[p],cs=q.deck.filter(c=>isFree(c.d)),need=Math.min(5,cs.length);if(!need)return;
   const top=()=>[...cs].sort((a,b)=>this.handVal(b)-this.handVal(a)).slice(0,need);
