@@ -9,10 +9,10 @@ unarmed:{n:'Unarmed Guy',f:'Monsters/Unarmed Guy',k:'m',el:'Earth',ty:'Human',p:
 pocket:{n:'Pocket Bot',f:'Monsters/Pocket Bot',k:'m',el:'Light',ty:'Cyber',p:1,a:1,blood:1,th:'นับเป็น 3 Blood เมื่อถูกสังเวย · ลง Graveyard: นำ "Bot" 1 ใบจาก Graveyard หรือ Bones ขึ้นมือ'},
 wheel:{n:'Wheelchair Spirit',f:'Monsters/Wheelchair Spirit',k:'m',el:'Wind',ty:'Spirit',p:0,a:3,blood:1,th:'อัญเชิญจาก Graveyard: ATK +3 · คู่แข่งประกาศโจมตี: ส่งใบนี้ไป Void แล้วส่งตัวที่โจมตีลง Graveyard'},
 roomba:{n:'Roomba Bot',f:'Monsters/Roomba Bot',k:'m',el:'Wind',ty:'Cyber',p:1,a:1,blood:1,th:'อัญเชิญ: ทำลาย Trap/Magic คู่แข่ง 1 ใบ · Skill: สังเวยตัวเองเพื่อทำลายอีก 1 ใบ'},
-hellborn:{n:'Hellborn',f:'Monsters/New Art/Hellborn',k:'m',el:'Fire',ty:'Pyro',p:1,a:3,blood:2,th:'ถูกคู่แข่งทำลาย: เลือกมอนสเตอร์คู่แข่ง 2 ตัว PROT -1 จนถึงเทิร์นถัดไปของคู่แข่ง · ถูกสังเวยด้วย Ability ของ Hell Blade: ได้ 2 Mana'},
+hellborn:{n:'Hellborn',f:'Monsters/New Art/Hellborn',k:'m',el:'Fire',ty:'Pyro',p:1,a:2,blood:2,th:'ถูกคู่แข่งทำลาย: เลือกมอนสเตอร์คู่แข่ง 2 ตัว PROT -1 จนถึงเทิร์นถัดไปของคู่แข่ง · ลงจากมือ: ATK +2 จนกว่าจะออกจากสนาม · ถูกสังเวยด้วย Ability ของ Hell Blade: ได้ 2 Mana'},
 hblade:{n:'Hell Blade',f:'Monsters/New Art/Hell Blade',k:'m',el:'Fire',ty:'Pyro',p:3,a:4,blood:4,th:'มี Hellborn บนสนาม: สังเวยมันเพื่อ Special Summon ใบนี้จากมือ · ATK +1 ต่อมอนสเตอร์คู่แข่งที่ใบนี้ทำลาย จนกว่าจะออกจากสนาม · Skill (2 Mana) เทิร์นละครั้ง: ทำลาย Magic หรือ Trap 1 ใบบนสนาม · เทิร์นละครั้ง: ถูกทำลายแล้ว Special Summon Hellborn 1 ใบจาก Graveyard ได้'},
 chef:{n:'Chef',f:'Monsters/Chef',k:'m',el:'Fire',ty:'Human',p:1,a:2,blood:1,th:'เริ่ม Main: Counter +1 · Skill (2 Counter): ทำลายมอนสเตอร์ที่ใช้ไม่เกิน 2 Blood แล้วหยิบ Jerky จากเด็ค (ยังไม่มีการ์ด Jerky)'},
-albert:{n:'The Joyful Doll: Albert',f:'Monsters/The Joyful Doll Albert',k:'m',el:'Dark',ty:'Fairy',p:2,a:0,blood:1,th:'ลงจากมือ: หยิบ "Doll" 1 ใบจากเด็ค · อยู่ใน Void: ส่งใบนี้ไป Remove เพื่อชุบ Doll จาก Graveyard/Void'},
+albert:{n:'The Joyful Doll: Albert',f:'Monsters/New Art/The Joyful Doll Albert',k:'m',el:'Dark',ty:'Fairy',p:2,a:0,blood:1,th:'ลงจากมือ: หยิบ "Doll" 1 ใบจากเด็ค · อยู่ใน Void: ส่งใบนี้ไป Remove เพื่อชุบ Doll จาก Graveyard/Void'},
 worker:{n:'Underpaid Worker',f:'Monsters/Underpaid Worker',k:'m',el:'Dark',ty:'Human',p:1,a:1,blood:1,th:'อัญเชิญ: เลือกรับ 1 HP, 2 Mana หรือ 2 Counter · Standby ของเรา: เลือกรับ 1 Mana หรือ 1 Counter'},
 armed:{n:'Armed Roomba Bot',f:'Monsters/Armed Roomba Bot',k:'m',el:'Wind',ty:'Cyber',p:1,a:2,blood:2,th:'อัญเชิญ: ATK +1 และได้ Piercing ในเทิร์นนี้ · มี Roomba Bot: สังเวย 1 ตัวหรือทิ้ง 2 ใบเพื่อลงโดยไม่จ่ายคอสต์'},
 unexa:{n:'Unexa AI Bot',f:'Monsters/Unexa AI Bot',k:'m',el:'Dark',ty:'Cyber',p:2,a:2,blood:2,th:'Sacrifice Summon: หยิบ "Bot" 1 ใบจากเด็ค · อยู่ใน Graveyard: สังเวย 2 ตัวเพื่อกลับมา'},
@@ -22,11 +22,9 @@ hr:{n:'H.R Guy',f:'Monsters/HR Guy',k:'m',el:'Light',ty:'Human',p:3,a:1,blood:3,
 bob:{n:'The Blue Doll Bob',f:'Monsters/The Blue Doll Bob',k:'m',el:'Light',ty:'Fairy',p:3,a:2,blood:3,th:'อัญเชิญ: "Doll" ทุกตัวบนสนามได้ ATK +1 จนกว่าใบนี้จะออกจากสนาม · Skill (2 Mana): ATK +1 ต่อ Doll ทุก 3 ใบบนสนามและ Graveyard ของเรา ใช้ซ้ำได้ · เทิร์นละครั้ง: Doll ตัวอื่นกำลังจะถูกทำลายจากการโจมตี ใบนี้รับแทนและไม่ถูกทำลาย'},
 priest:{n:'Husbando: The Priest',f:'Monsters/Hunbando The Priest 2',k:'m',el:'Light',ty:'Human',p:2,a:3,blood:3,th:'เริ่ม Main: Mana +1 · Skill (2 Mana): Undead, Shadows, Spirit, Fiend PROT -1 · สู้กับเผ่าเหล่านี้: PROT และ ATK x2'},
 priest2:{n:'Husbando: The Priest',f:'Monsters/Hunbando The Priest',alt:'priest'},
-maid:{n:'Magical Maid Waifu',f:'Monsters/Magical Maid Waifu',k:'m',el:'Light',ty:'Fiend',p:6,a:0,blood:3,th:'เริ่ม Main: Mana +1 · Skill (3 Mana): ให้มอนสเตอร์เรา 1 ตัวได้ Piercing, โจมตี 2 ครั้ง หรือลด PROT เป้าหมาย 1'},
-maid2:{n:'Magical Maid Waifu',f:'Monsters/Magical Maid Waifu 2',alt:'maid'},
-cutest:{n:'Cutest Waifu',f:'Monsters/Cutest Waifu',k:'m',el:'Fire',ty:'Fairy',p:1,a:0,bones:3,th:'นับเป็น 2 Blood เมื่อถูกสังเวย · ถูกสังเวยหรือทำลายแล้วไป Bones และนับเป็น 3 Bones'},
-cutest2:{n:'Cutest Waifu',f:'Monsters/Cutest Waifu 2',alt:'cutest'},
-shark:{n:'Big Shark',f:'Monsters/Big Shark',k:'m',el:'Water',ty:'Fish',p:4,a:4,blood:4,th:'โจมตี: PROT เป้าหมาย -1 · Quick-Skill: ทิ้ง 1 ใบเพื่อ PROT +2 และ ATK +2 ในเทิร์นนี้'},
+maid:{n:'Magical Maid Waifu',f:'Monsters/New Art/Magical Maid Waifu',k:'m',el:'Light',ty:'Fiend',p:3,a:1,blood:3,th:'เริ่ม Main: Mana +1 · Skill (3 Mana): ให้มอนสเตอร์เรา 1 ตัวได้ Piercing, โจมตี 2 ครั้ง หรือลด PROT เป้าหมาย 1'},
+cutest:{n:'Cutest Waifu',f:'Monsters/New Art/Cutest Waifu',k:'m',el:'Fire',ty:'Pyro',p:1,a:1,bones:3,th:'นับเป็น 2 Blood เมื่อถูกสังเวย · ถูกสังเวยหรือทำลายแล้วไป Bones และนับเป็น 3 Bones'},
+shark:{n:'Big Shark',f:'Monsters/New Art/BiG Shark',k:'m',el:'Water',ty:'Fish',p:4,a:4,blood:4,th:'โจมตี: PROT เป้าหมาย -1 ในเทิร์นนี้ · ลงด้วย Master Baiter: PROT +1 และ ATK +1 จนกว่าจะออกจากสนาม · Quick-Skill: ทิ้ง 1 ใบเพื่อ PROT +1 และ ATK +1 ในเทิร์นนี้ · เทิร์นละครั้ง: กำลังจะถูกทำลาย ลด PROT/ATK ดั้งเดิมลงครึ่งหนึ่งแทน (ใช้ไม่ได้ถ้าเหลือ 1)'},
 fish:{n:'Very Black Very Long Fish',f:'Monsters/Very Black Very Long Fish',k:'m',el:'Dark',ty:'Fish',p:3,a:5,blood:4,th:'โจมตี: PROT เป้าหมาย -1 · Quick-Skill: ทิ้ง 1 ใบเพื่อลด ATK มอนสเตอร์คู่แข่งทั้งหมด 1'},
 dog:{n:'.50Cal Boston Bot Dog',f:'Monsters/.50Cal Boston Bot Dog',k:'s',el:'Earth',ty:'Cyber',p:3,a:6,blood:5,pierce:1,th:'Piercing · Skill: ทำลายการ์ดบนสนาม 1 ใบ แล้วโจมตีไม่ได้ในเทิร์นนี้'},
 eye:{n:'Purple Eye',f:'Monsters/Purple Eye',k:'s',el:'Dark',ty:'Shadows',p:3,a:3,blood:5,th:'อัญเชิญ: ทำลายทุกใบบนสนาม ได้ +1/+1 ต่อทุก 2 ใบ · Skill: ส่ง Dark 1 ใบจากเด็คลง Graveyard · โจมตี: ต้องส่ง Dark ใน Graveyard ทั้งหมดไป Void'},
@@ -60,9 +58,10 @@ const FORMATS={standard:'Standard',ultimate:'Ultimate'};
 const BANS={hijack:1,dog:1,pocket:1,lego:2};
 const cleanBans=o=>{const r={};for(const id in o||{})if(Object.hasOwn(CARDS,id)&&!CARDS[id].alt){const n=o[id];if(Number.isInteger(n)&&n>=0&&n<maxCopies(CARDS[id]))r[id]=n}return r};
 const limitOf=(d,fmt,bans)=>fmt==='standard'&&bans&&bans[d.base]!=null?Math.min(maxCopies(d),bans[d.base]):maxCopies(d);
+const GONE={shark2:'shark',cutest2:'cutest',cutest3:'cutest',maid2:'maid',maid3:'maid',albert2:'albert'};
 const STARTERS=[
 {id:'starter1',name:'OPDST Starter',main:{rabbit:4,micro:4,fatcat:4,cutest:2,notw:2,ant:3,unarmed:2,pocket:1,wheel:2,roomba:2,chef:2,bird:1,unexa:1,armed:1,maid:1,fish:1,shark:1,baiter:3,luck:1,lego:1,buylow:1},special:{dog:1,eye:2}},
-{id:'starter2',name:'Priest and Friends',main:{gator:5,rabbit:5,micro:5,cutest2:3,albert:3,hr:2,priest2:3,maid2:1,ant:3,unarmed:2,rock:3,lego:2,buylow:3},special:{dog:1,eye:1}},
+{id:'starter2',name:'Priest and Friends',main:{gator:5,rabbit:5,micro:5,cutest:3,albert:3,hr:2,priest2:3,maid:1,ant:3,unarmed:2,rock:3,lego:2,buylow:3},special:{dog:1,eye:1}},
 {id:'starter3',name:'OPDST Original (Ultimate)',main:{rabbit:4,micro:4,fatcat:4,cutest:2,notw:2,ant:3,unarmed:2,pocket:2,wheel:2,roomba:2,chef:1,bird:1,unexa:1,armed:1,maid:1,fish:1,shark:1,baiter:3,luck:1,hijack:1,buylow:1},special:{dog:2,eye:2}},
 {id:'starter4',name:'Clanker Bots',main:{micro:5,rabbit:5,fatcat:5,gator:3,cutest:3,pocket:1,roomba:3,armed:3,unexa:3,maid:2,buylow:3,lego:2,baiter:2},special:{clanker:3,dog:1}}];
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);

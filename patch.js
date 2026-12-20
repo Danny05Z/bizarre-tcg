@@ -1,6 +1,13 @@
 // เลขเวอร์ชัน: +0.0.1 hotfix/แก้บั๊ก/เพิ่มการ์ด, +0.1.0 กติกา/ban list/กลไก/ระบบใหม่, +1.0.0 พ้น Early Access หรืออัปเดตใหญ่ (เลขท้ายไม่รีเซ็ต)
 // Patch notes: เวอร์ชันใหม่ใส่ไว้บนสุด ตัวแรกคือเวอร์ชันปัจจุบันที่แสดงในเมนู
 const PATCHES=[
+{v:'0.11.12',d:'20 ธ.ค. 2026',t:'การ์ดชุด OPNCRL และปรับการ์ดตามฉบับพิมพ์ใหม่',n:[
+ ['ใหม่','ภาพใหม่ชุด OPNCRL แทนภาพเดิม: Cutest Waifu (OPNCRL003), Magical Maid Waifu (OPNCRL004), The Joyful Doll: Albert (OPNCRL005), Big Shark (OPNCRL006), Hellborn และ Hell Blade'],
+ ['ปรับ','ลบภาพเก่าของ Cutest Waifu, Magical Maid Waifu, The Joyful Doll: Albert และ Big Shark ออก (เด็คที่ใช้ภาพเก่าจะเปลี่ยนเป็นภาพใหม่ให้อัตโนมัติ)'],
+ ['สมดุล','Hellborn: ATK 3 → 2 และลงจากมือได้ ATK +2 จนกว่าจะออกจากสนาม'],
+ ['สมดุล','Big Shark: Quick-Skill เหลือ +1/+1, ลด PROT เป้าหมายตลอดเทิร์น, ลงด้วย Master Baiter ได้ +1/+1 และรอดจากการถูกทำลายโดยลด PROT/ATK ดั้งเดิมครึ่งหนึ่ง (เทิร์นละครั้ง)'],
+ ['สมดุล','Magical Maid Waifu: PROT 6 → 3, ATK 0 → 1'],
+ ['สมดุล','Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1']]},
 {v:'0.11.11',d:'19 ธ.ค. 2026',t:'การ์ดใหม่ Hellborn และ Hell Blade',n:[
  ['ใหม่','Hellborn (OPNCRL0001) มอนสเตอร์ Fire 2 Blood ถูกทำลายแล้วลด PROT ศัตรู'],
  ['ใหม่','Hell Blade (OPNCRL002) มอนสเตอร์ Fire 4 Blood ลงฟรีด้วยการสังเวย Hellborn และแรงขึ้นทุกครั้งที่ทำลายศัตรู']]},
