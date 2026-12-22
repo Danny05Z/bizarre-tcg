@@ -32,7 +32,7 @@ let banBack='decks';
 function go(v){if(v!=='game')coach.hide();if(v==='online'||v==='quickplay')$('#sBack').dataset.go=v==='online'?'menu':'play';if(v==='bans'){const c=$('.view:not([hidden])')?.id;banBack=['menu','setup','decks'].includes(c)?c:'menu'}if(v==='online'){M.foe='net';M.tab='find';v='setup'}else if(v==='quickplay'){M.foe='bot';v='setup'}if(v!=='setup')stopFinder();$$('.view').forEach(x=>x.hidden=x.id!==v);hidePop();if(v==='decks')drawDecks();if(v==='setup')drawSetup();if(v==='bans')drawBans();if(v==='cards')drawCards();if(v==='tutorial')drawTut();const h=v==='decks'||v==='rules'||v==='bans'||v==='patch'||v==='cards'?'#'+v:'';if(location.hash!==h)try{history.replaceState(null,'',h||location.pathname+location.search)}catch{}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 const route=()=>{const h=location.hash.slice(1);if(/^room-[a-z0-9]{5}$/.test(h)){joinCode=h.slice(5).toUpperCase();M.tab='find';go('online');return}if(h==='decks'||h==='rules'||h==='bans'||h==='patch'||h==='cards')go(h)};addEventListener('hashchange',()=>route());
-$('.fan').innerHTML=[['shark',-2],['dog',2],['priest2',-1],['maid',1],['eye',0]].map(([c,i])=>`<img src="${full(c)}" alt="" style="--i:${i}">`).join('');
+$('.fan').innerHTML=[['shark',-2],['dog',2],['priest',-1],['maid',1],['eye',0]].map(([c,i])=>`<img src="${full(c)}" alt="" style="--i:${i}">`).join('');
 // ลิงก์ Google Form สำหรับรับ Feedback ถ้าว่างไว้ ปุ่มในเมนูจะซ่อน
 const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSdzflmYRGTsRBQzz4xASvAGYUjt3SBwIvDSCM13AfhPkt6wNg/viewform';if(FEEDBACK_URL){$('#fb').href=FEEDBACK_URL;$('#fb').hidden=false}
 const TXT=[];{const w=document.createTreeWalker(document.body,4);for(let n;n=w.nextNode();)if(/[\u0e00-\u0e7f]/.test(n.data)&&!n.parentElement.closest('script,#lang'))TXT.push([n,n.data])}
@@ -320,7 +320,7 @@ const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Ma
 const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const stamp=g=>{let h=g.turnNo*31+g.phase;for(const p of g.P)for(const z of['hp','mana','ct','deck','special','hand','gy','bones','void','removed'])h=(h*33+(p[z].length??p[z]))|0;for(const p of g.P)for(const c of p.mon)h=(h*33+(c?+c.uid.slice(1):0))|0;return h};
 const NAME=n=>String(n||'').replace(/[^\p{L}\p{M}\p{N} _.!?-]/gu,'').trim().slice(0,16)||L('ผู้เล่น');
-const NETV=13; // เพิ่มทุกครั้งที่การ์ดหรือกติกาเปลี่ยน เวอร์ชันต่างกันเล่นด้วยกันไม่ได้
+const NETV=14; // เพิ่มทุกครั้งที่การ์ดหรือกติกาเปลี่ยน เวอร์ชันต่างกันเล่นด้วยกันไม่ได้
 let curNet=null;
 class NetMatch{
  constructor(role,code,d){stopFinder();curNet=this;this.pub=role==='host'&&M.pub==='public';Object.assign(this,{role,code,me:{v:NETV,pid:Math.random().toString(36).slice(2,12),role,name:M.name,deck:{main:d.main,special:d.special},ack:0,base:0,mv:[],hb:0},peer:null,inq:[],gone:new Set,wait:null,seen:0,lost:false,gid:0});

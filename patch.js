@@ -1,6 +1,22 @@
 // เลขเวอร์ชัน: +0.0.1 hotfix/แก้บั๊ก/เพิ่มการ์ด, +0.1.0 กติกา/ban list/กลไก/ระบบใหม่, +1.0.0 พ้น Early Access หรืออัปเดตใหญ่ (เลขท้ายไม่รีเซ็ต)
 // Patch notes: เวอร์ชันใหม่ใส่ไว้บนสุด ตัวแรกคือเวอร์ชันปัจจุบันที่แสดงในเมนู
 const PATCHES=[
+{v:'0.11.13',d:'22 ธ.ค. 2026',t:'การ์ดชุด OPNCRL ครบชุด',n:[
+ ['ใหม่','การ์ดใหม่ Afgan Bot (OPNCRL010) และ Delivery Bot (OPNCRL011)'],
+ ['ใหม่','ภาพใหม่ชุด OPNCRL แทนภาพเดิมของมอนสเตอร์ 25 ใบ พร้อมรหัสและข้อความตามฉบับพิมพ์ใหม่'],
+ ['ปรับ','ลบภาพเก่าของ Husbando: The Priest (เด็คที่ใช้ภาพเก่าเปลี่ยนเป็นภาพใหม่ให้อัตโนมัติ) · The Blue Doll Bob เปลี่ยนชื่อเป็น The Blue Doll: Bob'],
+ ['สมดุล','Unarmed Guy: ATK 1 → 2, อัญเชิญแล้วได้ +1/+1 จนถึงเริ่มเทิร์นถัดไป และ Special Summon จากมือได้เมื่อมี H.R Guy'],
+ ['สมดุล','Wheelchair Spirit: ATK 3 → 2, ชุบจาก Graveyard ได้ ATK +2 และส่งตัวที่โจมตีไป Void แทน Graveyard'],
+ ['สมดุล','Not A Waifu: 3 → 2 Blood, PROT 3 → 2, ลงจากมือหยิบได้เฉพาะ Trap และ PROT +1 เทิร์นละครั้งจนถึงเริ่มเทิร์นถัดไป'],
+ ['สมดุล','Chef: 1 → 2 Blood, ได้ Counter ช่วง Standby, Skill ใช้ 4 Counter และส่งเป้าหมายไป Bones แทนการทำลาย'],
+ ['สมดุล','H.R Guy: ได้ Counter ทุกต้นเทิร์น, อัญเชิญแล้วหยิบมอนสเตอร์ "Guy" จากเด็ค, Skill ใช้ 3 Counter'],
+ ['สมดุล','Husbando: The Priest: ได้ Mana ช่วง Standby, Skill ใช้ 3 Mana และถูกคู่แข่งทำลายแล้วหยิบ Magic จากเด็ค'],
+ ['สมดุล','Magical Maid Waifu: ได้ Mana ช่วง Standby, ตัดตัวเลือก Piercing และใช้ Skill แล้วใบนี้โจมตีไม่ได้'],
+ ['สมดุล','Roomba Bot: ถูกทำลายแล้วทำลาย Trap/Magic คู่แข่ง 1 ใบ (แทน Skill สังเวยตัวเอง)'],
+ ['สมดุล','Armed Roomba Bot: ลงจากมือได้โดยสังเวย Roomba Bot'],
+ ['สมดุล','Fat Cat: เปิด 5 ใบบนเด็คด้วยการทิ้งใบนี้จากมือ'],
+ ['สมดุล','Big Shark: Quick-Skill จ่าย 2 Mana แทนการทิ้งการ์ด'],
+ ['สมดุล','Very Black Very Long Fish: Special Summon จากมือได้โดยส่ง Master Baiter ที่เปิดแล้วลง Graveyard']]},
 {v:'0.11.12',d:'20 ธ.ค. 2026',t:'การ์ดชุด OPNCRL และปรับการ์ดตามฉบับพิมพ์ใหม่',n:[
  ['ใหม่','ภาพใหม่ชุด OPNCRL แทนภาพเดิม: Cutest Waifu (OPNCRL003), Magical Maid Waifu (OPNCRL004), The Joyful Doll: Albert (OPNCRL005), Big Shark (OPNCRL006), Hellborn และ Hell Blade'],
  ['ปรับ','ลบภาพเก่าของ Cutest Waifu, Magical Maid Waifu, The Joyful Doll: Albert และ Big Shark ออก (เด็คที่ใช้ภาพเก่าจะเปลี่ยนเป็นภาพใหม่ให้อัตโนมัติ)'],
