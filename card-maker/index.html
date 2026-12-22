@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My TGC card maker</title>
-<meta name="claude:search" content="A Thai-language card maker for a homemade trading card game. Fill in name, element, blood and bone cost, race, artwork, PROT, ATK and rules text on a brown wooden frame template, watch the card update live, keep a collection in the browser, and download each card as a 2000 by 3000 PNG. Also called a TCG card generator or custom card creator.">
+<meta name="claude:search" content="A Thai-language card maker for a homemade trading card game. Fill in name, element, blood and bone cost, race, artwork, PROT, ATK and rules text on a Monster (brown), Special (red), Magic (blue) or Trap (purple) frame, watch the card update live, keep a collection in the browser, and download each card as a 2000 by 3000 PNG. Also called a TCG card generator or custom card creator.">
 <style>
 @font-face{font-family:Norwester;src:url(font/norwester-latin-400-normal.woff2)}
 @font-face{font-family:Railway;src:url(font/railway.woff)}
@@ -51,8 +51,11 @@ form section{background:var(--panel);border:3px solid var(--line);border-radius:
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--wood)}.chk span{margin:0;color:var(--ink)}
 #zoomrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:12px 0}#zoomrow span{margin:0}
 .hint{margin:10px 0 0;font-size:15px;color:var(--dim)}
+#kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#kinds button{flex-direction:column;gap:6px;padding:8px 4px;font-size:15px}#kinds i{width:34px;height:50px;border-radius:4px;border:3px solid #fff8}#kinds [aria-pressed=true]{border-color:#ffd98a;box-shadow:0 0 0 2px #ffd98a}
+@media(max-width:420px){#kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <form id="f" autocomplete="off">
+<section><h2>ชนิดการ์ด</h2><div id="kinds" role="group" aria-label="ชนิดการ์ด"></div></section>
 <section><h2>หัวการ์ด</h2>
 <label><span>ชื่อการ์ด</span><input id="name" maxlength="60"></label>
 <div style="margin-top:14px"><span class="lab">ไอคอนมุมขวาบน</span><div id="slots"></div></div></section>
@@ -64,7 +67,7 @@ form section{background:var(--panel);border:3px solid var(--line);border-radius:
 <div class="row"><label class="file">เลือกภาพ<input id="art" type="file" accept="image/*"></label><button type="button" id="flip">กลับซ้ายขวา</button><button type="button" id="fit">จัดพอดีกรอบ</button><button type="button" id="noart">ลบภาพ</button></div>
 <label id="zoomrow"><span>ซูม</span><input id="z" type="range" min="0.3" max="4" step="0.01"></label>
 <p class="hint">ลากไฟล์มาวางบนการ์ด หรือกด Ctrl+V เพื่อวางภาพก็ได้</p></section>
-<section><h2>พลัง</h2>
+<section id="power"><h2>พลัง</h2>
 <div class="g2"><div><label class="lab" for="prot">PROT</label><div class="step"><button type="button" data-s="prot,-1" aria-label="ลด PROT">−</button><input id="prot" type="number" min="0" max="999"><button type="button" data-s="prot,1" aria-label="เพิ่ม PROT">+</button></div></div>
 <div><label class="lab" for="atk">ATK</label><div class="step"><button type="button" data-s="atk,-1" aria-label="ลด ATK">−</button><input id="atk" type="number" min="0" max="999"><button type="button" data-s="atk,1" aria-label="เพิ่ม ATK">+</button></div></div></div>
 <label class="chk"><input id="stats" type="checkbox"><span>แสดง PROT และ ATK (ปิดได้สำหรับการ์ดที่ไม่ใช่มอนสเตอร์)</span></label></section>
@@ -96,8 +99,11 @@ const $=i=>document.getElementById(i), W=2000, H=3000;
 const HOLE={x:60,y:414,w:1879,h:1608};
 const SLOTS=[['','ไม่มี'],['fire','Fire',1787,64],['water','Water',1785,67],['wind','Wind',1781,64],['earth','Earth',1772,69],['light','Light',1778,62],['dark','Dark',1790,67],['spell','Spell'],['equip','Equip'],['field','Field'],['counter','Counter'],['food','Food']];
 const RACES='Undead,Spirit,Human,Wildlife,Beast,Fish,Machine,Fairy,Fiend,Wings Beast,Shadows,Humanoid,Dragon,Insect,Pyro,Radiant,Aqua,Rock,Cyber,Plant,Wyrm,Sorcerer'.split(',').sort();
+// ชนิดการ์ด: กรอบ สี และมีช่อง PROT/ATK หรือไม่
+const KINDS=[['monster','Monster','frame','#8a5a2b',1],['special','Special','frame_special','#9b4f4b',1],['magic','Magic','frame_magic','#0066b1',0],['trap','Trap','frame_trap','#8f4c9d',0]];
+const kindOf=d=>KINDS.find(k=>k[0]===d.kind)||KINDS[0];
 const TEXT=['name','race','flavor','body','code','artist','by'], NUM=['blood','bones','prot','atk'];
-const BLANK={id:'',name:'',slot:'',blood:0,bones:0,race:'',prot:0,atk:0,stats:true,flavor:'',body:'',code:'',artist:'',by:'',art:null,z:1,x:0,y:0,flip:false};
+const BLANK={id:'',kind:'monster',name:'',slot:'',blood:0,bones:0,race:'',prot:0,atk:0,stats:true,flavor:'',body:'',code:'',artist:'',by:'',art:null,z:1,x:0,y:0,flip:false};
 const SAMPLE={...BLANK,name:'Afgan Bot',slot:'earth',blood:1,race:'Cyber',prot:1,atk:1,flavor:'[This is for our people!!!!!]',
  body:'(Ability):\n- When this card is sacrifice summoned by using [Bot] monster, This card gains +1 PROT and +1 ATK until end of your next turn.\n\n(Effect):\n- If you have [Bot or Clanker] on your field you can discard this card, then target 1 [Bot or Clanker] monster gains +1 ATK to that targeted until that card leave the field.',
  code:'0PNCRL010',artist:'NSK',by:'ZeroFiveZ',art:'sample',z:1.017,x:9,y:1};
@@ -128,7 +134,7 @@ function draw(cv,k,d=card,img=artImg){const c=cv.getContext('2d');c.setTransform
  c.fillStyle='#fff';c.fillRect(0,0,W,H);
  if(img){const s=Math.max(HOLE.w/img.width,HOLE.h/img.height)*d.z;c.save();c.beginPath();c.rect(HOLE.x-2,HOLE.y-2,HOLE.w+4,HOLE.h+4);c.clip();
   c.translate(HOLE.x+HOLE.w/2+d.x,HOLE.y+HOLE.h/2+d.y);c.scale(d.flip?-s:s,s);c.drawImage(img,-img.width/2,-img.height/2);c.restore()}
- c.drawImage(pic.frame,0,0);
+ const K=kindOf(d);c.drawImage(pic[K[2]],0,0);
  const s=SLOTS.find(s=>s[0]===d.slot);
  if(d.slot&&s){const p=pic[d.slot];if(s[2])c.drawImage(p,s[2],s[3]);else{const q=150/Math.max(p.width,p.height);c.drawImage(p,1857-p.width*q/2,143-p.height*q/2,p.width*q,p.height*q)}}
  c.fillStyle='#000';c.textBaseline='alphabetic';
@@ -137,9 +143,9 @@ function draw(cv,k,d=card,img=artImg){const c=cv.getContext('2d');c.setTransform
  if(d.blood)x+=8;else x=326;for(let i=0;i<d.bones;i++,x+=60)c.drawImage(pic.bones,x,266);
  if(!d.blood&&!d.bones){line(c,'None',322,365,119,400);x=322+c.measureText('None').width}
  line(c,d.race,1898,365,119,1898-x-50,true);
- if(d.stats){c.drawImage(pic.stats,94,2045);line(c,'PROT:'+d.prot,253,2162,120,405);line(c,'ATK:'+d.atk,1500,2161,120,405)}
+ if(K[4]&&d.stats){c.drawImage(pic.stats,94,2045);line(c,'PROT:'+d.prot,253,2162,120,405);line(c,'ATK:'+d.atk,1500,2161,120,405)}
  const q=t=>bodyFont?t:t.replaceAll("'",'’'); // Railway has no straight apostrophe
- c.textAlign='left';let size=40,ls;const top=2208,maxH=2885-top,rule=!!(d.flavor.trim()&&d.body.trim());
+ c.textAlign='left';let size=40,ls;const top=K[4]?2208:2100,maxH=2885-top,rule=!!(d.flavor.trim()&&d.body.trim());
  for(;;size-=1){c.font=`400 ${size}px ${BODY()}`;ls=[...(d.flavor.trim()?wrap(c,q(d.flavor),1870):[]),...(rule?[null]:[]),...(d.body.trim()?wrap(c,q(d.body.trimEnd()),1870):[])];if(ls.length*size*1.295<=maxH||size<=14)break}
  ls.forEach((t,i)=>{const y=top+size*.793+i*size*1.295;if(t===null){for(let q=66;q<1920;q+=15.4)c.fillRect(q,y-size*.3,11,5)}else c.fillText(t,66,y)});
  line(c,[d.code,d.artist&&'Artist:'+d.artist,d.by&&'By:'+d.by].filter(Boolean).join(' / '),62,2968,39.8,1870);
@@ -151,7 +157,7 @@ let artJob=0;
 async function setArt(a){const n=++artJob;let i=null;if(a)try{i=await load(a==='sample'?'img/sample.jpg':a)}catch{say('เปิดภาพนี้ไม่ได้ ลองใช้ PNG, JPG หรือ WebP')}if(n===artJob){artImg=i;paint()}}
 function fill(){for(const i of[...TEXT,...NUM])if($(i)!==document.activeElement||$(i).value!==String(card[i]))$(i).value=card[i];
  const own=ownRace||(card.race!==''&&!RACES.includes(card.race));$('raceSel').value=own?'*':card.race;$('raceOwn').hidden=!own;
- $('stats').checked=card.stats;$('z').value=card.z;for(const b of $('slots').children)b.setAttribute('aria-pressed',b.dataset.v===card.slot);
+ $('stats').checked=card.stats;const K=kindOf(card);$('power').hidden=!K[4];for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===K[0]);$('z').value=card.z;for(const b of $('slots').children)b.setAttribute('aria-pressed',b.dataset.v===card.slot);
  $('undo').disabled=at<=0;$('redo').disabled=at>=hist.length-1;paint()}
 let timer;const push=()=>{clearTimeout(timer);const p=hist[at];if(p&&Object.keys(card).every(k=>p[k]===card[k]))return;hist=hist.slice(Math.max(0,at-60),at+1);hist.push({...card});at=hist.length-1;fill();store('kv','put',{...card},'draft').catch(()=>{})};
 const edit=o=>{Object.assign(card,o);fill();clearTimeout(timer);timer=setTimeout(push,350)};
@@ -161,6 +167,8 @@ $('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
 $('slots').innerHTML=SLOTS.map(([v,n])=>`<button type="button" data-v="${v}">${v?`<img src="img/${v}.png" alt="">`:''}${n}</button>`).join('');
 $('raceSel').innerHTML='<option value="">ไม่มี</option>'+RACES.map(r=>`<option>${r}</option>`).join('')+'<option value="*">พิมพ์เอง…</option>';
 $('raceSel').onchange=()=>{const v=$('raceSel').value;ownRace=v==='*';edit({race:ownRace?'':v});if(ownRace)$('race').focus()};
+$('kinds').innerHTML=KINDS.map(([k,n,,c])=>`<button type="button" data-k="${k}"><i style="background:${c}"></i>${n}</button>`).join('');
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(b)edit({kind:b.dataset.k})};
 $('slots').onclick=e=>{const b=e.target.closest('button');if(b)edit({slot:b.dataset.v})};
 for(const i of TEXT)$(i).oninput=()=>edit({[i]:$(i).value});
 const num=(i,v)=>Math.min(+$(i).max,Math.max(0,Math.round(+v||0)));
@@ -207,10 +215,10 @@ async function shelf(){let a=[];try{a=await store('cards','getAll')}catch{}a.sor
   x.onclick=()=>ask(`ลบ “${r.card.name||'ไม่มีชื่อ'}” ออกจากคลัง?`,async()=>{await store('cards','delete',r.id);if(card.id===r.id){card.id='';push()}shelf()});return el}))}
 $('save').onclick=async()=>{const isNew=!card.id;if(isNew)card.id=crypto.randomUUID();push();const c=document.createElement('canvas');c.width=400;c.height=600;draw(c,.2);
  try{await store('cards','put',{id:card.id,t:Date.now(),card:{...card},thumb:c.toDataURL('image/jpeg',.85)});say(isNew?'เก็บเข้าคลังแล้ว':'อัปเดตการ์ดในคลังแล้ว')}catch{say('เก็บไม่สำเร็จ พื้นที่ของเบราว์เซอร์อาจเต็ม')}shelf()};
-$('new').onclick=()=>{push();go({artist:card.artist,by:card.by});push();$('name').focus();say('เริ่มการ์ดใหม่แล้ว กดย้อนกลับเพื่อเรียกใบเดิม')};
+$('new').onclick=()=>{push();go({artist:card.artist,by:card.by,kind:card.kind});push();$('name').focus();say('เริ่มการ์ดใหม่แล้ว กดย้อนกลับเพื่อเรียกใบเดิม')};
 const b64=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});
 $('exp').onclick=async()=>{const a=await store('cards','getAll');for(const r of a)if(r.card.art instanceof Blob)r.card={...r.card,art:await b64(r.card.art)};give(new Blob([JSON.stringify({mytgc:1,cards:a})],{type:'application/json'}),'my-tgc-cards.json')};
-function clean(c){const o={...BLANK};for(const k in BLANK)if(k!=='art'&&typeof c?.[k]===typeof BLANK[k])o[k]=c[k];for(const i of NUM)o[i]=num(i,o[i]);if(!SLOTS.some(s=>s[0]===o.slot))o.slot='';return o}
+function clean(c){const o={...BLANK};for(const k in BLANK)if(k!=='art'&&typeof c?.[k]===typeof BLANK[k])o[k]=c[k];for(const i of NUM)o[i]=num(i,o[i]);if(!SLOTS.some(s=>s[0]===o.slot))o.slot='';if(!KINDS.some(k=>k[0]===o.kind))o.kind='monster';return o}
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());let n=0;
   for(const r of j.cards){const d=clean(r.card);d.id=typeof r.id==='string'&&r.id?r.id:crypto.randomUUID();const a=r.card.art;
    if(a==='sample')d.art=a;else if(typeof a==='string'&&/^data:image\//.test(a)){const[h,b]=a.split(',');d.art=new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:h.slice(5).split(';')[0]})}
@@ -225,7 +233,7 @@ $('nofont').onclick=()=>{bodyFont='';$('fontname').textContent='ตอนนี�
 
 /* start */
 async function start(d){
- await Promise.all([...['frame','stats','blood','bones',...SLOTS.slice(1).map(s=>s[0])].map(async n=>pic[n]=await load(`img/${n}.png`)),
+ await Promise.all([...['frame','frame_special','frame_magic','frame_trap','stats','blood','bones',...SLOTS.slice(1).map(s=>s[0])].map(async n=>pic[n]=await load(`img/${n}.png`)),
   ...[`400 40px Norwester`,`400 40px Railway`,`500 40px Niramit`].map(f=>document.fonts.load(f,'A')),...['400 40px KanitTH','500 40px NiramitTH'].map(f=>document.fonts.load(f,'ก'))]);
  const[saved,font]=await Promise.all([store('kv','get','draft').catch(()=>0),store('kv','get','font').catch(()=>0)]);
  if(font)await setFont(font).catch(()=>{});
