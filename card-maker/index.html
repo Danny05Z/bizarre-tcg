@@ -100,7 +100,7 @@ const HOLE={x:60,y:414,w:1879,h:1608};
 const SLOTS=[['','ไม่มี'],['fire','Fire',1787,64],['water','Water',1785,67],['wind','Wind',1781,64],['earth','Earth',1772,69],['light','Light',1778,62],['dark','Dark',1790,67],['spell','Spell'],['equip','Equip'],['field','Field'],['counter','Counter'],['food','Food']];
 const RACES='Undead,Spirit,Human,Wildlife,Beast,Fish,Machine,Fairy,Fiend,Wings Beast,Shadows,Humanoid,Dragon,Insect,Pyro,Radiant,Aqua,Rock,Cyber,Plant,Wyrm,Sorcerer'.split(',').sort();
 // ชนิดการ์ด: กรอบ สี และมีช่อง PROT/ATK หรือไม่
-const KINDS=[['monster','Monster','frame','#8a5a2b',1],['special','Special','frame_special','#9b4f4b',1],['magic','Magic','frame_magic','#0066b1',0],['trap','Trap','frame_trap','#8f4c9d',0]];
+const KINDS=[['monster','Monster','frame','#8a5a2b',1],['special','Special','frame_special','#9b4f4b',1],['magic','Magic','frame_magic','#004c7f',0],['trap','Trap','frame_trap','#8f4c9d',0]];
 const kindOf=d=>KINDS.find(k=>k[0]===d.kind)||KINDS[0];
 const TEXT=['name','race','flavor','body','code','artist','by'], NUM=['blood','bones','prot','atk'];
 const BLANK={id:'',kind:'monster',name:'',slot:'',blood:0,bones:0,race:'',prot:0,atk:0,stats:true,flavor:'',body:'',code:'',artist:'',by:'',art:null,z:1,x:0,y:0,flip:false};
