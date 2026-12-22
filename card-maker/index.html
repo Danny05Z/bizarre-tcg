@@ -135,6 +135,7 @@ function draw(cv,k,d=card,img=artImg){const c=cv.getContext('2d');c.setTransform
  line(c,d.name,80,183,119,1655);
  let x=318;for(let i=0;i<d.blood;i++,x+=72)c.drawImage(pic.blood,x,266);
  if(d.blood)x+=8;else x=326;for(let i=0;i<d.bones;i++,x+=60)c.drawImage(pic.bones,x,266);
+ if(!d.blood&&!d.bones){line(c,'None',322,365,119,400);x=322+c.measureText('None').width}
  line(c,d.race,1898,365,119,1898-x-50,true);
  if(d.stats){c.drawImage(pic.stats,94,2045);line(c,'PROT:'+d.prot,253,2162,120,405);line(c,'ATK:'+d.atk,1500,2161,120,405)}
  const q=t=>bodyFont?t:t.replaceAll("'",'’'); // Railway has no straight apostrophe
