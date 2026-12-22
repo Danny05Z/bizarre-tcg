@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My TGC card maker</title>
+<meta name="claude:search" content="A Thai-language card maker for a homemade trading card game. Fill in name, element, blood and bone cost, race, artwork, PROT, ATK and rules text on a brown wooden frame template, watch the card update live, keep a collection in the browser, and download each card as a 2000 by 3000 PNG. Also called a TCG card generator or custom card creator.">
+<style>
+@font-face{font-family:Norwester;src:url(font/norwester-latin-400-normal.woff2)}
+@font-face{font-family:Railway;src:url(font/railway.woff)}
+@font-face{font-family:KanitTH;src:url(font/kanit-thai-700-normal.woff2);unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+@font-face{font-family:Niramit;font-weight:500;src:url(font/niramit-latin-500-normal.woff2)}
+@font-face{font-family:NiramitTH;font-weight:500;src:url(font/niramit-thai-500-normal.woff2);unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+@font-face{font-family:Niramit;font-weight:700;src:url(font/niramit-latin-700-normal.woff2)}
+@font-face{font-family:NiramitTH;font-weight:700;src:url(font/niramit-thai-700-normal.woff2);unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+:root{color-scheme:dark;--bg:#2f2114;--panel:#563e26;--line:#815c38;--wood:#c79a68;--ink:#fbf0df;--dim:#e0c7a6;--red:#a30808}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Niramit,NiramitTH,sans-serif;overflow-x:clip}
+h1,h2{font-family:Norwester,KanitTH,sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:34px}h2{font-size:23px;margin-bottom:14px}
+button,.file{font:700 16px/1.2 Niramit,NiramitTH,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.file:hover{background:#6d4f30}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--red);border-color:#d23a2e}.go:hover{background:#bd1410}
+:focus-visible,.file:focus-within{outline:3px solid #ffd98a;outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+input,textarea{width:100%;font:500 16px/1.5 Niramit,NiramitTH,sans-serif;color:#1d1207;background:#ecd6b8;border:2px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px}
+textarea{resize:vertical;min-height:210px}
+input[type=range]{padding:0;accent-color:var(--wood);background:none;border:0}
+select{width:100%;font:500 16px/1.5 Niramit,NiramitTH,sans-serif;color:#1d1207;background:#ecd6b8;border:2px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;color-scheme:light}
+label{display:block}label[hidden]{display:none}#raceOwn{margin-top:14px}label>span,.lab{display:block;font-weight:700;margin-bottom:4px;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--panel);border-bottom:4px solid var(--line);padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+main{max-width:1240px;margin:auto;padding:24px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+#stage{position:sticky;top:16px}
+#cv{display:block;margin:auto;height:auto;width:min(100%,calc((100vh - 120px)*2/3));border-radius:6px;box-shadow:0 10px 0 #1b1209;cursor:grab;touch-action:pan-y}
+#cv.drag{cursor:grabbing}#cv.over{outline:5px dashed #ffd98a}
+#msg{min-height:26px;margin:18px 0 0;text-align:center;color:var(--dim)}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}#stage{position:static}#cv{width:min(100%,420px)}}
+</style>
+<header><h1>My TGC Card Maker</h1><div class="row"><button id="undo">ย้อนกลับ</button><button id="redo">ทำซ้ำ</button><button id="new">การ์ดใหม่</button><button id="save">เก็บเข้าคลัง</button><button id="png" class="go">โหลด PNG 2000 × 3000</button></div></header>
+<main>
+<div id="stage"><canvas id="cv" width="2000" height="3000" role="img" aria-label="ตัวอย่างการ์ด"></canvas><p id="msg" role="status">ลากที่ภาพเพื่อเลื่อนตำแหน่ง</p></div>
+<style>
+form section{background:var(--panel);border:3px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.g2+*,label+.g2,.lab+div+*{margin-top:14px}
+#slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
+#slots button{flex-direction:column;font-size:14px;padding:6px 2px;background:#92683f}
+#slots img{width:38px;height:38px;object-fit:contain}
+#slots [aria-pressed=true]{border-color:#ffd98a;background:#b98350;box-shadow:0 0 0 2px #ffd98a}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}.step input{text-align:center;font-weight:700}.step button{padding:0;font-size:22px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--wood)}.chk span{margin:0;color:var(--ink)}
+#zoomrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:12px 0}#zoomrow span{margin:0}
+.hint{margin:10px 0 0;font-size:15px;color:var(--dim)}
+</style>
+<form id="f" autocomplete="off">
+<section><h2>หัวการ์ด</h2>
+<label><span>ชื่อการ์ด</span><input id="name" maxlength="60"></label>
+<div style="margin-top:14px"><span class="lab">ไอคอนมุมขวาบน</span><div id="slots"></div></div></section>
+<section><h2>Req และเผ่า</h2>
+<div class="g2"><div><label class="lab" for="blood">เลือด</label><div class="step"><button type="button" data-s="blood,-1" aria-label="ลดเลือด">−</button><input id="blood" type="number" min="0" max="6"><button type="button" data-s="blood,1" aria-label="เพิ่มเลือด">+</button></div></div>
+<div><label class="lab" for="bones">กระดูก</label><div class="step"><button type="button" data-s="bones,-1" aria-label="ลดกระดูก">−</button><input id="bones" type="number" min="0" max="10"><button type="button" data-s="bones,1" aria-label="เพิ่มกระดูก">+</button></div></div></div>
+<label><span>เผ่า</span><select id="raceSel"></select></label><label id="raceOwn" hidden><span>ชื่อเผ่าที่พิมพ์เอง</span><input id="race" maxlength="30"></label></section>
+<section><h2>ภาพการ์ด</h2>
+<div class="row"><label class="file">เลือกภาพ<input id="art" type="file" accept="image/*"></label><button type="button" id="flip">กลับซ้ายขวา</button><button type="button" id="fit">จัดพอดีกรอบ</button><button type="button" id="noart">ลบภาพ</button></div>
+<label id="zoomrow"><span>ซูม</span><input id="z" type="range" min="0.3" max="4" step="0.01"></label>
+<p class="hint">ลากไฟล์มาวางบนการ์ด หรือกด Ctrl+V เพื่อวางภาพก็ได้</p></section>
+<section><h2>พลัง</h2>
+<div class="g2"><div><label class="lab" for="prot">PROT</label><div class="step"><button type="button" data-s="prot,-1" aria-label="ลด PROT">−</button><input id="prot" type="number" min="0" max="999"><button type="button" data-s="prot,1" aria-label="เพิ่ม PROT">+</button></div></div>
+<div><label class="lab" for="atk">ATK</label><div class="step"><button type="button" data-s="atk,-1" aria-label="ลด ATK">−</button><input id="atk" type="number" min="0" max="999"><button type="button" data-s="atk,1" aria-label="เพิ่ม ATK">+</button></div></div></div>
+<label class="chk"><input id="stats" type="checkbox"><span>แสดง PROT และ ATK (ปิดได้สำหรับการ์ดที่ไม่ใช่มอนสเตอร์)</span></label></section>
+<section><h2>ข้อความ</h2>
+<label><span>คำพูดประจำการ์ด</span><input id="flavor" maxlength="200"></label>
+<div style="margin:14px 0 8px" class="row"><button type="button" data-t="(Ability):">+ Ability</button><button type="button" data-t="(Skill):">+ Skill</button><button type="button" data-t="(Effect):">+ Effect</button></div>
+<label><span>ความสามารถ</span><textarea id="body"></textarea></label>
+<p class="hint">ถ้าข้อความยาวเกินกรอบ ตัวอักษรจะย่อให้พอดีเอง</p></section>
+<section><h2>ท้ายการ์ด</h2>
+<label><span>รหัสการ์ด</span><input id="code" maxlength="30"></label><div class="g2"><label><span>Artist</span><input id="artist" maxlength="40"></label><label><span>By</span><input id="by" maxlength="40"></label></div>
+</section>
+<section><h2>ฟอนต์เนื้อความ</h2><div class="row"><label class="file">ใช้ไฟล์ฟอนต์ของฉัน<input id="font" type="file" accept=".ttf,.otf,.woff,.woff2"></label><button type="button" id="nofont">ใช้ Railway</button></div><p class="hint" id="fontname">ตอนนี้ใช้ Railway</p><p class="hint">Railway ไม่มีตัวอักษรไทย ข้อความไทยจึงแสดงเป็น Niramit</p></section>
+</form></main>
+<style>
+#lib{background:#92683f;border-top:4px solid var(--line);padding:28px max(3vw,16px) 48px;color:#1d1207}
+#lib>div{max-width:1208px;margin:auto}#lib .top{justify-content:space-between;margin-bottom:18px}#lib h2{font-size:30px;margin:0}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+#cards article>button:first-child{padding:0;border:0;background:none;width:100%;border-radius:6px}#cards img{width:100%;display:block;border-radius:6px}
+#cards p{margin:6px 0;font-weight:700;overflow-wrap:anywhere}#cards .row{gap:6px}#cards .row button{flex:1;padding:6px;font-size:15px}
+dialog{background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:12px;max-width:min(92vw,460px)}dialog::backdrop{background:#120b05cc}dialog img{width:100%;margin:12px 0}
+</style>
+<section id="lib"><div><div class="row top"><h2>คลังการ์ด</h2><div class="row"><button id="exp">สำรองเป็นไฟล์</button><label class="file">นำเข้าไฟล์<input id="imp" type="file" accept=".json,application/json"></label></div></div>
+<div id="cards"></div><p id="empty">ยังไม่มีการ์ดในคลัง กด “เก็บเข้าคลัง” ด้านบนเพื่อเก็บใบที่ทำอยู่</p>
+<p>คลังนี้อยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น สำรองเป็นไฟล์ไว้ถ้าจะย้ายเครื่องหรือกันหาย</p></div></section>
+<dialog id="dlg"><p id="dtext"></p><img id="dimg" alt="" hidden><div class="row"><button id="dyes" class="go">ตกลง</button><button id="dno">ปิด</button></div></dialog>
+<script type="module">
+const $=i=>document.getElementById(i), W=2000, H=3000;
+// Every position below was measured from the layers of the .pdn template.
+const HOLE={x:60,y:414,w:1879,h:1608};
+const SLOTS=[['','ไม่มี'],['fire','Fire',1787,64],['water','Water',1785,67],['wind','Wind',1781,64],['earth','Earth',1772,69],['light','Light',1778,62],['dark','Dark',1790,67],['spell','Spell'],['equip','Equip'],['field','Field'],['counter','Counter'],['food','Food']];
+const RACES='Undead,Spirit,Human,Wildlife,Beast,Fish,Machine,Fairy,Fiend,Wings Beast,Shadows,Humanoid,Dragon,Insect,Pyro,Radiant,Aqua,Rock,Cyber,Plant,Wyrm,Sorcerer'.split(',').sort();
+const TEXT=['name','race','flavor','body','code','artist','by'], NUM=['blood','bones','prot','atk'];
+const BLANK={id:'',name:'',slot:'',blood:0,bones:0,race:'',prot:0,atk:0,stats:true,flavor:'',body:'',code:'',artist:'',by:'',art:null,z:1,x:0,y:0,flip:false};
+const SAMPLE={...BLANK,name:'Afgan Bot',slot:'earth',blood:1,race:'Cyber',prot:1,atk:1,flavor:'[This is for our people!!!!!]',
+ body:'(Ability):\n- When this card is sacrifice summoned by using [Bot] monster, This card gains +1 PROT and +1 ATK until end of your next turn.\n\n(Effect):\n- If you have [Bot or Clanker] on your field you can discard this card, then target 1 [Bot or Clanker] monster gains +1 ATK to that targeted until that card leave the field.',
+ code:'0PNCRL010',artist:'NSK',by:'ZeroFiveZ',art:'sample',z:1.017,x:9,y:1};
+let card={...SAMPLE}, artImg=null, pic={}, bodyFont='', ownRace=false, hist=[], at=-1;
+const HEAD='Norwester, KanitTH, sans-serif', BODY=()=>`${bodyFont?'UserFont, ':''}Railway, Niramit, NiramitTH, sans-serif`;
+const say=t=>$('msg').textContent=t;
+
+/* storage */
+const dbp=new Promise(r=>{try{const q=indexedDB.open('mytgc-maker',1);q.onupgradeneeded=()=>{q.result.createObjectStore('cards',{keyPath:'id'});q.result.createObjectStore('kv')};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const mem={cards:new Map(),kv:new Map()};
+async function store(name,op,...a){const d=await dbp;
+ if(!d){const m=mem[name];return op==='getAll'?[...m.values()]:op==='get'?m.get(a[0]):op==='delete'?m.delete(a[0]):m.set(a[1]??a[0].id,a[0])}
+ return new Promise((ok,no)=>{const t=d.transaction(name,op.startsWith('get')?'readonly':'readwrite'),q=t.objectStore(name)[op](...a);t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}
+
+/* drawing */
+const load=async u=>createImageBitmap(u instanceof Blob?u:await(await fetch(u)).blob());
+const seg=self.Intl?.Segmenter?new Intl.Segmenter('th',{granularity:'word'}):null;
+const words=s=>s.split(/( +)/).flatMap(w=>/[\u0E00-\u0E7F]/.test(w)&&seg?[...seg.segment(w)].map(x=>x.segment):[w]);
+function wrap(c,s,max){const out=[];for(const para of s.split('\n')){let l='';
+  for(let w of words(para)){if(c.measureText((l+w).trimEnd()).width<=max){l+=w;continue}
+   if(l.trim())out.push(l.trimEnd());l='';w=w.trimStart();
+   while(c.measureText(w).width>max){let n=w.length-1;while(n>1&&c.measureText(w.slice(0,n)).width>max)n--;out.push(w.slice(0,n));w=w.slice(n)}
+   l=w}
+  out.push(l.trimEnd())}return out}
+function line(c,t,x,y,size,max,right){c.font=`400 ${size}px ${HEAD}`;const w=c.measureText(t).width;
+ if(w>max)c.font=`400 ${size*max/w}px ${HEAD}`;c.textAlign=right?'right':'left';c.fillText(t,x,y)}
+function draw(cv,k,d=card,img=artImg){const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.imageSmoothingQuality='high';
+ c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ if(img){const s=Math.max(HOLE.w/img.width,HOLE.h/img.height)*d.z;c.save();c.beginPath();c.rect(HOLE.x-2,HOLE.y-2,HOLE.w+4,HOLE.h+4);c.clip();
+  c.translate(HOLE.x+HOLE.w/2+d.x,HOLE.y+HOLE.h/2+d.y);c.scale(d.flip?-s:s,s);c.drawImage(img,-img.width/2,-img.height/2);c.restore()}
+ c.drawImage(pic.frame,0,0);
+ const s=SLOTS.find(s=>s[0]===d.slot);
+ if(d.slot&&s){const p=pic[d.slot];if(s[2])c.drawImage(p,s[2],s[3]);else{const q=150/Math.max(p.width,p.height);c.drawImage(p,1857-p.width*q/2,143-p.height*q/2,p.width*q,p.height*q)}}
+ c.fillStyle='#000';c.textBaseline='alphabetic';
+ line(c,d.name,80,183,119,1655);
+ let x=318;for(let i=0;i<d.blood;i++,x+=72)c.drawImage(pic.blood,x,266);
+ if(d.blood)x+=8;else x=326;for(let i=0;i<d.bones;i++,x+=60)c.drawImage(pic.bones,x,266);
+ line(c,d.race,1898,365,119,1898-x-50,true);
+ if(d.stats){c.drawImage(pic.stats,94,2045);line(c,'PROT:'+d.prot,253,2162,120,405);line(c,'ATK:'+d.atk,1500,2161,120,405)}
+ const q=t=>bodyFont?t:t.replaceAll("'",'’'); // Railway has no straight apostrophe
+ c.textAlign='left';let size=40,ls;const top=2208,maxH=2885-top,rule=!!(d.flavor.trim()&&d.body.trim());
+ for(;;size-=1){c.font=`400 ${size}px ${BODY()}`;ls=[...(d.flavor.trim()?wrap(c,q(d.flavor),1870):[]),...(rule?[null]:[]),...(d.body.trim()?wrap(c,q(d.body.trimEnd()),1870):[])];if(ls.length*size*1.295<=maxH||size<=14)break}
+ ls.forEach((t,i)=>{const y=top+size*.793+i*size*1.295;if(t===null){for(let q=66;q<1920;q+=15.4)c.fillRect(q,y-size*.3,11,5)}else c.fillText(t,66,y)});
+ line(c,[d.code,d.artist&&'Artist:'+d.artist,d.by&&'By:'+d.by].filter(Boolean).join(' / '),62,2968,39.8,1870);
+}
+let raf=0;const paint=()=>{raf||=requestAnimationFrame(()=>{raf=0;draw($('cv'),1)})};
+
+/* editing */
+let artJob=0;
+async function setArt(a){const n=++artJob;let i=null;if(a)try{i=await load(a==='sample'?'img/sample.jpg':a)}catch{say('เปิดภาพนี้ไม่ได้ ลองใช้ PNG, JPG หรือ WebP')}if(n===artJob){artImg=i;paint()}}
+function fill(){for(const i of[...TEXT,...NUM])if($(i)!==document.activeElement||$(i).value!==String(card[i]))$(i).value=card[i];
+ const own=ownRace||(card.race!==''&&!RACES.includes(card.race));$('raceSel').value=own?'*':card.race;$('raceOwn').hidden=!own;
+ $('stats').checked=card.stats;$('z').value=card.z;for(const b of $('slots').children)b.setAttribute('aria-pressed',b.dataset.v===card.slot);
+ $('undo').disabled=at<=0;$('redo').disabled=at>=hist.length-1;paint()}
+let timer;const push=()=>{clearTimeout(timer);const p=hist[at];if(p&&Object.keys(card).every(k=>p[k]===card[k]))return;hist=hist.slice(Math.max(0,at-60),at+1);hist.push({...card});at=hist.length-1;fill();store('kv','put',{...card},'draft').catch(()=>{})};
+const edit=o=>{Object.assign(card,o);fill();clearTimeout(timer);timer=setTimeout(push,350)};
+function go(c){ownRace=false;const a=card.art;card={...BLANK,...c};if(card.art!==a||!artImg)setArt(card.art);fill()}
+const step=n=>{push();if(!hist[at+n])return;at+=n;go(hist[at]);store('kv','put',{...card},'draft').catch(()=>{})};
+$('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
+$('slots').innerHTML=SLOTS.map(([v,n])=>`<button type="button" data-v="${v}">${v?`<img src="img/${v}.png" alt="">`:''}${n}</button>`).join('');
+$('raceSel').innerHTML='<option value="">ไม่มี</option>'+RACES.map(r=>`<option>${r}</option>`).join('')+'<option value="*">พิมพ์เอง…</option>';
+$('raceSel').onchange=()=>{const v=$('raceSel').value;ownRace=v==='*';edit({race:ownRace?'':v});if(ownRace)$('race').focus()};
+$('slots').onclick=e=>{const b=e.target.closest('button');if(b)edit({slot:b.dataset.v})};
+for(const i of TEXT)$(i).oninput=()=>edit({[i]:$(i).value});
+const num=(i,v)=>Math.min(+$(i).max,Math.max(0,Math.round(+v||0)));
+for(const i of NUM){$(i).oninput=()=>{Object.assign(card,{[i]:num(i,$(i).value)});paint();clearTimeout(timer);timer=setTimeout(()=>{if($(i).value!=='')push()},350)};$(i).onblur=()=>{$(i).value=card[i];push()}}
+$('stats').onchange=()=>edit({stats:$('stats').checked});$('z').oninput=()=>edit({z:+$('z').value});
+$('f').onsubmit=e=>e.preventDefault();
+$('f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s){const[i,d]=b.dataset.s.split(',');edit({[i]:num(i,card[i]+ +d)})}
+ if(b.dataset.t){const t=$('body').value.trimEnd();edit({body:(t?t+'\n\n':'')+b.dataset.t+'\n- '});$('body').focus();$('body').setSelectionRange(1e6,1e6)}});
+const useArt=f=>{if(!f?.type.startsWith('image/'))return say('ไฟล์นี้ไม่ใช่ภาพ');edit({art:f,z:1,x:0,y:0,flip:false});setArt(f);push();say('ลากที่ภาพเพื่อเลื่อนตำแหน่ง')};
+$('art').onchange=e=>{if(e.target.files[0])useArt(e.target.files[0]);e.target.value=''};
+$('flip').onclick=()=>edit({flip:!card.flip});$('fit').onclick=()=>edit({z:1,x:0,y:0});$('noart').onclick=()=>{edit({art:null});setArt(null)};
+addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();useArt(f)}});
+addEventListener('dragover',e=>{e.preventDefault();$('cv').classList.add('over')});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('cv').classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();$('cv').classList.remove('over');if(e.dataTransfer.files[0])useArt(e.dataTransfer.files[0])});
+let drag=null;const cv=$('cv');
+cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),k=W/r.width,y=(e.clientY-r.top)*k;if(!artImg||y<HOLE.y||y>HOLE.y+HOLE.h)return;drag={k,x:e.clientX,y:e.clientY,cx:card.x,cy:card.y};cv.setPointerCapture(e.pointerId);cv.classList.add('drag')};
+cv.addEventListener('touchstart',e=>{if(drag)e.preventDefault()},{passive:false});
+cv.onpointermove=e=>{if(drag)edit({x:Math.round(drag.cx+(e.clientX-drag.x)*drag.k),y:Math.round(drag.cy+(e.clientY-drag.y)*drag.k)})};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.classList.remove('drag')};
+
+/* dialog */
+let yes=null;function ask(t,fn,img){$('dtext').textContent=t;$('dimg').hidden=!img;if(img)$('dimg').src=img;$('dyes').hidden=!fn;yes=fn;$('dlg').showModal()}
+$('dyes').onclick=()=>{$('dlg').close();yes?.()};$('dno').onclick=()=>$('dlg').close();
+
+/* export */
+const saver=self.claude?.use?claude.use('downloads').catch(()=>null):Promise.resolve(null);
+let dl=null;saver.then(d=>dl=d);
+const fname=s=>(s||'card').replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').trim()||'card';
+async function give(blob,name){
+ if(!self.claude){const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),60000);say('กำลังโหลด '+name);return} // on an ordinary website
+ if(dl){try{await dl.save({filename:name,data:blob});say('บันทึก '+name+(blob.type==='image/png'?' ขนาด 2000 × 3000 แล้ว':' แล้ว'))}catch{say('ยังไม่ได้บันทึกไฟล์ กดอีกครั้งได้เลย')}return}
+ if(blob.type==='image/png')ask('กดค้างหรือคลิกขวาที่ภาพ แล้วเลือกบันทึกรูปภาพ',null,URL.createObjectURL(blob));else say('หน้านี้บันทึกไฟล์ไม่ได้ ลองเปิดใน claude.ai')}
+const big=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+$('png').onclick=async()=>{say('กำลังสร้างไฟล์ 2000 × 3000 พิกเซล');const c=big();draw(c,1);c.toBlob(b=>give(b,fname(card.name)+'.png'),'image/png')};
+
+/* collection */
+const urls=[];
+async function shelf(){let a=[];try{a=await store('cards','getAll')}catch{}a.sort((p,q)=>q.t-p.t);$('empty').hidden=!!a.length;$('exp').disabled=!a.length;
+ $('cards').replaceChildren(...a.map(r=>{const el=document.createElement('article');el.innerHTML='<button><img alt=""></button><p></p><div class="row"><button>ทำสำเนา</button><button>ลบ</button></div>';
+  const[o,d,x]=el.querySelectorAll('button');el.querySelector('img').src=r.thumb;el.querySelector('p').textContent=r.card.name||'ไม่มีชื่อ';o.setAttribute('aria-label','แก้ไข '+(r.card.name||'การ์ด'));
+  o.onclick=()=>{push();go({...r.card,id:r.id});push();scrollTo({top:0});say('เปิด '+(r.card.name||'การ์ด')+' แล้ว')};
+  d.onclick=()=>{push();go({...r.card,id:'',name:r.card.name+' copy'});push();scrollTo({top:0});say('ทำสำเนาแล้ว กด “เก็บเข้าคลัง” เพื่อบันทึก')};
+  x.onclick=()=>ask(`ลบ “${r.card.name||'ไม่มีชื่อ'}” ออกจากคลัง?`,async()=>{await store('cards','delete',r.id);if(card.id===r.id){card.id='';push()}shelf()});return el}))}
+$('save').onclick=async()=>{const isNew=!card.id;if(isNew)card.id=crypto.randomUUID();push();const c=document.createElement('canvas');c.width=400;c.height=600;draw(c,.2);
+ try{await store('cards','put',{id:card.id,t:Date.now(),card:{...card},thumb:c.toDataURL('image/jpeg',.85)});say(isNew?'เก็บเข้าคลังแล้ว':'อัปเดตการ์ดในคลังแล้ว')}catch{say('เก็บไม่สำเร็จ พื้นที่ของเบราว์เซอร์อาจเต็ม')}shelf()};
+$('new').onclick=()=>{push();go({artist:card.artist,by:card.by});push();$('name').focus();say('เริ่มการ์ดใหม่แล้ว กดย้อนกลับเพื่อเรียกใบเดิม')};
+const b64=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});
+$('exp').onclick=async()=>{const a=await store('cards','getAll');for(const r of a)if(r.card.art instanceof Blob)r.card={...r.card,art:await b64(r.card.art)};give(new Blob([JSON.stringify({mytgc:1,cards:a})],{type:'application/json'}),'my-tgc-cards.json')};
+function clean(c){const o={...BLANK};for(const k in BLANK)if(k!=='art'&&typeof c?.[k]===typeof BLANK[k])o[k]=c[k];for(const i of NUM)o[i]=num(i,o[i]);if(!SLOTS.some(s=>s[0]===o.slot))o.slot='';return o}
+$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());let n=0;
+  for(const r of j.cards){const d=clean(r.card);d.id=typeof r.id==='string'&&r.id?r.id:crypto.randomUUID();const a=r.card.art;
+   if(a==='sample')d.art=a;else if(typeof a==='string'&&/^data:image\//.test(a)){const[h,b]=a.split(',');d.art=new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:h.slice(5).split(';')[0]})}
+   const im=d.art?await load(d.art==='sample'?'img/sample.jpg':d.art).catch(()=>null):null,c=document.createElement('canvas');c.width=400;c.height=600;draw(c,.2,d,im);
+   await store('cards','put',{id:d.id,t:Date.now()+n++,card:d,thumb:c.toDataURL('image/jpeg',.85)})}
+  say(`นำเข้า ${n} ใบแล้ว`)}catch{say('อ่านไฟล์นี้ไม่ได้ ต้องเป็นไฟล์สำรองจากหน้านี้')}shelf()};
+
+/* own body font */
+let face=null;async function setFont(f){const n=new FontFace('UserFont',await f.blob.arrayBuffer());await n.load();if(face)document.fonts.delete(face);document.fonts.add(face=n);bodyFont=f.name;$('fontname').textContent='ตอนนี้ใช้ '+f.name;paint()}
+$('font').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o={name:f.name,blob:f};await setFont(o);store('kv','put',o,'font').catch(()=>{})}catch{say('เปิดฟอนต์นี้ไม่ได้')}};
+$('nofont').onclick=()=>{bodyFont='';$('fontname').textContent='ตอนนี้ใช้ Railway';store('kv','delete','font').catch(()=>{});paint()};
+
+/* start */
+async function start(d){
+ await Promise.all([...['frame','stats','blood','bones',...SLOTS.slice(1).map(s=>s[0])].map(async n=>pic[n]=await load(`img/${n}.png`)),
+  ...[`400 40px Norwester`,`400 40px Railway`,`500 40px Niramit`].map(f=>document.fonts.load(f,'A')),...['400 40px KanitTH','500 40px NiramitTH'].map(f=>document.fonts.load(f,'ก'))]);
+ const[saved,font]=await Promise.all([store('kv','get','draft').catch(()=>0),store('kv','get','font').catch(()=>0)]);
+ if(font)await setFont(font).catch(()=>{});
+ go(saved||(d?.id!==undefined?{...clean(d)}:SAMPLE));hist=[{...card}];at=0;fill();shelf();document.body.dataset.ready=1}
+const h=self.claude?.hot;h?.snapshot?.(()=>({...card,art:null}));
+const boot=d=>start(d).catch(()=>say('โหลดเทมเพลตไม่สำเร็จ ลองรีเฟรชหน้า'));
+h?.ready?h.ready(boot):boot(h?.data);
+</script></body></html>
