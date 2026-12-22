@@ -33,7 +33,7 @@ header{background:var(--panel);border-bottom:4px solid var(--line);padding:14px 
 main{max-width:1240px;margin:auto;padding:24px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
 #stage{position:sticky;top:16px}
 #cv{display:block;margin:auto;height:auto;width:min(100%,calc((100vh - 120px)*2/3));border-radius:6px;box-shadow:0 10px 0 #1b1209;cursor:grab;touch-action:pan-y}
-#cv.drag{cursor:grabbing}#cv.over{outline:5px dashed #ffd98a}
+#cv{background:repeating-conic-gradient(#cfcfcf 0 25%,#fff 0 50%) 0 0/24px 24px}#cv.drag{cursor:grabbing}#cv.over{outline:5px dashed #ffd98a}
 #msg{min-height:26px;margin:18px 0 0;text-align:center;color:var(--dim)}
 @media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}#stage{position:static}#cv{width:min(100%,420px)}}
 </style>
@@ -131,7 +131,7 @@ function wrap(c,s,max){const out=[];for(const para of s.split('\n')){let l='';
 function line(c,t,x,y,size,max,right){c.font=`400 ${size}px ${HEAD}`;const w=c.measureText(t).width;
  if(w>max)c.font=`400 ${size*max/w}px ${HEAD}`;c.textAlign=right?'right':'left';c.fillText(t,x,y)}
 function draw(cv,k,d=card,img=artImg){const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.imageSmoothingQuality='high';
- c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ c.clearRect(0,0,W,H); // no background: the picture window stays transparent
  if(img){const s=Math.max(HOLE.w/img.width,HOLE.h/img.height)*d.z;c.save();c.beginPath();c.rect(HOLE.x-2,HOLE.y-2,HOLE.w+4,HOLE.h+4);c.clip();
   c.translate(HOLE.x+HOLE.w/2+d.x,HOLE.y+HOLE.h/2+d.y);c.scale(d.flip?-s:s,s);c.drawImage(img,-img.width/2,-img.height/2);c.restore()}
  const K=kindOf(d);c.drawImage(pic[K[2]],0,0);
@@ -205,6 +205,7 @@ async function give(blob,name){
 const big=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
 $('png').onclick=async()=>{say('กำลังสร้างไฟล์ 2000 × 3000 พิกเซล');const c=big();draw(c,1);c.toBlob(b=>give(b,fname(card.name)+'.png'),'image/png')};
 
+const jpg=c=>{const x=c.getContext('2d');x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,W,H);return c.toDataURL('image/jpeg',.85)};
 /* collection */
 const urls=[];
 async function shelf(){let a=[];try{a=await store('cards','getAll')}catch{}a.sort((p,q)=>q.t-p.t);$('empty').hidden=!!a.length;$('exp').disabled=!a.length;
@@ -214,7 +215,7 @@ async function shelf(){let a=[];try{a=await store('cards','getAll')}catch{}a.sor
   d.onclick=()=>{push();go({...r.card,id:'',name:r.card.name+' copy'});push();scrollTo({top:0});say('ทำสำเนาแล้ว กด “เก็บเข้าคลัง” เพื่อบันทึก')};
   x.onclick=()=>ask(`ลบ “${r.card.name||'ไม่มีชื่อ'}” ออกจากคลัง?`,async()=>{await store('cards','delete',r.id);if(card.id===r.id){card.id='';push()}shelf()});return el}))}
 $('save').onclick=async()=>{const isNew=!card.id;if(isNew)card.id=crypto.randomUUID();push();const c=document.createElement('canvas');c.width=400;c.height=600;draw(c,.2);
- try{await store('cards','put',{id:card.id,t:Date.now(),card:{...card},thumb:c.toDataURL('image/jpeg',.85)});say(isNew?'เก็บเข้าคลังแล้ว':'อัปเดตการ์ดในคลังแล้ว')}catch{say('เก็บไม่สำเร็จ พื้นที่ของเบราว์เซอร์อาจเต็ม')}shelf()};
+ try{await store('cards','put',{id:card.id,t:Date.now(),card:{...card},thumb:jpg(c)});say(isNew?'เก็บเข้าคลังแล้ว':'อัปเดตการ์ดในคลังแล้ว')}catch{say('เก็บไม่สำเร็จ พื้นที่ของเบราว์เซอร์อาจเต็ม')}shelf()};
 $('new').onclick=()=>{push();go({artist:card.artist,by:card.by,kind:card.kind});push();$('name').focus();say('เริ่มการ์ดใหม่แล้ว กดย้อนกลับเพื่อเรียกใบเดิม')};
 const b64=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});
 $('exp').onclick=async()=>{const a=await store('cards','getAll');for(const r of a)if(r.card.art instanceof Blob)r.card={...r.card,art:await b64(r.card.art)};give(new Blob([JSON.stringify({mytgc:1,cards:a})],{type:'application/json'}),'my-tgc-cards.json')};
@@ -223,7 +224,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
   for(const r of j.cards){const d=clean(r.card);d.id=typeof r.id==='string'&&r.id?r.id:crypto.randomUUID();const a=r.card.art;
    if(a==='sample')d.art=a;else if(typeof a==='string'&&/^data:image\//.test(a)){const[h,b]=a.split(',');d.art=new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:h.slice(5).split(';')[0]})}
    const im=d.art?await load(d.art==='sample'?'img/sample.jpg':d.art).catch(()=>null):null,c=document.createElement('canvas');c.width=400;c.height=600;draw(c,.2,d,im);
-   await store('cards','put',{id:d.id,t:Date.now()+n++,card:d,thumb:c.toDataURL('image/jpeg',.85)})}
+   await store('cards','put',{id:d.id,t:Date.now()+n++,card:d,thumb:jpg(c)})}
   say(`นำเข้า ${n} ใบแล้ว`)}catch{say('อ่านไฟล์นี้ไม่ได้ ต้องเป็นไฟล์สำรองจากหน้านี้')}shelf()};
 
 /* own body font */
