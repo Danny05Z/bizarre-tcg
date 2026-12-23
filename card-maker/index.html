@@ -24,7 +24,7 @@ input,textarea{width:100%;font:500 16px/1.5 Niramit,NiramitTH,sans-serif;color:#
 textarea{resize:vertical;min-height:210px}
 input[type=range]{padding:0;accent-color:var(--wood);background:none;border:0}
 select{width:100%;font:500 16px/1.5 Niramit,NiramitTH,sans-serif;color:#1d1207;background:#ecd6b8;border:2px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;color-scheme:light}
-label{display:block}label[hidden]{display:none}#raceOwn{margin-top:14px}label>span,.lab{display:block;font-weight:700;margin-bottom:4px;color:var(--dim)}
+label{display:block}label[hidden],#cost[hidden]{display:none}#cost[hidden]+label{margin-top:0}#raceOwn{margin-top:14px}label>span,.lab{display:block;font-weight:700;margin-bottom:4px;color:var(--dim)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -59,8 +59,8 @@ form section{background:var(--panel);border:3px solid var(--line);border-radius:
 <section><h2>หัวการ์ด</h2>
 <label><span>ชื่อการ์ด</span><input id="name" maxlength="60"></label>
 <div style="margin-top:14px"><span class="lab">ไอคอนมุมขวาบน</span><div id="slots"></div></div></section>
-<section><h2>Req และเผ่า</h2>
-<div class="g2"><div><label class="lab" for="blood">เลือด</label><div class="step"><button type="button" data-s="blood,-1" aria-label="ลดเลือด">−</button><input id="blood" type="number" min="0" max="6"><button type="button" data-s="blood,1" aria-label="เพิ่มเลือด">+</button></div></div>
+<section><h2 id="reqHead">Req และเผ่า</h2>
+<div class="g2" id="cost"><div><label class="lab" for="blood">เลือด</label><div class="step"><button type="button" data-s="blood,-1" aria-label="ลดเลือด">−</button><input id="blood" type="number" min="0" max="6"><button type="button" data-s="blood,1" aria-label="เพิ่มเลือด">+</button></div></div>
 <div><label class="lab" for="bones">กระดูก</label><div class="step"><button type="button" data-s="bones,-1" aria-label="ลดกระดูก">−</button><input id="bones" type="number" min="0" max="10"><button type="button" data-s="bones,1" aria-label="เพิ่มกระดูก">+</button></div></div></div>
 <label><span>เผ่า</span><select id="raceSel"></select></label><label id="raceOwn" hidden><span>ชื่อเผ่าที่พิมพ์เอง</span><input id="race" maxlength="30"></label></section>
 <section><h2>ภาพการ์ด</h2>
@@ -139,9 +139,9 @@ function draw(cv,k,d=card,img=artImg){const c=cv.getContext('2d');c.setTransform
  if(d.slot&&s){const p=pic[d.slot];if(s[2])c.drawImage(p,s[2],s[3]);else{const q=150/Math.max(p.width,p.height);c.drawImage(p,1857-p.width*q/2,143-p.height*q/2,p.width*q,p.height*q)}}
  c.fillStyle='#000';c.textBaseline='alphabetic';
  line(c,d.name,80,183,119,1655);
- let x=318;for(let i=0;i<d.blood;i++,x+=72)c.drawImage(pic.blood,x,266);
+ let x=60;if(K[4]){x=318;for(let i=0;i<d.blood;i++,x+=72)c.drawImage(pic.blood,x,266);
  if(d.blood)x+=8;else x=326;for(let i=0;i<d.bones;i++,x+=60)c.drawImage(pic.bones,x,266);
- if(!d.blood&&!d.bones){line(c,'None',322,365,119,400);x=322+c.measureText('None').width}
+ if(!d.blood&&!d.bones){line(c,'None',322,365,119,400);x=322+c.measureText('None').width}}
  line(c,d.race,1898,365,119,1898-x-50,true);
  if(K[4]&&d.stats){c.drawImage(pic.stats,94,2045);line(c,'PROT:'+d.prot,253,2162,120,405);line(c,'ATK:'+d.atk,1500,2161,120,405)}
  const q=t=>bodyFont?t:t.replaceAll("'",'’'); // Railway has no straight apostrophe
@@ -157,7 +157,7 @@ let artJob=0;
 async function setArt(a){const n=++artJob;let i=null;if(a)try{i=await load(a==='sample'?'img/sample.jpg':a)}catch{say('เปิดภาพนี้ไม่ได้ ลองใช้ PNG, JPG หรือ WebP')}if(n===artJob){artImg=i;paint()}}
 function fill(){for(const i of[...TEXT,...NUM])if($(i)!==document.activeElement||$(i).value!==String(card[i]))$(i).value=card[i];
  const own=ownRace||(card.race!==''&&!RACES.includes(card.race));$('raceSel').value=own?'*':card.race;$('raceOwn').hidden=!own;
- $('stats').checked=card.stats;const K=kindOf(card);$('power').hidden=!K[4];for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===K[0]);$('z').value=card.z;for(const b of $('slots').children)b.setAttribute('aria-pressed',b.dataset.v===card.slot);
+ $('stats').checked=card.stats;const K=kindOf(card);$('power').hidden=$('cost').hidden=!K[4];$('reqHead').textContent=K[4]?'Req และเผ่า':'เผ่า';for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===K[0]);$('z').value=card.z;for(const b of $('slots').children)b.setAttribute('aria-pressed',b.dataset.v===card.slot);
  $('undo').disabled=at<=0;$('redo').disabled=at>=hist.length-1;paint()}
 let timer;const push=()=>{clearTimeout(timer);const p=hist[at];if(p&&Object.keys(card).every(k=>p[k]===card[k]))return;hist=hist.slice(Math.max(0,at-60),at+1);hist.push({...card});at=hist.length-1;fill();store('kv','put',{...card},'draft').catch(()=>{})};
 const edit=o=>{Object.assign(card,o);fill();clearTimeout(timer);timer=setTimeout(push,350)};
