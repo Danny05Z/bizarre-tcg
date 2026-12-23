@@ -62,7 +62,7 @@ form section{background:var(--panel);border:3px solid var(--line);border-radius:
 <section><h2 id="reqHead">Req และเผ่า</h2>
 <div class="g2" id="cost"><div><label class="lab" for="blood">เลือด</label><div class="step"><button type="button" data-s="blood,-1" aria-label="ลดเลือด">−</button><input id="blood" type="number" min="0" max="6"><button type="button" data-s="blood,1" aria-label="เพิ่มเลือด">+</button></div></div>
 <div><label class="lab" for="bones">กระดูก</label><div class="step"><button type="button" data-s="bones,-1" aria-label="ลดกระดูก">−</button><input id="bones" type="number" min="0" max="10"><button type="button" data-s="bones,1" aria-label="เพิ่มกระดูก">+</button></div></div></div>
-<label><span>เผ่า</span><select id="raceSel"></select></label><label id="raceOwn" hidden><span>ชื่อเผ่าที่พิมพ์เอง</span><input id="race" maxlength="30"></label></section>
+<label><span id="raceLab">เผ่า</span><select id="raceSel"></select></label><label id="raceOwn" hidden><span id="ownLab">ชื่อเผ่าที่พิมพ์เอง</span><input id="race" maxlength="30"></label></section>
 <section><h2>ภาพการ์ด</h2>
 <div class="row"><label class="file">เลือกภาพ<input id="art" type="file" accept="image/*"></label><button type="button" id="flip">กลับซ้ายขวา</button><button type="button" id="fit">จัดพอดีกรอบ</button><button type="button" id="noart">ลบภาพ</button></div>
 <label id="zoomrow"><span>ซูม</span><input id="z" type="range" min="0.3" max="4" step="0.01"></label>
@@ -99,6 +99,9 @@ const $=i=>document.getElementById(i), W=2000, H=3000;
 const HOLE={x:60,y:414,w:1879,h:1608};
 const SLOTS=[['','ไม่มี'],['fire','Fire',1787,64],['water','Water',1785,67],['wind','Wind',1781,64],['earth','Earth',1772,69],['light','Light',1778,62],['dark','Dark',1790,67],['spell','Spell'],['equip','Equip'],['field','Field'],['counter','Counter'],['food','Food']];
 const RACES='Undead,Spirit,Human,Wildlife,Beast,Fish,Machine,Fairy,Fiend,Wings Beast,Shadows,Humanoid,Dragon,Insect,Pyro,Radiant,Aqua,Rock,Cyber,Plant,Wyrm,Sorcerer'.split(',').sort();
+// what the right side of the second row lists: race for Monster and Special, card type for Magic and Trap
+const TYPES={magic:['Normal Magic','Quick-Magic','Fields Magic','Equipment','Consumable'],trap:['Normal Trap','Field Trap']};
+const listOf=k=>TYPES[k]||RACES, LISTED=[...RACES,...TYPES.magic,...TYPES.trap];
 // ชนิดการ์ด: กรอบ สี และมีช่อง PROT/ATK หรือไม่
 const KINDS=[['monster','Monster','frame','#8a5a2b',1],['special','Special','frame_special','#9b4f4b',1],['magic','Magic','frame_magic','#004c7f',0],['trap','Trap','frame_trap','#8f4c9d',0]];
 // icons each card type may use: elements for Monster and Special, card types for Magic and Trap
@@ -158,8 +161,11 @@ let raf=0;const paint=()=>{raf||=requestAnimationFrame(()=>{raf=0;draw($('cv'),1
 let artJob=0;
 async function setArt(a){const n=++artJob;let i=null;if(a)try{i=await load(a==='sample'?'img/sample.jpg':a)}catch{say('เปิดภาพนี้ไม่ได้ ลองใช้ PNG, JPG หรือ WebP')}if(n===artJob){artImg=i;paint()}}
 function fill(){for(const i of[...TEXT,...NUM])if($(i)!==document.activeElement||$(i).value!==String(card[i]))$(i).value=card[i];
- const own=ownRace||(card.race!==''&&!RACES.includes(card.race));$('raceSel').value=own?'*':card.race;$('raceOwn').hidden=!own;
- $('stats').checked=card.stats;const K=kindOf(card);$('power').hidden=$('cost').hidden=!K[4];$('reqHead').textContent=K[4]?'Req และเผ่า':'เผ่า';for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===K[0]);$('z').value=card.z;for(const b of $('slots').children){b.setAttribute('aria-pressed',b.dataset.v===card.slot);b.hidden=!ICONS[K[4]].includes(b.dataset.v)}
+ const list=listOf(card.kind),word=TYPES[card.kind]?'ประเภทการ์ด':'เผ่า';
+ if($('raceSel').dataset.for!==list[0]){$('raceSel').dataset.for=list[0];$('raceSel').innerHTML='<option value="">ไม่มี</option>'+list.map(r=>`<option>${r}</option>`).join('')+'<option value="*">พิมพ์เอง…</option>'}
+ $('raceLab').textContent=word;$('ownLab').textContent=word+'ที่พิมพ์เอง';
+ const own=ownRace||(card.race!==''&&!list.includes(card.race));$('raceSel').value=own?'*':card.race;$('raceOwn').hidden=!own;
+ $('stats').checked=card.stats;const K=kindOf(card);$('power').hidden=$('cost').hidden=!K[4];$('reqHead').textContent=K[4]?'Req และเผ่า':word;for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===K[0]);$('z').value=card.z;for(const b of $('slots').children){b.setAttribute('aria-pressed',b.dataset.v===card.slot);b.hidden=!ICONS[K[4]].includes(b.dataset.v)}
  $('undo').disabled=at<=0;$('redo').disabled=at>=hist.length-1;paint()}
 let timer;const push=()=>{clearTimeout(timer);const p=hist[at];if(p&&Object.keys(card).every(k=>p[k]===card[k]))return;hist=hist.slice(Math.max(0,at-60),at+1);hist.push({...card});at=hist.length-1;fill();store('kv','put',{...card},'draft').catch(()=>{})};
 const edit=o=>{Object.assign(card,o);fill();clearTimeout(timer);timer=setTimeout(push,350)};
@@ -167,10 +173,9 @@ function go(c){ownRace=false;const a=card.art;card={...BLANK,...c};if(card.art!=
 const step=n=>{push();if(!hist[at+n])return;at+=n;go(hist[at]);store('kv','put',{...card},'draft').catch(()=>{})};
 $('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
 $('slots').innerHTML=SLOTS.map(([v,n])=>`<button type="button" data-v="${v}">${v?`<img src="img/${v}.png" alt="">`:''}${n}</button>`).join('');
-$('raceSel').innerHTML='<option value="">ไม่มี</option>'+RACES.map(r=>`<option>${r}</option>`).join('')+'<option value="*">พิมพ์เอง…</option>';
 $('raceSel').onchange=()=>{const v=$('raceSel').value;ownRace=v==='*';edit({race:ownRace?'':v});if(ownRace)$('race').focus()};
 $('kinds').innerHTML=KINDS.map(([k,n,,c])=>`<button type="button" data-k="${k}"><i style="background:${c}"></i>${n}</button>`).join('');
-$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;edit({kind:k,slot:ICONS[kindOf({kind:k})[4]].includes(card.slot)?card.slot:''})};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k===card.kind)return;const keep=listOf(k).includes(card.race)||!LISTED.includes(card.race);if(!keep)ownRace=false;edit({kind:k,race:keep?card.race:'',slot:ICONS[kindOf({kind:k})[4]].includes(card.slot)?card.slot:''})};
 $('slots').onclick=e=>{const b=e.target.closest('button');if(b)edit({slot:b.dataset.v})};
 for(const i of TEXT)$(i).oninput=()=>edit({[i]:$(i).value});
 const num=(i,v)=>Math.min(+$(i).max,Math.max(0,Math.round(+v||0)));
