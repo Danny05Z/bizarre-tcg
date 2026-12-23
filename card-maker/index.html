@@ -45,7 +45,7 @@ form section{background:var(--panel);border:3px solid var(--line);border-radius:
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.g2+*,label+.g2,.lab+div+*{margin-top:14px}
 #slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
 #slots button{flex-direction:column;font-size:14px;padding:6px 2px;background:#92683f}
-#slots button[hidden]{display:none}#slots img{width:38px;height:38px;object-fit:contain}
+#slots button[hidden],[data-t][hidden]{display:none}#slots img{width:38px;height:38px;object-fit:contain}
 #slots [aria-pressed=true]{border-color:#ffd98a;background:#b98350;box-shadow:0 0 0 2px #ffd98a}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}.step input{text-align:center;font-weight:700}.step button{padding:0;font-size:22px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--wood)}.chk span{margin:0;color:var(--ink)}
@@ -73,8 +73,8 @@ form section{background:var(--panel);border:3px solid var(--line);border-radius:
 <label class="chk"><input id="stats" type="checkbox"><span>แสดง PROT และ ATK (ปิดได้สำหรับการ์ดที่ไม่ใช่มอนสเตอร์)</span></label></section>
 <section><h2>ข้อความ</h2>
 <label><span>คำพูดประจำการ์ด</span><input id="flavor" maxlength="200"></label>
-<div style="margin:14px 0 8px" class="row"><button type="button" data-t="(Ability):">+ Ability</button><button type="button" data-t="(Skill):">+ Skill</button><button type="button" data-t="(Effect):">+ Effect</button></div>
-<label><span>ความสามารถ</span><textarea id="body"></textarea></label>
+<div style="margin:14px 0 8px" class="row"><button type="button" data-t="(Ability):">+ Ability</button><button type="button" data-t="(Skill):">+ Skill</button><button type="button" data-t="(Spell):">+ Spell</button><button type="button" data-t="(Flip):">+ Flip</button><button type="button" data-t="(Effect):">+ Effect</button></div>
+<label><span>ข้อความการ์ด</span><textarea id="body"></textarea></label>
 <p class="hint">ถ้าข้อความยาวเกินกรอบ ตัวอักษรจะย่อให้พอดีเอง</p></section>
 <section><h2>ท้ายการ์ด</h2>
 <label><span>รหัสการ์ด</span><input id="code" maxlength="30"></label><div class="g2"><label><span>Artist</span><input id="artist" maxlength="40"></label><label><span>By</span><input id="by" maxlength="40"></label></div>
@@ -101,6 +101,8 @@ const SLOTS=[['','ไม่มี'],['fire','Fire',1787,64],['water','Water',178
 const RACES='Undead,Spirit,Human,Wildlife,Beast,Fish,Machine,Fairy,Fiend,Wings Beast,Shadows,Humanoid,Dragon,Insect,Pyro,Radiant,Aqua,Rock,Cyber,Plant,Wyrm,Sorcerer'.split(',').sort();
 // what the right side of the second row lists: race for Monster and Special, card type for Magic and Trap
 const TYPES={magic:['Normal Magic','Quick-Magic','Fields Magic','Equipment','Consumable'],trap:['Normal Trap','Field Trap']};
+// headings each card type may use in its text
+const PARTS={magic:['Spell','Effect'],trap:['Flip','Effect']}, partsOf=k=>PARTS[k]||['Ability','Skill','Effect'];
 const listOf=k=>TYPES[k]||RACES, LISTED=[...RACES,...TYPES.magic,...TYPES.trap];
 // ชนิดการ์ด: กรอบ สี และมีช่อง PROT/ATK หรือไม่
 const KINDS=[['monster','Monster','frame','#8a5a2b',1],['special','Special','frame_special','#9b4f4b',1],['magic','Magic','frame_magic','#004c7f',0],['trap','Trap','frame_trap','#8f4c9d',0]];
@@ -163,6 +165,7 @@ async function setArt(a){const n=++artJob;let i=null;if(a)try{i=await load(a==='
 function fill(){for(const i of[...TEXT,...NUM])if($(i)!==document.activeElement||$(i).value!==String(card[i]))$(i).value=card[i];
  const list=listOf(card.kind),word=TYPES[card.kind]?'ประเภทการ์ด':'เผ่า';
  if($('raceSel').dataset.for!==list[0]){$('raceSel').dataset.for=list[0];$('raceSel').innerHTML='<option value="">ไม่มี</option>'+list.map(r=>`<option>${r}</option>`).join('')+'<option value="*">พิมพ์เอง…</option>'}
+ for(const b of document.querySelectorAll('[data-t]'))b.hidden=!partsOf(card.kind).includes(b.dataset.t.slice(1,-2));
  $('raceLab').textContent=word;$('ownLab').textContent=word+'ที่พิมพ์เอง';
  const own=ownRace||(card.race!==''&&!list.includes(card.race));$('raceSel').value=own?'*':card.race;$('raceOwn').hidden=!own;
  $('stats').checked=card.stats;const K=kindOf(card);$('power').hidden=$('cost').hidden=!K[4];$('reqHead').textContent=K[4]?'Req และเผ่า':word;for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===K[0]);$('z').value=card.z;for(const b of $('slots').children){b.setAttribute('aria-pressed',b.dataset.v===card.slot);b.hidden=!ICONS[K[4]].includes(b.dataset.v)}
