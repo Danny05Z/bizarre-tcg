@@ -143,8 +143,8 @@ aside{background:#1c0706dd;border-right:3px solid var(--black);padding:12px;disp
 
 /* ครูมังกรในบทเรียน */
 .tutor{display:block;width:64px;height:64px;border-radius:50%;background:#0b2f70 no-repeat 81% 34%/280%;border:2px solid #fff6;flex:none}
-.tutor[data-p="1"]{background-image:url(img/tutor1.webp)}.tutor[data-p="2"]{background-image:url(img/tutor2.webp)}.tutor[data-p="3"]{background-image:url(img/tutor3.webp)}
-.tutor[data-p="4"]{background-image:url(img/tutor4.webp)}.tutor[data-p="5"]{background-image:url(img/tutor5.webp)}.tutor[data-p="6"]{background-image:url(img/tutor6.webp)}
+.tutor[data-p="1"]{background-image:url(img/tutor1.webp?v=2)}.tutor[data-p="2"]{background-image:url(img/tutor2.webp?v=2)}.tutor[data-p="3"]{background-image:url(img/tutor3.webp?v=2)}
+.tutor[data-p="4"]{background-image:url(img/tutor4.webp?v=2)}.tutor[data-p="5"]{background-image:url(img/tutor5.webp?v=2)}.tutor[data-p="6"]{background-image:url(img/tutor6.webp?v=2)}
 @media(max-width:760px){.tutor{width:54px;height:54px}}
 @media(min-width:1200px){.table>#coach .tutor{order:9;width:100%;height:auto;aspect-ratio:1;max-height:32vh;border:0;border-radius:6px;background-color:#0b2f70;background-position:center bottom;background-size:contain;justify-self:center}}
 
