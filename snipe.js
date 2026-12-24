@@ -18,7 +18,7 @@ const Snipe={p:null,
   const h=Math.ceil(len*k*.62+40),cv=r.domElement;r.setSize(2*h,2*h);Object.assign(cam,{left:ox-h,right:ox+h,top:-oy+h,bottom:-oy-h});cam.updateProjectionMatrix();
   cv.style.left=ox-h+'px';cv.style.top=oy-h+'px';document.querySelector('#fx').append(cv);
   const E=t=>t<0?0:t>1?1:1-(1-t)**3,mats=[];gun.traverse(o=>o.isMesh&&mats.push(o.material));
-  const D=1500/sp,t0=performance.now();let shot=false;
+  const D=2500/sp,t0=performance.now();let shot=false;
   await new Promise(done=>{const f=now=>{const t=(now-t0)/D;
     const ap=E(t/.22),aim=E((t-.18)/.25),out=E((t-.82)/.18),a0=ang+(right?.9:-.9),az=a0+(ang-a0)*aim,
      back=t>.5&&t<.72?Math.sin(Math.min(1,(t-.5)/.03)*Math.PI/2)*(1-(t-.5)/.22)*26:0;
