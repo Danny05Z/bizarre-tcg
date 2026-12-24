@@ -2,7 +2,7 @@
 const Snipe={p:null,
  js(s){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.head.append(e)})},
  load(){return this.p||=(async()=>{if(!window.THREE)await this.js('lib/three.min.js');if(!THREE.GLTFLoader)await this.js('lib/GLTFLoader.js');
-  const g=await new THREE.GLTFLoader().loadAsync('models/rifle_holo.glb'),gun=g.scene;
+  if(!window.RIFLE_GLB)await this.js('models/rifle_holo.js');const bin=Uint8Array.from(atob(RIFLE_GLB),c=>c.charCodeAt(0)).buffer,g=await new THREE.GLTFLoader().parseAsync(bin,''),gun=g.scene;
   gun.traverse(o=>{if(o.isMesh){const m=o.material;m.transparent=true;m.depthWrite=false;m.blending=THREE.AdditiveBlending;m.color.set(0);m.emissive.set(0xffffff);m.side=THREE.FrontSide}});
   const r=new THREE.WebGLRenderer({alpha:true,antialias:true});r.setClearColor(0,0);r.domElement.className='snipe';
   const box=new THREE.Box3().setFromObject(gun);return{r,gun,len:box.max.x-box.min.x,muz:box.min.x}})().catch(e=>{console.warn('snipe',e);this.p=null;return null})},
