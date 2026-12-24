@@ -20,14 +20,14 @@ const Snipe={p:null,
   const E=t=>t<0?0:t>1?1:1-(1-t)**3,mats=[];gun.traverse(o=>o.isMesh&&mats.push(o.material));
   const D=2000/sp,t0=performance.now();let shot=false;
   await new Promise(done=>{const f=now=>{const t=(now-t0)/D;
-    const ap=E(t/.22),aim=E((t-.17)/.38),out=E((t-.825)/.175),a0=ang+(right?.9:-.9),az=a0+(ang-a0)*aim,
-     back=t>.62&&t<.84?Math.sin(Math.min(1,(t-.62)/.03)*Math.PI/2)*(1-(t-.62)/.22)*26:0;
+    const ap=E(t/.22),aim=E((t-.17)/.225),out=E((t-.7)/.3),a0=ang+(right?.9:-.9),az=a0+(ang-a0)*aim,
+     back=t>.5&&t<.72?Math.sin(Math.min(1,(t-.5)/.03)*Math.PI/2)*(1-(t-.5)/.22)*26:0;
     // ปากกระบอกอยู่ทางแกน -X ของโมเดล: หมุน Z ให้ -X ชี้ไปที่เป้า มองจากด้านบน (พลิกให้ด้านบนของปืนหันเข้าหากล้อง)
     gun.position.set(ox-Math.cos(az)*back,-oy-Math.sin(az)*back,0);
     gun.rotation.set(Math.PI/2,(1-ap)*1.4,az+Math.PI,'ZYX');
     const fl=t<.22?(Math.random()<.35?.4:1):1,op=ap*fl*(1-out);mats.forEach(m=>m.opacity=op);
     r.render(sc,cam);
-    if(!shot&&t>=.62){shot=true;const mx=ox+Math.cos(ang)*(-muz*k),my=oy-Math.sin(ang)*(-muz*k);Snipe.blast(mx,my,bx,by,sp)}
+    if(!shot&&t>=.5){shot=true;const mx=ox+Math.cos(ang)*(-muz*k),my=oy-Math.sin(ang)*(-muz*k);Snipe.blast(mx,my,bx,by,sp)}
     if(t<1)requestAnimationFrame(f);else done()};requestAnimationFrame(f)});
   cv.remove()},
  warm(){(window.requestIdleCallback||setTimeout)(()=>this.load(),{timeout:3000})},
