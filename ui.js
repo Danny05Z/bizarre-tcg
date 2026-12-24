@@ -184,6 +184,7 @@ const cen=r=>[r.left+r.width/2,r.top+r.height/2];
 async function onEv(g,t,d){if(S.g!==g)return g.over||(g.over=true),undefined;
  if(t==='destroy'||t==='sacrifice'){render();for(const c of d.cards){const e=document.querySelector(`#game [data-uid="${c.uid}"]`);if(e&&!still)e.animate([{filter:'none'},{filter:t==='destroy'?'brightness(3) saturate(0)':'sepia(1) saturate(9) hue-rotate(-50deg)',transform:'scale(1.12)'}],{duration:260/S.speed})}return sleep(260)}
  if(t==='fx'){render();floatAt(rectOf(d.card),d.text);return sleep(420)}
+ if(t==='snipe'){render();if(!still&&typeof Snipe!=='undefined')await Snipe.run(rectOf(d.card),rectOf(d.target),S.speed||1);return}
  if(t==='draw'){render();return sleep(g.turnNo?260:110)}
  if(t==='declare'||t==='strike'){render();const a=document.querySelector(`#game [data-uid="${d.card.uid}"]`),b=d.target?document.querySelector(`#game [data-uid="${d.target.uid}"]`):$(d.o===S.view?'#whoM':'#whoO');if(!a||!b)return;const ra=a.getBoundingClientRect(),[x,y]=cen(ra),[u,w]=cen(b.getBoundingClientRect());
   if(t==='declare'){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','100%');s.setAttribute('height','100%');s.innerHTML=`<line x1="${x}" y1="${y}" x2="${u}" y2="${w}" stroke="#160a07" stroke-width="14" stroke-linecap="round"/><line x1="${x}" y1="${y}" x2="${u}" y2="${w}" stroke="#ff4a35" stroke-width="7" stroke-linecap="round"/><circle cx="${u}" cy="${w}" r="13" fill="#ff4a35" stroke="#160a07" stroke-width="4"/>`;$('#fx').append(s);await sleep(650);s.remove()}
