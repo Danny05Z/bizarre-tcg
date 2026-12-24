@@ -240,7 +240,11 @@ class Game{
    if(gun){if(!await this.cookies(t,o)){this.say(L('{0} ถูกส่งไป Remove โดย {1}',t.d.n,gun.d.n),p);this.move(t,'removed','effect');this.move(gun,'removed','effect');this.move(a,'removed','effect');await this.ev('move')}await this.flush();return}
    if(!await this.cookies(t,o)&&await this.destroy(t,a.d.n,p)&&t.zone!=='mon'&&a.zone==='mon'){if(a.d.base==='hblade'){a.kills=(a.kills||0)+1;await this.ev('fx',{card:a,text:'ATK +1'})}if(a.d.base==='eye'&&this.once(a,'eyeX')){this.use(a,'eyeX');a.attacks--;this.say(L('{0} โจมตีได้อีกครั้ง',a.d.n),p);await this.ev('fx',{card:a,text:L('โจมตีอีกครั้ง')})}} // Piercing เสีย HP แม้เป้าหมายรอด ยกเว้นการ์ดที่มี noPierce:1 (กัน Piercing)
    if(pc)await this.hurt(o,1);await this.flush()}
-  else{this.say(`ATK ${this.atk(a)} ${L('ไม่เกิน PROT')} ${this.prot(t)} ${L('การโจมตีไร้ผล')}`,p);await this.ev('fx',{card:t,text:'Void'})}
+  // ATK เท่ากับ PROT: ทำลายทั้งคู่ (ไม่มี Piercing)
+  else if(this.atk(a)===this.prot(t)){this.say(`ATK ${this.atk(a)} ${L('เท่ากับ PROT')} ${this.prot(t)} ${L('ทำลายทั้งคู่')}`,p);
+   const g=await this.bobGuard(t,o);if(g)await this.ev('fx',{card:g,text:L('รอด')});else if(!await this.cookies(t,o))await this.destroy(t,a.d.n,p);
+   if(a.zone==='mon'&&!await this.cookies(a,p))await this.destroy(a,t.d.n,o);await this.flush()}
+  else{this.say(`ATK ${this.atk(a)} ${L('น้อยกว่า PROT')} ${this.prot(t)} ${L('การโจมตีไร้ผล')}`,p);await this.ev('fx',{card:t,text:'Void'})}
   }finally{for(const x of[a,t])if(x){x.bA=0;x.bP=0}}await this.flush()}
  noFirst(){return this.turnNo<=1&&this.rules.first==='no'}
  // The Blue Doll Bob: รับการโจมตีแทน Doll ตัวอื่นและไม่ถูกทำลาย เทิร์นละครั้ง
@@ -308,7 +312,7 @@ const Bot={
  async act(g,p){const A=g.actions(p),ph=PHASES[g.phase];
   if(ph==='Battle'){let best=null,v=0;for(const a of A)if(a.attack){const c=a.card;
     const gun=g.gunOf(c);if(!a.attack.length){const s=20-Math.min(19,g.atk(c));if(v<s){v=s;best={run:a.run}}continue}
-    for(const t of a.attack){const pr=c.d.base==='priest'&&EVIL.includes(t.d.ty),weak=['shark','fish'].includes(c.d.base)||c.tWeak?1:0,A2=g.atk(c)+(pr?c.d.a:0),P2=Math.max(0,g.prot(t)-weak+(t.d.base==='priest'&&EVIL.includes(c.d.ty)?t.d.p:0));if(A2>P2&&!(gun&&g.val(t)<2.5)){const s=5+g.val(t)-Math.min(10,A2-P2)*.2;if(s>v){v=s;best={run:a.run,arg:t}}}}}
+    for(const t of a.attack){const pr=c.d.base==='priest'&&EVIL.includes(t.d.ty),weak=['shark','fish'].includes(c.d.base)||c.tWeak?1:0,A2=g.atk(c)+(pr?c.d.a:0),P2=Math.max(0,g.prot(t)-weak+(t.d.base==='priest'&&EVIL.includes(c.d.ty)?t.d.p:0));if(A2>P2&&!(gun&&g.val(t)<2.5)){const s=5+g.val(t)-Math.min(10,A2-P2)*.2;if(s>v){v=s;best={run:a.run,arg:t}}}else if(A2===P2&&!gun&&g.val(t)>=g.val(c)+.5){const s=3+g.val(t)-g.val(c);if(s>v){v=s;best={run:a.run,arg:t}}}}}
    return best||'next'}
   let best=null,v=0;if(g.botT!==g.turnNo){g.botT=g.turnNo;g.botUse={}}const key=a=>a.card.uid+a.label; // กันบอทวนคำสั่งเดิมไม่รู้จบ เช่น Pocket Bot สองใบ
   for(const a of A){if(a.attack||(g.botUse[key(a)]||0)>=2)continue;const s=a.ai();if(s>v){v=s;best=a}}if(best)g.botUse[key(best)]=(g.botUse[key(best)]||0)+1;return best||'next'}};

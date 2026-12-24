@@ -3,7 +3,7 @@
 <title>Bizarre TCG Early Access</title>
 <meta name="claude:search" content="The Early Access version of the Bizarre TCG trading card game. Play against a bot, a second person on one screen, or a friend online with a room code, on a wooden two-sided board with trap, monster and magic zones, and build main and special decks in a deck editor. Standard format uses an editable ban list; Ultimate allows every card. Dark red carpet table with illustrated cards. Also: card game, TCG simulator, deck builder.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Patua+One&family=Bai+Jamjuree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=0.12.14b"></head><body>
+<link rel="stylesheet" href="style.css?v=0.13.14"></head><body>
 <main id="menu" class="view">
  <div id="lang" role="group" aria-label="Language / ภาษา"><button data-l="th" lang="th">ไทย</button><button data-l="en" lang="en">English</button></div>
  <div class="fan" aria-hidden="true"></div>
@@ -23,7 +23,7 @@
 <section><h3>การเตรียมเกม</h3><p>ใครเริ่ม Draw Phase โดยไม่มีการ์ดใน Deck จะแพ้</p><p>เริ่มเกมจั่วคนละ 5 ใบ</p><p>Normal match ใช้ HP 9, 12, 15 หรือ 18 ส่วน Quick match ใช้ 6</p></section>
 <section><h3>ลำดับเทิร์น</h3><ol><li><b>Standby</b> ทุกคนได้ 1 Mana</li><li><b>Draw</b> จั่ว 1 ใบจาก Deck หรือ Special Deck</li><li><b>Main</b> อัญเชิญ หมอบ Trap ใช้ Magic และ Skill</li><li><b>Battle</b> โจมตีตัวละ 1 ครั้ง</li><li><b>Setup</b> หมอบ Trap ใช้ Magic หรือ Equip เพิ่ม</li><li><b>End</b> เอฟเฟกต์ชั่วคราวหมดลง</li></ol></section>
 <section><h3>การอัญเชิญ</h3><p>การ์ด Req:None ลงได้ฟรี ไม่จำกัดจำนวนต่อเทิร์น</p><p><b>Blood</b> สังเวยมอนสเตอร์บนสนามให้ครบจำนวน</p><p><b>Bones</b> ย้ายการ์ดจากกอง Bones ไป Remove ใบละ 1 Bone</p></section>
-<section><h3>การโจมตี</h3><p>ATK มากกว่า PROT จึงทำลายเป้าหมายได้ ถ้าเท่ากันหรือน้อยกว่า การโจมตีไร้ผล</p><p>Piercing ที่ ATK มากกว่า PROT ทำให้เจ้าของเสีย 1 HP แม้มอนสเตอร์จะรอด ยกเว้นมีเอฟเฟกต์กัน Piercing</p><p>สนามคู่แข่งไม่มีมอนสเตอร์ จึงโจมตีผู้เล่นได้ เสีย 1 HP หรือ 2 HP ถ้ามี Piercing</p></section>
+<section><h3>การโจมตี</h3><p>ATK มากกว่า PROT จึงทำลายเป้าหมายได้ ถ้าเท่ากัน ทำลายทั้งคู่ ถ้าน้อยกว่า การโจมตีไร้ผล</p><p>Piercing ที่ ATK มากกว่า PROT ทำให้เจ้าของเสีย 1 HP แม้มอนสเตอร์จะรอด ยกเว้นมีเอฟเฟกต์กัน Piercing</p><p>สนามคู่แข่งไม่มีมอนสเตอร์ จึงโจมตีผู้เล่นได้ เสีย 1 HP หรือ 2 HP ถ้ามี Piercing</p></section>
 <section><h3>Comeback</h3><p>เสีย HP สะสมครบทุก 5 เลือกการ์ดไม่มีคอสต์ 5 ใบจาก Deck</p><p>คู่แข่งสุ่มเลือก 2 ใบโดยไม่เห็นหน้าการ์ด สองใบนั้นขึ้นมือคุณ ที่เหลือสับกลับเข้าเด็ค</p><p>นับดาเมจต่อเนื่องทั้งแมตช์ การเพิ่ม HP ไม่ลดยอดที่นับไว้ และเลือกไม่ใช้ก็ได้</p></section>
 <section><h3>การจัดเด็ค</h3><p>Normal: Deck 40 ถึง 60 ใบ, Special Deck ไม่เกิน 30</p><p>Quick: Deck 20 ถึง 40 ใบ, Special Deck ไม่เกิน 12</p><p>มอนสเตอร์ไม่มีคอสต์ใส่ได้ 5 ใบ การ์ดอื่น 3 ใบ ภาพคนละแบบนับเป็นใบเดียวกัน</p><p><b>Standard</b> ใช้ ban list การ์ดที่ถูกแบนใส่ไม่ได้ การ์ดที่จำกัดใส่ได้น้อยลง</p><p><b>Ultimate</b> ใช้ได้ทุกใบตามจำนวนปกติ</p></section>
 <section><h3>กติกาที่ปรับได้</h3><p>หน้าตั้งค่าแมตช์เลือกได้ว่า</p><ul><li>โจมตีตรงเสีย 1 HP หรือเท่ากับ ATK</li><li>Mana ต้นเทิร์นได้ทั้งคู่หรือเฉพาะเจ้าของเทิร์น</li><li>Setup Phase อัญเชิญได้หรือไม่</li><li>เทิร์นแรกโจมตีได้หรือไม่</li><li>Deck หมดแล้วแพ้หรือไม่</li><li>เปิดหรือปิด Comeback</li></ul><p>หัวข้ออื่นในหน้านี้อธิบายตามค่าเริ่มต้น</p></section>
@@ -38,4 +38,4 @@
  <div id="pop" hidden></div><div id="fx" aria-hidden="true"></div>
 </main>
 <div id="arrow" aria-hidden="true" hidden><svg viewBox="0 0 64 64"><path d="M22 4h20v26h14L32 60 8 30h14z" fill="#ffd21f" stroke="#160a07" stroke-width="5" stroke-linejoin="round"/></svg></div><div id="modal" hidden></div><div id="toast" role="status"></div>
-<script src="lang.js?v=0.12.14b"></script><script src="cards.js?v=0.12.14b"></script><script src="info.js?v=0.12.14b"></script><script src="engine.js?v=0.12.14b"></script><script src="patch.js?v=0.12.14b"></script><script src="peerjs.min.js"></script><script src="config.js?v=0.12.14b"></script><script src="net.js?v=0.12.14b"></script><script src="ui.js?v=0.12.14b"></script></body></html>
+<script src="lang.js?v=0.13.14"></script><script src="cards.js?v=0.13.14"></script><script src="info.js?v=0.13.14"></script><script src="engine.js?v=0.13.14"></script><script src="patch.js?v=0.13.14"></script><script src="peerjs.min.js"></script><script src="config.js?v=0.13.14"></script><script src="net.js?v=0.13.14"></script><script src="ui.js?v=0.13.14"></script></body></html>
