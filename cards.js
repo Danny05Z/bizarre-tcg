@@ -41,7 +41,7 @@ flare:{n:'.50Cal Flare Gun',f:'Monsters/New Art/(OPNCRL037).50Cal Flare Gun',k:'
 lego:{n:'Lego Brick',f:'Monsters/New Art/(OPNCRL040)Lego Brick',k:'t',ty:'Normal Trap',th:'เมื่อมอนสเตอร์ประกาศโจมตี: ทำลายตัวนั้น'},
 baiter:{n:'Master Baiter',f:'Monsters/New Art/(OPNCRL041)Master Baiter',k:'t',ty:'Normal Trap',th:'หงายเพื่อยกเลิกการโจมตี · โดนประกาศโจมตีอีกครั้งตอนหงายอยู่: ทำลายใบนี้ แล้วลง Big Shark จากมือได้'},
 cookies:{n:'Cookies Box',f:'Monsters/New Art/(OPNCRL039)Cookies Box',k:'t',ty:'Normal Trap',th:'มอนสเตอร์ของเรากำลังจะถูกทำลายจากการต่อสู้: ตัวนั้นไม่ถูกทำลาย แล้วหยิบ Cookies หรือ Needles 1 ใบจากเด็ค'},
-needles:{n:'The Needles',f:'Monsters/New Art/(OPNCRL042)The Needles',k:'g',ty:'Quick-Magic',quick:1,th:'Quick-Magic (3 Mana): มอนสเตอร์ทุกตัวของคู่แข่งมี ATK และ PROT เหลือครึ่งเดียวในเทิร์นนี้ · ใช้จากมือได้ทั้งเทิร์นเรา และตอนคู่แข่งประกาศโจมตี'},
+needles:{n:'The Needles',f:'Monsters/New Art/(OPNCRL042)The Needles',k:'g',ty:'Quick-Magic',quick:1,th:'Quick-Magic (3 Mana): มอนสเตอร์ทุกตัวของคู่แข่งมี ATK และ PROT เหลือครึ่งเดียวในเทิร์นนี้ · ใช้ได้ใน Main หรือ Setup หรือหมอบไว้แล้วใช้ตอนคู่แข่งประกาศโจมตี'},
 needles2:{n:'The Needles',f:'Monsters/New Art/(SPC001)The Needles',alt:'needles'},
 luck:{n:'Test My Luck',f:'Monsters/New Art/(OPNCRL043)Test My Luck',k:'t',ty:'Normal Trap',th:'ยกเลิกการโจมตี แล้วทุกคนทอย D6 ฝ่ายที่แต้มต่ำกว่าเสียการ์ดบนสนามทั้งหมด'}
 };

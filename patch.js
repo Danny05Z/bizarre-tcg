@@ -2,7 +2,7 @@
 // Patch notes: เวอร์ชันใหม่ใส่ไว้บนสุด ตัวแรกคือเวอร์ชันปัจจุบันที่แสดงในเมนู
 const PATCHES=[
 {v:'0.12.14',d:'24 ธ.ค. 2026',t:'การ์ดชุด OPNCRL ครบทุกใบ',n:[
- ['ใหม่','การ์ดชนิด Quick-Magic: The Needles เปลี่ยนจาก Trap เป็น Quick-Magic จ่าย 3 Mana ใช้จากมือได้ทั้งในเทิร์นเรา และตอนคู่แข่งประกาศโจมตี'],
+ ['ใหม่','การ์ดชนิด Quick-Magic: ใช้ได้ใน Main และ Setup เหมือน Normal Magic แต่หมอบไว้บนสนามเพื่อใช้ในเทิร์นคู่แข่งได้ · The Needles เปลี่ยนจาก Trap เป็น Quick-Magic จ่าย 3 Mana'],
  ['ใหม่','ภาพใหม่ชุด OPNCRL ครบ 43 ใบ รวม Special, Magic และ Trap พร้อมรหัสใหม่ (ภาพพิเศษของ The Needles เป็น SPC001)'],
  ['ปรับ','Trap ทุกใบเปลี่ยนประเภทเป็น Normal Trap · เปลี่ยนชื่อเป็น The Purple Eye, The Wild Draw Four และ .50Cal Flare Gun'],
  ['สมดุล','The Purple Eye: PROT 3 → 4, ATK 3 → 4, ส่งการ์ดบนสนามไป Void แทนการทำลาย แล้วได้ ATK +1 ต่อการ์ดใน Void · ชนะการต่อสู้แล้วโจมตีได้อีกครั้ง · Quick-Skill ทิ้งการ์ดไป Void · มีการ์ดใน Void 5 ใบ Special Summon จากมือได้ · ไม่ต้องจ่าย Dark ตอนโจมตีแล้ว'],
