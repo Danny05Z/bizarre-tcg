@@ -20,7 +20,7 @@ const Snipe={p:null,
   const E=t=>t<0?0:t>1?1:1-(1-t)**3,mats=[];gun.traverse(o=>o.isMesh&&mats.push(o.material));
   const D=2500/sp,t0=performance.now();let shot=false;
   await new Promise(done=>{const f=now=>{const t=(now-t0)/D;
-    const ap=E(t/.22),aim=E((t-.18)/.25),out=E((t-.82)/.18),a0=ang+(right?.9:-.9),az=a0+(ang-a0)*aim,
+    const ap=E(t/.22),aim=E((t-.18)/.25),out=E((t-.86)/.14),a0=ang+(right?.9:-.9),az=a0+(ang-a0)*aim,
      back=t>.5&&t<.72?Math.sin(Math.min(1,(t-.5)/.03)*Math.PI/2)*(1-(t-.5)/.22)*26:0;
     // ปากกระบอกอยู่ทางแกน -X ของโมเดล: หมุน Z ให้ -X ชี้ไปที่เป้า ถ้ายิงไปทางขวาให้พลิกตัวปืนไม่ให้คว่ำ
     gun.position.set(ox-Math.cos(az)*back,-oy-Math.sin(az)*back,0);
