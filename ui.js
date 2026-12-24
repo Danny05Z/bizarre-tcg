@@ -311,7 +311,7 @@ $('#game').addEventListener('click',e=>{if(noClick){noClick=false;return}if(e.ta
  if(b.dataset.uid){const c=byUid(b.dataset.uid);if(!c)return;if(q?.here&&q.r.cards.includes(c))return togglePick(c);
   if(S.atk){const a=S.atk;if(a.attack.includes(c))return S.act({run:a.run,arg:c});if(a.card===c)return cancelAtk();S.atk=null;render()}
   popFor(c,b.getBoundingClientRect(),S.act?S.acts.filter(a=>a.card===c):[]);}});
-$('#game').addEventListener('pointerover',e=>{const b=e.target.closest('[data-uid]');if(b&&S.g&&e.pointerType==='mouse')preview(byUid(b.dataset.uid))});
+
 $('#game').addEventListener('pointerdown',e=>{noClick=false;const b=e.target.closest('[data-uid]');if(!b||!S.act||S.req||e.button)return;const c=byUid(b.dataset.uid),A=S.acts.filter(a=>a.card===c&&(a.zone||a.attack));if(!A.length||(c.zone!=='hand'&&e.pointerType!=='mouse'))return;drag={c,A,x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{if(!drag)return;if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;hidePop();drag.el=document.createElement('img');drag.el.className='ghost2';drag.el.src=img(drag.c.id);document.body.append(drag.el);const zs=new Set(drag.A.map(a=>a.zone));$$('[data-slot]').forEach(s=>{const[p,z]=s.dataset.slot.split('-');if(+p===S.view&&zs.has(z)&&(z!=='mon'||!s.firstChild||drag.c.d.blood))s.classList.add('drop')});for(const a of drag.A)for(const t of a.attack||[])document.querySelector(`#game [data-uid="${t.uid}"]`)?.classList.add('tgt')}
  drag.el.style.left=e.clientX+'px';drag.el.style.top=e.clientY+'px'});
