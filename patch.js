@@ -1,6 +1,19 @@
 // เลขเวอร์ชัน: +0.0.1 hotfix/แก้บั๊ก/เพิ่มการ์ด, +0.1.0 กติกา/ban list/กลไก/ระบบใหม่, +1.0.0 พ้น Early Access หรืออัปเดตใหญ่ (เลขท้ายไม่รีเซ็ต)
 // Patch notes: เวอร์ชันใหม่ใส่ไว้บนสุด ตัวแรกคือเวอร์ชันปัจจุบันที่แสดงในเมนู
 const PATCHES=[
+{v:'0.12.14',d:'24 ธ.ค. 2026',t:'การ์ดชุด OPNCRL ครบทุกใบ',n:[
+ ['ใหม่','การ์ดชนิด Quick-Magic: The Needles เปลี่ยนจาก Trap เป็น Quick-Magic จ่าย 3 Mana ใช้จากมือได้ทั้งในเทิร์นเรา และตอนคู่แข่งประกาศโจมตี'],
+ ['ใหม่','ภาพใหม่ชุด OPNCRL ครบ 43 ใบ รวม Special, Magic และ Trap พร้อมรหัสใหม่ (ภาพพิเศษของ The Needles เป็น SPC001)'],
+ ['ปรับ','Trap ทุกใบเปลี่ยนประเภทเป็น Normal Trap · เปลี่ยนชื่อเป็น The Purple Eye, The Wild Draw Four และ .50Cal Flare Gun'],
+ ['สมดุล','The Purple Eye: PROT 3 → 4, ATK 3 → 4, ส่งการ์ดบนสนามไป Void แทนการทำลาย แล้วได้ ATK +1 ต่อการ์ดใน Void · ชนะการต่อสู้แล้วโจมตีได้อีกครั้ง · Quick-Skill ทิ้งการ์ดไป Void · มีการ์ดใน Void 5 ใบ Special Summon จากมือได้ · ไม่ต้องจ่าย Dark ตอนโจมตีแล้ว'],
+ ['สมดุล','Clanker Beyond the Clanker: Dark, PROT 1 → 2, ATK 1 → 2, ได้ ATK +1 ต่อการ์ด Cyber/Machine และโจมตีเพิ่มทุก 3 ใบ · รอดได้ด้วยการส่ง 3 ใบไป Remove · ลงจากมือได้ด้วย Cyber/Machine 6 ตัว · ตัด Skill เปลี่ยนชื่อเป็น Bot'],
+ ['สมดุล','.50Cal Boston Bot Dog: เป็น Dark · ถูกทำลายแล้ว Special Summon Boston Bot Dog ได้'],
+ ['สมดุล','Big Shark: รอดจากการถูกทำลายด้วยการส่ง Master Baiter จาก Graveyard ไป Remove แทนการลดค่าครึ่งหนึ่ง · Quick-Skill เปลี่ยนเป็น Skill ได้ ATK +1'],
+ ['สมดุล','Armed Roomba Bot: ได้ ATK +1 และ Piercing จนกว่าจะออกจากสนาม เฉพาะเมื่อลงโดยใช้ Roomba Bot'],
+ ['สมดุล','Unexa AI Bot: ลงจาก Graveyard ด้วยคอสต์ Blood ปกติ แทนการสังเวย 2 ตัว'],
+ ['สมดุล','Hijacker: 2 → 3 Mana'],
+ ['สมดุล','Stick, Throwable Rock, Plastic Chair: ตัดการจ่าย Mana เพิ่มพลัง · Throwable Rock ไม่ให้ ATK +1 แล้ว และทำลายตัวที่ติดตั้งอยู่ไม่ได้'],
+ ['สมดุล','.50Cal Flare Gun: ใช้ Piercing ไม่ได้ · ไม่ถูกทำลายตอนประกาศโจมตีแล้ว แต่เมื่อชนะการต่อสู้ ตัวที่แพ้ ปืน และตัวที่ติดตั้งไป Remove ทั้งหมด']]},
 {v:'0.11.14',d:'22 ธ.ค. 2026',t:'ครูมังกรในบทเรียน',n:[
  ['ใหม่','ครูมังกรในบทเรียน พูด ชี้ และหงุดหงิดเมื่อกดผิดตัว'],
  ['แก้ไข','บทเรียนที่ 2 ค้างที่ขั้นคอสต์ 1 Blood เพราะ Chef เปลี่ยนเป็น 2 Blood ตอนนี้ใช้ Unarmed Guy แทน']]},
