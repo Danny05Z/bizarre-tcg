@@ -296,7 +296,7 @@ function drawTut(){const all=LESSONS(),sec=(lv,h,d)=>`<h3>${h}</h3><p class="sub
  $('#tutorial').innerHTML=`<header class="bar"><button class="btn sm" data-go="play">${L('กลับ')}</button><h2>Tutorial</h2></header><div class="les">${sec(0,L('บทเรียนพื้นฐาน'),L('สำหรับผู้เล่นใหม่: เฟส การโจมตี การอัญเชิญ Mana และกับดัก'))}${sec(1,L('บทเรียนขั้นสูง'),L('ระบบที่ลึกขึ้น: Bones, Counter, Equip, Quick-Magic, Piercing และ Void'))}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-les]');if(b)lesson(+b.dataset.les)});
 const coach={
- show(s,next){const T=S.tut,c=$('#coach');T.el=s.el;T.opt=s.opt;c.hidden=false;c.classList.toggle('over',!$('#modal').hidden);c.innerHTML=`<i class="tutor" aria-hidden="true"></i><b>${Math.min(T.i+1,T.steps.length)}/${T.steps.length}</b><p>${esc(s.t)}</p>${next?`<button class="btn sm go">${L('ถัดไป')}</button>`:''}`;if(next){const b=c.querySelector('button');b.onclick=next;b.focus({preventScroll:true})}
+ show(s,next){const T=S.tut,c=$('#coach');T.el=s.el;T.opt=s.opt;c.hidden=false;c.classList.toggle('over',!$('#modal').hidden);c.innerHTML=`<i class="tutor" aria-hidden="true"></i><div class="say"><b>${Math.min(T.i+1,T.steps.length)}/${T.steps.length}</b><p>${esc(s.t)}</p>${next?`<button class="btn sm go">${L('ถัดไป')}</button>`:''}</div>`;if(next){const b=c.querySelector('button');b.onclick=next;b.focus({preventScroll:true})}
   this.pt=!next;this.talk(Math.min(2600,Math.max(900,s.t.length*28)));this.mark()},
  // ท่าทางของครูมังกร: 1 ปกติ 2 พูด 3 หงุดหงิด, 4-6 แบบชี้ไม้ (4 หงุดหงิด 5 พูด 6 ปกติ)
  pose(k){const e=$('#coach .tutor');if(e)e.dataset.p=this.pt?{idle:6,talk:5,mad:4}[k]:{idle:1,talk:2,mad:3}[k]},

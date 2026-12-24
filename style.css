@@ -155,3 +155,5 @@ aside{background:#1c0706dd;border-right:3px solid var(--black);padding:12px;disp
 .ptr.lf span{left:auto;right:100%;translate:-2px -50%}
 @media(max-width:760px){.ptr span{display:none}}
 .les h3{margin:14px 0 0;font-size:clamp(20px,2.2vw,26px);color:#ffd85a}.les h3:first-child{margin-top:0}.les .sub{margin:-6px 0 2px;opacity:.8}
+#coach .say{display:contents}
+@media(min-width:1200px){.table>#coach .say,#coach.over .say{position:relative;display:grid;gap:10px;padding:14px 16px 16px;margin-bottom:34px;background:#fff;color:#111;border:3px solid #111;border-radius:22px}.table>#coach .say::after,#coach.over .say::after{content:'';position:absolute;right:26%;top:calc(100% - 2px);width:60px;height:48px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 48'%3E%3Cpath d='M2 4 L56 45 L36 4' fill='%23fff' stroke='%23111' stroke-width='3' stroke-linejoin='round'/%3E%3Crect x='3.5' y='0' width='31' height='5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none}.table>#coach .say b,#coach.over .say b{color:#555}.table>#coach .tutor,#coach.over .tutor{background-color:transparent;margin-top:-20px}}
