@@ -96,6 +96,8 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.14.1
+'ภาพใหม่ Clanker Beyond the Clanker':'New Clanker Beyond the Clanker art','Clanker Beyond the Clanker (OPNCRL030): ภาพใหม่ และ PROT 2 → 4':'Clanker Beyond the Clanker (OPNCRL030): new art, PROT 2 → 4',
 // 0.14.14 Advanced Tutorial
 'Tutorial แบ่งเป็น 2 แบบ: บทเรียนพื้นฐาน (4 บทเดิม) และบทเรียนขั้นสูง 4 บทใหม่: Bones และ Counter Point, Equip และ Quick-Magic, ผลการโจมตีและ Piercing, Void และ Special Summon':'Tutorial now has 2 types: Basic Tutorial (the 4 existing lessons) and 4 new Advanced Tutorial lessons: Bones and Counter Points, Equip and Quick-Magic, Attack Results and Piercing, Void and Special Summon',
 'Tutorial: ลูกศรเหลือง "กดตรงนี้" ชี้สิ่งที่ต้องกด และลูกศรฟ้า "ดูตรงนี้" ชี้สิ่งที่กำลังอธิบาย · การ์ดในช่องข้อมูลด้านซ้ายเปลี่ยนเมื่อกดการ์ดเท่านั้น':'Tutorial: a yellow "Click here" arrow points at what to press, and a blue "Look here" arrow points at what is being explained · The card info panel on the left changes only when you click a card',
