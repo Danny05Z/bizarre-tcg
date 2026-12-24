@@ -33,4 +33,4 @@ const Snipe={p:null,
  warm(){(window.requestIdleCallback||setTimeout)(()=>this.load(),{timeout:3000})},
  blast(mx,my,bx,by,sp){const fx=document.querySelector('#fx'),s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','snipe');s.setAttribute('width','100%');s.setAttribute('height','100%');
   s.innerHTML=`<line x1="${mx}" y1="${my}" x2="${bx}" y2="${by}" stroke="#bff" stroke-width="5" stroke-linecap="round"/><circle cx="${mx}" cy="${my}" r="22" fill="#dff"/><circle cx="${bx}" cy="${by}" r="30" fill="none" stroke="#7ef" stroke-width="6"/>`;
-  fx.append(s);s.animate([{opacity:1},{opacity:0}],{duration:420/sp,easing:'ease-out'}).onfinish=()=>s.remove()}};
+  fx.append(s);s.animate([{opacity:1},{opacity:0}],{duration:200/sp,easing:'ease-out'}).onfinish=()=>s.remove()}};
