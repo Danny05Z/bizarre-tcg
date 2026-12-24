@@ -36,7 +36,8 @@ clanker:'ATK +1 for each Cyber or Machine card on your field and in your Graveya
 worker:'Summoned: gain 1 HP, 2 Mana or 2 Counters · Your Standby: gain 1 Mana or 1 Counter',
 hellborn:'Destroyed by the opponent: choose 2 enemy monsters to get PROT -1 until the opponent\'s next turn · Summoned from hand: ATK +2 until it leaves the field · Sacrificed by the Ability of Hell Blade: gain 2 Mana',
 hblade:'With Hellborn on your field: sacrifice it to Special Summon this from your hand · ATK +1 for each enemy monster this destroys, until it leaves the field · Skill (2 Mana), once per turn: destroy 1 Magic or Trap on the field · Once per turn: when destroyed, you may Special Summon 1 Hellborn from your Graveyard',
-bob:'Summoned: every "Doll" on the field gets ATK +1 until this leaves the field · Skill (2 Mana): ATK +1 for every 3 Dolls on the field and in your Graveyard, repeatable · Once per turn: when another Doll is about to be destroyed by an attack, this takes the hit and is not destroyed',
+bob:'Summoned: every "Doll" on the field gets ATK +1 until this leaves the field · Skill (3 Mana): ATK +1 for every 3 Dolls on the field and in your Graveyard, repeatable · Once per turn: when another Doll is about to be destroyed by an attack, this takes the hit and is not destroyed',
+wbob:'Attacks twice each turn · Destroys an opponent\'s monster: ATK +1 until it leaves the field · Skill (2 Mana): ATK +1 for every 2 Dolls on your field and Graveyard until end of turn · Once per turn, in hand: if The Blue Doll: Bob is on your field, remove it to Special Summon this card',
 chair:'Equip: if that monster is about to be destroyed, destroy this instead',
 flare:'Equip: that monster\'s ATK becomes 99 and it cannot use Piercing · If it wins a battle: Remove the losing monster instead of destroying it, then Remove this card and the equipped monster too',
 stick:'Equip: ATK +1 until this leaves the field',
@@ -96,6 +97,9 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.14.2
+'25 ธ.ค. 2026':'25 Dec 2026','การ์ดใหม่ The Wrath Blue Doll: Bob':'New card: The Wrath Blue Doll: Bob','เพิ่ม The Wrath Blue Doll: Bob (OPNCRL044) การ์ด Special 5 Blood PROT 5 ATK 4: โจมตีได้ 2 ครั้งต่อเทิร์น ทำลายมอนสเตอร์คู่แข่งได้ ATK +1 · Skill (2 Mana) ATK +1 ต่อ Doll ทุก 2 ใบ · ส่ง The Blue Doll: Bob บนสนามไป Remove เพื่อ Special Summon จากมือ':'Added The Wrath Blue Doll: Bob (OPNCRL044), a Special card with 5 Blood, PROT 5, ATK 4: attacks twice each turn, ATK +1 each time it destroys an opponent\'s monster · Skill (2 Mana): ATK +1 for every 2 Dolls · Send The Blue Doll: Bob on your field to Remove to Special Summon it from hand','The Blue Doll: Bob: Skill ใช้ 3 Mana (เดิม 2)':'The Blue Doll: Bob: Skill costs 3 Mana (was 2)','ภาพใหม่ The Blue Doll: Bob และ Clanker Beyond the Clanker':'New art for The Blue Doll: Bob and Clanker Beyond the Clanker',
+'Special Summon: ส่ง The Blue Doll: Bob ไป Remove':'Special Summon: send The Blue Doll: Bob to Remove','เลือก The Blue Doll: Bob ที่จะส่งไป Remove':'Choose The Blue Doll: Bob to send to Remove','ส่ง The Blue Doll: Bob ไป Remove':'Sent The Blue Doll: Bob to Remove',
 // 0.14.1
 'เกมการ์ดที่ได้แรงบันดาลใจจาก Yu-Gi-Oh! Master Duel, Cardfight!! Vanguard, Inscryption และ Legends of Runeterra':'A card game inspired by Yu-Gi-Oh! Master Duel, Cardfight!! Vanguard, Inscryption and Legends of Runeterra',
 'ภาพใหม่ Clanker Beyond the Clanker':'New Clanker Beyond the Clanker art','Clanker Beyond the Clanker (OPNCRL030): ภาพใหม่ และ PROT 2 → 4':'Clanker Beyond the Clanker (OPNCRL030): new art, PROT 2 → 4',

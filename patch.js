@@ -1,6 +1,10 @@
 // เลขเวอร์ชัน: hotfix/แก้บั๊ก/เพิ่มการ์ด +0.0.1 (0.10.2 -> 0.10.3) · กติกา/ban list/กลไก/ระบบใหม่ +0.1.0 และรีเซ็ตเลขท้ายเป็น 0 (0.10.3 -> 0.11.0) · พ้น Early Access หรืออัปเดตใหญ่ +1.0.0 และรีเซ็ตเลขที่เหลือเป็น 0
 // Patch notes: เวอร์ชันใหม่ใส่ไว้บนสุด ตัวแรกคือเวอร์ชันปัจจุบันที่แสดงในเมนู
 const PATCHES=[
+{v:'0.14.2',d:'25 ธ.ค. 2026',t:'การ์ดใหม่ The Wrath Blue Doll: Bob',n:[
+ ['ใหม่','เพิ่ม The Wrath Blue Doll: Bob (OPNCRL044) การ์ด Special 5 Blood PROT 5 ATK 4: โจมตีได้ 2 ครั้งต่อเทิร์น ทำลายมอนสเตอร์คู่แข่งได้ ATK +1 · Skill (2 Mana) ATK +1 ต่อ Doll ทุก 2 ใบ · ส่ง The Blue Doll: Bob บนสนามไป Remove เพื่อ Special Summon จากมือ'],
+ ['ปรับ','The Blue Doll: Bob: Skill ใช้ 3 Mana (เดิม 2)'],
+ ['ปรับ','ภาพใหม่ The Blue Doll: Bob และ Clanker Beyond the Clanker']]},
 {v:'0.14.1',d:'24 ธ.ค. 2026',t:'ภาพใหม่ Clanker Beyond the Clanker',n:[
  ['ปรับ','Clanker Beyond the Clanker (OPNCRL030): ภาพใหม่ และ PROT 2 → 4']]},
 {v:'0.14.0',d:'24 ธ.ค. 2026',t:'บทเรียนขั้นสูง',n:[
