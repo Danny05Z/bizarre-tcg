@@ -154,3 +154,4 @@ aside{background:#1c0706dd;border-right:3px solid var(--black);padding:12px;disp
 .ptr[data-d=l] span{left:50%;top:auto;bottom:100%;translate:-50% -2px}
 .ptr.lf span{left:auto;right:100%;translate:-2px -50%}
 @media(max-width:760px){.ptr span{display:none}}
+.les h3{margin:14px 0 0;font-size:clamp(20px,2.2vw,26px);color:#ffd85a}.les h3:first-child{margin-top:0}.les .sub{margin:-6px 0 2px;opacity:.8}
