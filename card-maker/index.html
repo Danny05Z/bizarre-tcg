@@ -73,7 +73,7 @@ form section{background:var(--panel);border:3px solid var(--line);border-radius:
 <label class="chk"><input id="stats" type="checkbox"><span>แสดง PROT และ ATK (ปิดได้สำหรับการ์ดที่ไม่ใช่มอนสเตอร์)</span></label></section>
 <section><h2>ข้อความ</h2>
 <label><span>คำพูดประจำการ์ด</span><input id="flavor" maxlength="200"></label>
-<div style="margin:14px 0 8px" class="row"><button type="button" data-t="(Ability):">+ Ability</button><button type="button" data-t="(Skill):">+ Skill</button><button type="button" data-t="(Spell):">+ Spell</button><button type="button" data-t="(Flip):">+ Flip</button><button type="button" data-t="(Effect):">+ Effect</button></div>
+<div style="margin:14px 0 8px" class="row"><button type="button" data-t="(Ability):">+ Ability</button><button type="button" data-t="(Skill):">+ Skill</button><button type="button" data-t="(Spell):">+ Spell</button><button type="button" data-t="(Trap):">+ Trap</button><button type="button" data-t="(Effect):">+ Effect</button></div>
 <label><span>ข้อความการ์ด</span><textarea id="body"></textarea></label>
 <p class="hint">ถ้าข้อความยาวเกินกรอบ ตัวอักษรจะย่อให้พอดีเอง</p></section>
 <section><h2>ท้ายการ์ด</h2>
@@ -102,7 +102,7 @@ const RACES='Undead,Spirit,Human,Wildlife,Beast,Fish,Machine,Fairy,Fiend,Wings B
 // what the right side of the second row lists: race for Monster and Special, card type for Magic and Trap
 const TYPES={magic:['Normal Magic','Quick-Magic','Fields Magic','Equipment','Consumable'],trap:['Normal Trap','Field Trap']};
 // headings each card type may use in its text
-const PARTS={magic:['Spell','Effect'],trap:['Flip','Effect']}, partsOf=k=>PARTS[k]||['Ability','Skill','Effect'];
+const PARTS={magic:['Spell','Effect'],trap:['Trap','Effect']}, partsOf=k=>PARTS[k]||['Ability','Skill','Effect'];
 const listOf=k=>TYPES[k]||RACES, LISTED=[...RACES,...TYPES.magic,...TYPES.trap];
 // ชนิดการ์ด: กรอบ สี และมีช่อง PROT/ATK หรือไม่
 const KINDS=[['monster','Monster','frame','#8a5a2b',1],['special','Special','frame_special','#9b4f4b',1],['magic','Magic','frame_magic','#004c7f',0],['trap','Trap','frame_trap','#8f4c9d',0]];
