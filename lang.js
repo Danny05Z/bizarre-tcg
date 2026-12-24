@@ -95,6 +95,7 @@ const EN={
 'Magical Maid Waifu: PROT 6 → 3, ATK 0 → 1':'Magical Maid Waifu: PROT 6 → 3, ATK 0 → 1',
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
+'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
 'ATK เท่ากับ PROT ทำลายทั้งคู่':'ATK equal to PROT destroys both','น้อยกว่า PROT':'is lower than PROT','เท่ากับ PROT':'equals PROT','ทำลายทั้งคู่':'both are destroyed',
 'กติกาการโจมตี: ถ้า ATK ของตัวที่โจมตีเท่ากับ PROT ของเป้าหมาย ทำลายทั้งคู่ (ไม่มี Piercing) ถ้า ATK น้อยกว่า PROT การโจมตียังไร้ผลเหมือนเดิม':'Attack rule: if the attacker\'s ATK equals the target\'s PROT, both monsters are destroyed (no Piercing). If ATK is lower than PROT, the attack still has no effect',
 // 0.12.14

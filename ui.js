@@ -265,9 +265,13 @@ const coach={
  // ลูกศรชี้สิ่งที่ต้องกดถัดไป คืน [element, ด้านที่วางลูกศร]
  aim(){const v=e=>e&&e.getBoundingClientRect().width?e:null,q=s=>v($(s));if(!$('#modal').hidden)return[q('#modal .hl'),'l'];const n=q('#coach button');if(n)return[n,'b'];
   if(!$('#pop').hidden)return[q('#pop [data-a]'),'t'];if(S.req)return[q('#prompt [data-ok]:not([disabled])')||S.req.sel&&q('#board .card.tgt')||q('#prompt.hl [data-opt]')||q('.hl'),'t'];if(S.atk)return[q('#board .card.tgt'),'t'];if(!S.act)return[];const h=q('.hl');return[h,h?.closest('.ctl')?(innerWidth>=1200?'l':'b'):'t']},
- track(){const a=$('#arrow'),T=S.tut;const f=()=>{if(S.tut!==T){if(!S.tut)a.hidden=true;return}requestAnimationFrame(f);let[e,d]=this.aim();a.hidden=!e;if(!e)return;const r=e.getBoundingClientRect(),z=a.offsetWidth,g=4;
-   if(d==='t'&&r.top<z+20)d='b';if(d==='b'&&r.bottom+z+20>innerHeight)d='t';if(d==='l'&&r.left<z+20)d='t';
-   const x=d==='l'?r.left-z-g:Math.max(4,Math.min(innerWidth-z-4,r.left+r.width/2-z/2)),y=d==='l'?r.top+r.height/2-z/2:d==='t'?r.top-z-g:r.bottom+g;if(a.dataset.d!==d)a.dataset.d=d;a.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`};f()},
+ // ลูกศรเหลือง = สิ่งที่ต้องกด, ลูกศรฟ้า = สิ่งที่ให้ดู (ขั้นที่มีปุ่ม "ถัดไป")
+ look(){if(!$('#modal').hidden||!$('#coach button'))return[];const h=[...$$('.hl')].find(e=>!e.closest('#coach')&&e.getBoundingClientRect().width);return[h,h?.closest('.ctl')?(innerWidth>=1200?'l':'b'):'t']},
+ place(a,e,d){a.hidden=!e;if(!e)return;const r=e.getBoundingClientRect(),z=a.offsetWidth,g=4;
+  if(d==='t'&&r.top<z+20)d='b';if(d==='b'&&r.bottom+z+20>innerHeight)d='t';if(d==='l'&&r.left<z+20)d='t';
+  const x=d==='l'?r.left-z-g:Math.max(4,Math.min(innerWidth-z-4,r.left+r.width/2-z/2)),y=d==='l'?r.top+r.height/2-z/2:d==='t'?r.top-z-g:r.bottom+g;if(a.dataset.d!==d)a.dataset.d=d;const sp=a.querySelector('span'),lf=d!=='l'&&!!sp&&x+z+sp.offsetWidth+8>innerWidth;if(a.classList.contains('lf')!==lf)a.classList.toggle('lf',lf);a.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`},
+ track(){const a=$('#arrow'),b=$('#look'),T=S.tut;a.querySelector('span').textContent=L('กดตรงนี้');b.querySelector('span').textContent=L('ดูตรงนี้');
+  const f=()=>{if(S.tut!==T){if(!S.tut)a.hidden=b.hidden=true;return}requestAnimationFrame(f);const[e,d]=this.aim(),[h,k]=this.look();this.place(a,e,d);this.place(b,h!==e?h:null,k);if(!b.hidden){const c=$('#coach').getBoundingClientRect(),r=b.getBoundingClientRect();if(r.right>c.left&&r.left<c.right&&r.bottom>c.top&&r.top<c.bottom)b.hidden=true}};f()},
  hide(){S.tut=null;clearTimeout(this.tm);this.mark();const c=$('#coach');c.hidden=true;c.innerHTML=''}};
 for(let i=1;i<=6;i++)new Image().src=`img/tutor${i}.webp`;
 // กดการ์ดผิดตัวระหว่างบทเรียน: ครูหงุดหงิด
