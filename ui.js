@@ -305,7 +305,7 @@ const coach={
  mark(){$$('.hl').forEach(e=>e.classList.remove('hl'));const T=S.tut;if(!T)return;const s=T.el?.(S.g);if(s)$(s)?.classList.add('hl');if(T.opt!=null)$$('#prompt [data-opt]').forEach((b,i)=>b.disabled=i!==T.opt)},
  clear(){const T=S.tut;if(T)T.el=T.opt=T.key=null;$('#coach').classList.remove('over');this.mark()},
  // ลูกศรชี้สิ่งที่ต้องกดถัดไป คืน [element, ด้านที่วางลูกศร]
- aim(){const v=e=>e&&e.getBoundingClientRect().width?e:null,q=s=>v($(s));if(!$('#modal').hidden)return[q('#modal .hl')||q('#modal .grid .card:not(.sel):not(.no)')||q('#modal [data-ok]:not([disabled])'),'l'];const n=q('#coach button');if(n)return[n,'b'];
+ aim(){const v=e=>e&&e.getBoundingClientRect().width?e:null,q=s=>v($(s));if(!$('#modal').hidden)return[q('#modal .hl')||q('#modal .grid .card:not(.sel):not(.no)')||q('#modal [data-ok]:not([disabled])'),'l'];const n=q('#coach button');if(n)return[n,innerWidth>=1200?'l':'b'];
   if(!$('#pop').hidden)return[q('#pop [data-a]'),'t'];if(S.req)return[q('#prompt [data-ok]:not([disabled])')||S.req.sel&&q('#board .card.tgt')||q('#prompt.hl [data-opt]')||q('.hl'),'t'];if(S.atk)return[q('#board .card.tgt'),'t'];if(!S.act)return[];const h=q('.hl');return[h,h?.closest('.ctl')?(innerWidth>=1200?'l':'b'):'t']},
  // ลูกศรเหลือง = สิ่งที่ต้องกด, ลูกศรฟ้า = สิ่งที่ให้ดู (ขั้นที่มีปุ่ม "ถัดไป")
  look(){if(!$('#modal').hidden||!$('#coach button'))return[];const h=[...$$('.hl')].find(e=>!e.closest('#coach')&&e.getBoundingClientRect().width);return[h,h?.closest('.ctl')?(innerWidth>=1200?'l':'b'):'t']},
