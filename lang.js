@@ -97,6 +97,7 @@ const EN={
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
 // 0.14.1
+'เกมการ์ดที่ได้แรงบันดาลใจจาก Yu-Gi-Oh! Master Duel, Cardfight!! Vanguard, Inscryption และ Legends of Runeterra':'A card game inspired by Yu-Gi-Oh! Master Duel, Cardfight!! Vanguard, Inscryption and Legends of Runeterra',
 'ภาพใหม่ Clanker Beyond the Clanker':'New Clanker Beyond the Clanker art','Clanker Beyond the Clanker (OPNCRL030): ภาพใหม่ และ PROT 2 → 4':'Clanker Beyond the Clanker (OPNCRL030): new art, PROT 2 → 4',
 // 0.14.14 Advanced Tutorial
 'Tutorial แบ่งเป็น 2 แบบ: บทเรียนพื้นฐาน (4 บทเดิม) และบทเรียนขั้นสูง 4 บทใหม่: Bones และ Counter Point, Equip และ Quick-Magic, ผลการโจมตีและ Piercing, Void และ Special Summon':'Tutorial now has 2 types: Basic Tutorial (the 4 existing lessons) and 4 new Advanced Tutorial lessons: Bones and Counter Points, Equip and Quick-Magic, Attack Results and Piercing, Void and Special Summon',
