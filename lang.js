@@ -97,6 +97,8 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.14.4
+'.50Cal Boston Bot Dog PROT 4':'.50Cal Boston Bot Dog PROT 4','.50Cal Boston Bot Dog (OPNCRL028): PROT 3 → 4 · ภาพการ์ดใหม่':'.50Cal Boston Bot Dog (OPNCRL028): PROT 3 → 4 · Updated card image',
 // 0.14.3
 'แก้ข้อความ Clanker':'Clanker text fix','Clanker Beyond the Clanker (OPNCRL030): ตอนกำลังจะถูกทำลาย การ์ด 3 ใบที่ส่งไป Remove แทนต้องเป็น Cyber หรือ Machine (เดิมเป็นการ์ดอะไรก็ได้) · ภาพการ์ดใหม่ตามข้อความที่แก้':'Clanker Beyond the Clanker (OPNCRL030): when it is about to be destroyed, the 3 cards removed instead must be Cyber or Machine (was any card) · Card image updated to the new text',
 // 0.14.2
