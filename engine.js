@@ -99,8 +99,8 @@ class Game{
   const s=await this.ask(p,{title:L('Big Shark กำลังจะถูกทำลาย: ส่ง Master Baiter จาก Graveyard ไป Remove แทน?'),cards:[c],min:0,max:1,ok:L('ตกลง'),score:()=>1})||[];if(!s[0])return false;
   this.use(q,'sharkFx');this.move(bt[0],'removed','effect');this.say(`${c.d.n} ${L('รอดจากการถูกทำลาย')}`,p);await this.ev('move');await this.ev('fx',{card:c,text:L('รอด')});return true}
  // Clanker: กำลังจะถูกทำลาย ส่งการ์ด 3 ใบจากสนาม Graveyard หรือ Bones ไป Remove แทน
- async clankSave(c){const p=c.ctrl,q=this.P[p],cs=[...this.field(p).filter(x=>x!==c),...q.gy,...q.bones];if(cs.length<3)return false;const cost=x=>['mon','mag','trap'].includes(x.zone)?(x.zone==='mon'?this.val(x):2):['Cyber','Machine'].includes(x.d.ty)?1:.2;
-  const s=await this.ask(p,{title:L('Clanker กำลังจะถูกทำลาย: ส่งการ์ด 3 ใบไป Remove แทน?'),cards:cs,min:0,max:3,valid:s=>s.length===3,note:s=>`${s.length}/3`,ok:L('ตกลง'),ai:()=>{const t=[...cs].sort((a,b)=>cost(a)-cost(b)).slice(0,3);return t.reduce((v,x)=>v+cost(x),0)<this.val(c)?t:[]}});
+ async clankSave(c){const p=c.ctrl,q=this.P[p],cs=[...this.field(p).filter(x=>x!==c),...q.gy,...q.bones].filter(x=>['Cyber','Machine'].includes(x.d.ty));if(cs.length<3)return false;const cost=x=>['mon','mag','trap'].includes(x.zone)?(x.zone==='mon'?this.val(x):2):['Cyber','Machine'].includes(x.d.ty)?1:.2;
+  const s=await this.ask(p,{title:L('Clanker กำลังจะถูกทำลาย: ส่ง Cyber/Machine 3 ใบไป Remove แทน?'),cards:cs,min:0,max:3,valid:s=>s.length===3,note:s=>`${s.length}/3`,ok:L('ตกลง'),ai:()=>{const t=[...cs].sort((a,b)=>cost(a)-cost(b)).slice(0,3);return t.reduce((v,x)=>v+cost(x),0)<this.val(c)?t:[]}});
   if(!s||s.length!==3)return false;for(const x of s)this.move(x,'removed','effect');this.say(`${c.d.n} ${L('รอดจากการถูกทำลาย')}`,p);await this.ev('move');await this.ev('fx',{card:c,text:L('รอด')});return true}
  async draw(p,n=1,from='deck'){for(let i=0;i<n;i++){const q=this.P[p];if(!q[from].length)break;const c=q[from][q[from].length-1];this.move(c,'hand');await this.ev('draw',{p})}}
  // ---------- อัญเชิญ ----------

@@ -32,7 +32,7 @@ shark:'Attacking: target PROT -1 this turn · Once per turn: when about to be de
 fish:'Attacking: target PROT -1 · Quick-Skill: discard 1 to give every enemy monster ATK -1 · With a flipped Master Baiter on your field: send it to the Graveyard to Special Summon this card from hand',
 dog:'Piercing · Skill (once per turn): destroy 1 card on the field, then this cannot attack this turn · Destroyed: Special Summon Boston Bot Dog from hand, Graveyard or Void (no such card yet)',
 eye:'Summoned: send every other card on the field to the Void, then ATK +1 for each card in all Voids · Destroys a monster in battle: can attack again (once per turn) · Quick-Skill: discard 1 card from hand to the Void · With 5 cards in your Void: Remove them to Special Summon this card from hand',
-clanker:'ATK +1 for each Cyber or Machine card on your field and in your Graveyard and Bones · 1 extra attack for every 3 Cyber/Machine cards in your Graveyard and Bones · About to be destroyed: Remove 3 cards from your field, Graveyard or Bones instead · In hand: Remove 6 Cyber/Machine monsters to Special Summon it',
+clanker:'ATK +1 for each Cyber or Machine card on your field and in your Graveyard and Bones · 1 extra attack for every 3 Cyber/Machine cards in your Graveyard and Bones · About to be destroyed: Remove 3 Cyber/Machine cards from your field, Graveyard or Bones instead · In hand: Remove 6 Cyber/Machine monsters to Special Summon it',
 worker:'Summoned: gain 1 HP, 2 Mana or 2 Counters · Your Standby: gain 1 Mana or 1 Counter',
 hellborn:'Destroyed by the opponent: choose 2 enemy monsters to get PROT -1 until the opponent\'s next turn · Summoned from hand: ATK +2 until it leaves the field · Sacrificed by the Ability of Hell Blade: gain 2 Mana',
 hblade:'With Hellborn on your field: sacrifice it to Special Summon this from your hand · ATK +1 for each enemy monster this destroys, until it leaves the field · Skill (2 Mana), once per turn: destroy 1 Magic or Trap on the field · Once per turn: when destroyed, you may Special Summon 1 Hellborn from your Graveyard',
@@ -97,6 +97,8 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.14.3
+'แก้ข้อความ Clanker':'Clanker text fix','Clanker Beyond the Clanker (OPNCRL030): ตอนกำลังจะถูกทำลาย การ์ด 3 ใบที่ส่งไป Remove แทนต้องเป็น Cyber หรือ Machine (เดิมเป็นการ์ดอะไรก็ได้) · ภาพการ์ดใหม่ตามข้อความที่แก้':'Clanker Beyond the Clanker (OPNCRL030): when it is about to be destroyed, the 3 cards removed instead must be Cyber or Machine (was any card) · Card image updated to the new text',
 // 0.14.2
 '25 ธ.ค. 2026':'25 Dec 2026','การ์ดใหม่ The Wrath Blue Doll: Bob':'New card: The Wrath Blue Doll: Bob','เพิ่ม The Wrath Blue Doll: Bob (OPNCRL044) การ์ด Special 5 Blood PROT 5 ATK 4: โจมตีได้ 2 ครั้งต่อเทิร์น ทำลายมอนสเตอร์คู่แข่งได้ ATK +1 · Skill (2 Mana) ATK +1 ต่อ Doll ทุก 2 ใบ · ส่ง The Blue Doll: Bob บนสนามไป Remove เพื่อ Special Summon จากมือ':'Added The Wrath Blue Doll: Bob (OPNCRL044), a Special card with 5 Blood, PROT 5, ATK 4: attacks twice each turn, ATK +1 each time it destroys an opponent\'s monster · Skill (2 Mana): ATK +1 for every 2 Dolls · Send The Blue Doll: Bob on your field to Remove to Special Summon it from hand','The Blue Doll: Bob: Skill ใช้ 3 Mana (เดิม 2)':'The Blue Doll: Bob: Skill costs 3 Mana (was 2)','ภาพใหม่ The Blue Doll: Bob และ Clanker Beyond the Clanker':'New art for The Blue Doll: Bob and Clanker Beyond the Clanker',
 'Special Summon: ส่ง The Blue Doll: Bob ไป Remove':'Special Summon: send The Blue Doll: Bob to Remove','เลือก The Blue Doll: Bob ที่จะส่งไป Remove':'Choose The Blue Doll: Bob to send to Remove','ส่ง The Blue Doll: Bob ไป Remove':'Sent The Blue Doll: Bob to Remove',
@@ -171,7 +173,7 @@ const EN={
 'Stick, Throwable Rock, Plastic Chair: ตัดการจ่าย Mana เพิ่มพลัง · Throwable Rock ไม่ให้ ATK +1 แล้ว และทำลายตัวที่ติดตั้งอยู่ไม่ได้':'Stick, Throwable Rock, Plastic Chair: no more paying Mana for boosts · Throwable Rock no longer gives ATK +1 and cannot destroy the monster it is equipped to',
 '.50Cal Flare Gun: ใช้ Piercing ไม่ได้ · ไม่ถูกทำลายตอนประกาศโจมตีแล้ว แต่เมื่อชนะการต่อสู้ ตัวที่แพ้ ปืน และตัวที่ติดตั้งไป Remove ทั้งหมด':'.50Cal Flare Gun: no Piercing · No longer destroyed on attack. When it wins a battle, the loser, the gun and the equipped monster are all Removed',
 'Big Shark กำลังจะถูกทำลาย: ส่ง Master Baiter จาก Graveyard ไป Remove แทน?':'Big Shark is about to be destroyed: Remove a Master Baiter from the Graveyard instead?',
-'Clanker กำลังจะถูกทำลาย: ส่งการ์ด 3 ใบไป Remove แทน?':'Clanker is about to be destroyed: Remove 3 cards instead?',
+'Clanker กำลังจะถูกทำลาย: ส่ง Cyber/Machine 3 ใบไป Remove แทน?':'Clanker is about to be destroyed: Remove 3 Cyber/Machine cards instead?',
 '.50Cal: Special Summon Boston Bot Dog?':'.50Cal: Special Summon Boston Bot Dog?',
 'The Purple Eye ส่งการ์ด {0} ใบบนสนามไป Void':'The Purple Eye sent {0} cards on the field to the Void',
 'Special Summon: ส่งการ์ดใน Void 5 ใบไป Remove':'Special Summon: Remove 5 cards from your Void',

@@ -376,7 +376,7 @@ const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Ma
 const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const stamp=g=>{let h=g.turnNo*31+g.phase;for(const p of g.P)for(const z of['hp','mana','ct','deck','special','hand','gy','bones','void','removed'])h=(h*33+(p[z].length??p[z]))|0;for(const p of g.P)for(const c of p.mon)h=(h*33+(c?+c.uid.slice(1):0))|0;return h};
 const NAME=n=>String(n||'').replace(/[^\p{L}\p{M}\p{N} _.!?-]/gu,'').trim().slice(0,16)||L('ผู้เล่น');
-const NETV=18; // เพิ่มทุกครั้งที่การ์ดหรือกติกาเปลี่ยน เวอร์ชันต่างกันเล่นด้วยกันไม่ได้
+const NETV=19; // เพิ่มทุกครั้งที่การ์ดหรือกติกาเปลี่ยน เวอร์ชันต่างกันเล่นด้วยกันไม่ได้
 let curNet=null;
 class NetMatch{
  constructor(role,code,d){stopFinder();curNet=this;this.pub=role==='host'&&M.pub==='public';Object.assign(this,{role,code,me:{v:NETV,pid:Math.random().toString(36).slice(2,12),role,name:M.name,deck:{main:d.main,special:d.special},ack:0,base:0,mv:[],hb:0},peer:null,inq:[],gone:new Set,wait:null,seen:0,lost:false,gid:0});
