@@ -214,7 +214,7 @@ async function give(blob,name){
  if(dl){try{await dl.save({filename:name,data:blob});say('บันทึก '+name+(blob.type==='image/png'?' ขนาด 2000 × 3000 แล้ว':' แล้ว'))}catch{say('ยังไม่ได้บันทึกไฟล์ กดอีกครั้งได้เลย');return false}return true}
  if(blob.type==='image/png')ask('กดค้างหรือคลิกขวาที่ภาพ แล้วเลือกบันทึกรูปภาพ',null,URL.createObjectURL(blob));else say('หน้านี้บันทึกไฟล์ไม่ได้ ลองเปิดใน claude.ai')}
 const big=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
-$('png').onclick=async()=>{say('กำลังสร้างไฟล์ 2000 × 3000 พิกเซล');const c=big();draw(c,1);c.toBlob(b=>give(b,(card.code.trim()?'('+fname(card.code)+')':'')+fname(card.name)+'.png'),'image/png')};
+$('png').onclick=async()=>{say('กำลังสร้างไฟล์ 2000 × 3000 พิกเซล');const c=big(),name=(card.code.trim()?'('+fname(card.code)+')':'')+fname(card.name)+'.png';draw(c,1);c.toBlob(b=>give(b,name),'image/png')};
 
 const jpg=c=>{const x=c.getContext('2d');x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,W,H);return c.toDataURL('image/jpeg',.85)};
 /* collection */
