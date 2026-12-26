@@ -84,15 +84,16 @@ form section{background:var(--panel);border:3px solid var(--line);border-radius:
 <style>
 #lib{background:#92683f;border-top:4px solid var(--line);padding:28px max(3vw,16px) 48px;color:#1d1207}
 #lib>div{max-width:1208px;margin:auto}#lib .top{justify-content:space-between;margin-bottom:18px}#lib h2{font-size:30px;margin:0}
+#warn{background:#fff3c9;border:3px solid #a30808;border-radius:8px;padding:12px 16px;font-weight:700}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
 #cards article>button:first-child{padding:0;border:0;background:none;width:100%;border-radius:6px}#cards img{width:100%;display:block;border-radius:6px}
 #cards p{margin:6px 0;font-weight:700;overflow-wrap:anywhere}#cards .row{gap:6px}#cards .row button{flex:1;padding:6px;font-size:15px}
 dialog{background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:12px;max-width:min(92vw,460px)}dialog::backdrop{background:#120b05cc}dialog img{width:100%;margin:12px 0}
 </style>
 <section id="lib"><div><div class="row top"><h2>คลังการ์ด</h2><div class="row"><button id="exp">สำรองเป็นไฟล์</button><label class="file">นำเข้าไฟล์<input id="imp" type="file" accept=".json,application/json"></label></div></div>
-<div id="cards"></div><p id="empty">ยังไม่มีการ์ดในคลัง กด “เก็บเข้าคลัง” ด้านบนเพื่อเก็บใบที่ทำอยู่</p>
+<p id="warn" role="alert" hidden></p><div id="cards"></div><p id="empty">ยังไม่มีการ์ดในคลัง กด “เก็บเข้าคลัง” ด้านบนเพื่อเก็บใบที่ทำอยู่</p>
 <p>คลังนี้อยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น สำรองเป็นไฟล์ไว้ถ้าจะย้ายเครื่องหรือกันหาย</p></div></section>
-<dialog id="dlg"><p id="dtext"></p><img id="dimg" alt="" hidden><div class="row"><button id="dyes" class="go">ตกลง</button><button id="dno">ปิด</button></div></dialog>
+<dialog id="dlg"><p id="dtext"></p><img id="dimg" alt="" hidden><div class="row"><button id="dyes" class="go">ตกลง</button><button id="dalt" hidden></button><button id="dno">ปิด</button></div></dialog>
 <script type="module">
 const $=i=>document.getElementById(i), W=2000, H=3000;
 // Every position below was measured from the layers of the .pdn template.
@@ -201,16 +202,16 @@ cv.onpointermove=e=>{if(drag)edit({x:Math.round(drag.cx+(e.clientX-drag.x)*drag.
 cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.classList.remove('drag')};
 
 /* dialog */
-let yes=null;function ask(t,fn,img){$('dtext').textContent=t;$('dimg').hidden=!img;if(img)$('dimg').src=img;$('dyes').hidden=!fn;yes=fn;$('dlg').showModal()}
-$('dyes').onclick=()=>{$('dlg').close();yes?.()};$('dno').onclick=()=>$('dlg').close();
+let yes=null,alt=null;function ask(t,fn,img,yesText='ตกลง',altText='',altFn=null){$('dyes').textContent=yesText;$('dalt').textContent=altText;$('dalt').hidden=!altFn;alt=altFn;$('dtext').textContent=t;$('dimg').hidden=!img;if(img)$('dimg').src=img;$('dyes').hidden=!fn;yes=fn;$('dlg').showModal()}
+$('dyes').onclick=()=>{$('dlg').close();yes?.()};$('dalt').onclick=()=>{$('dlg').close();alt?.()};$('dno').onclick=()=>$('dlg').close();
 
 /* export */
 const saver=self.claude?.use?claude.use('downloads').catch(()=>null):Promise.resolve(null);
 let dl=null;saver.then(d=>dl=d);
 const fname=s=>(s||'card').replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').trim()||'card';
 async function give(blob,name){
- if(!self.claude){const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),60000);say('กำลังโหลด '+name);return} // on an ordinary website
- if(dl){try{await dl.save({filename:name,data:blob});say('บันทึก '+name+(blob.type==='image/png'?' ขนาด 2000 × 3000 แล้ว':' แล้ว'))}catch{say('ยังไม่ได้บันทึกไฟล์ กดอีกครั้งได้เลย')}return}
+ if(!self.claude){const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),60000);say('กำลังโหลด '+name);return true} // on an ordinary website
+ if(dl){try{await dl.save({filename:name,data:blob});say('บันทึก '+name+(blob.type==='image/png'?' ขนาด 2000 × 3000 แล้ว':' แล้ว'))}catch{say('ยังไม่ได้บันทึกไฟล์ กดอีกครั้งได้เลย');return false}return true}
  if(blob.type==='image/png')ask('กดค้างหรือคลิกขวาที่ภาพ แล้วเลือกบันทึกรูปภาพ',null,URL.createObjectURL(blob));else say('หน้านี้บันทึกไฟล์ไม่ได้ ลองเปิดใน claude.ai')}
 const big=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
 $('png').onclick=async()=>{say('กำลังสร้างไฟล์ 2000 × 3000 พิกเซล');const c=big();draw(c,1);c.toBlob(b=>give(b,(card.code.trim()?'('+fname(card.code)+')':'')+fname(card.name)+'.png'),'image/png')};
@@ -218,23 +219,38 @@ $('png').onclick=async()=>{say('กำลังสร้างไฟล์ 2000 
 const jpg=c=>{const x=c.getContext('2d');x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,W,H);return c.toDataURL('image/jpeg',.85)};
 /* collection */
 const urls=[];
-async function shelf(){let a=[];try{a=await store('cards','getAll')}catch{}a.sort((p,q)=>q.t-p.t);$('empty').hidden=!!a.length;$('exp').disabled=!a.length;
+async function allCards(){const a=[];let bad=0,keys;
+ if(!await dbp)return{a:[...mem.cards.values()],bad:0,off:true};
+ try{keys=await store('cards','getAllKeys')}catch{return{a,bad:-1}}
+ for(const k of keys)try{const r=await store('cards','get',k);if(r?.card)a.push(r);else bad++}catch{bad++}
+ return{a,bad}}
+async function shelf(){const{a,bad,off}=await allCards();a.sort((p,q)=>q.t-p.t);
+ const left=a.filter(r=>!r.backed).length;
+ const w=off?'เบราว์เซอร์นี้ไม่ยอมให้เก็บการ์ด การ์ดในคลังจะหายเมื่อปิดหน้านี้ กด “สำรองเป็นไฟล์” ก่อนปิด':bad<0?'อ่านคลังไม่ได้ในตอนนี้ การ์ดอาจยังอยู่ ลองปิดแล้วเปิดเบราว์เซอร์ใหม่ และอย่าล้างข้อมูลเบราว์เซอร์':bad?`มีการ์ด ${bad} ใบที่เปิดไม่ได้ ใบอื่นยังใช้ได้ตามปกติ กด “สำรองเป็นไฟล์” เก็บใบที่เหลือไว้ก่อน`:left>4?`มีการ์ด ${left} ใบที่ยังไม่ได้สำรอง กด “สำรองเป็นไฟล์” ไว้กันหาย`:'';
+ $('warn').textContent=w;$('warn').hidden=!w;$('empty').hidden=!!a.length||!!bad;$('exp').disabled=!a.length;
  $('cards').replaceChildren(...a.map(r=>{const el=document.createElement('article');el.innerHTML='<button><img alt=""></button><p></p><div class="row"><button>ทำสำเนา</button><button>ลบ</button></div>';
   const[o,d,x]=el.querySelectorAll('button');el.querySelector('img').src=r.thumb;el.querySelector('p').textContent=r.card.name||'ไม่มีชื่อ';o.setAttribute('aria-label','แก้ไข '+(r.card.name||'การ์ด'));
   o.onclick=()=>{push();go({...r.card,id:r.id});push();scrollTo({top:0});say('เปิด '+(r.card.name||'การ์ด')+' แล้ว')};
   d.onclick=()=>{push();go({...r.card,id:'',name:r.card.name+' copy'});push();scrollTo({top:0});say('ทำสำเนาแล้ว กด “เก็บเข้าคลัง” เพื่อบันทึก')};
   x.onclick=()=>ask(`ลบ “${r.card.name||'ไม่มีชื่อ'}” ออกจากคลัง?`,async()=>{await store('cards','delete',r.id);if(card.id===r.id){card.id='';push()}shelf()});return el}))}
-$('save').onclick=async()=>{const isNew=!card.id;if(isNew)card.id=crypto.randomUUID();push();const c=document.createElement('canvas');c.width=400;c.height=600;draw(c,.2);
- try{await store('cards','put',{id:card.id,t:Date.now(),card:{...card},thumb:jpg(c)});say(isNew?'เก็บเข้าคลังแล้ว':'อัปเดตการ์ดในคลังแล้ว')}catch{say('เก็บไม่สำเร็จ พื้นที่ของเบราว์เซอร์อาจเต็ม')}shelf()};
+async function keep(asNew){if(asNew||!card.id){card.id=crypto.randomUUID();asNew=true}push();const c=document.createElement('canvas');c.width=400;c.height=600;draw(c,.2);
+ navigator.storage?.persist?.().catch(()=>{}); // ask the browser not to clear the collection by itself
+ try{await store('cards','put',{id:card.id,t:Date.now(),card:{...card},thumb:jpg(c)});say(asNew?'เก็บเข้าคลังแล้ว':'อัปเดตการ์ดในคลังแล้ว')}catch{say('เก็บไม่สำเร็จ พื้นที่ของเบราว์เซอร์อาจเต็ม กด “โหลด PNG” เก็บไว้ก่อน')}shelf()}
+$('save').onclick=async()=>{push();let old=null;if(card.id)try{old=await store('cards','get',card.id)}catch{}
+ // a changed name usually means a different card: never replace the saved one without asking
+ if(old&&old.card.name!==card.name)ask(`ในคลังมี “${old.card.name||'ไม่มีชื่อ'}” อยู่แล้ว จะเก็บ “${card.name||'ไม่มีชื่อ'}” เป็นใบใหม่ หรือแทนที่ใบเดิม?`,()=>keep(true),null,'เก็บเป็นใบใหม่','แทนที่ใบเดิม',()=>keep(false));
+ else keep(false)};
 $('new').onclick=()=>{push();go({artist:card.artist,by:card.by,kind:card.kind});push();$('name').focus();say('เริ่มการ์ดใหม่แล้ว กดย้อนกลับเพื่อเรียกใบเดิม')};
-const b64=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});
-$('exp').onclick=async()=>{const a=await store('cards','getAll');for(const r of a)if(r.card.art instanceof Blob)r.card={...r.card,art:await b64(r.card.art)};give(new Blob([JSON.stringify({mytgc:1,cards:a})],{type:'application/json'}),'my-tgc-cards.json')};
+const b64=b=>new Promise((r,no)=>{const f=new FileReader;f.onload=()=>r(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)});
+$('exp').onclick=async()=>{const{a}=await allCards(),out=[];for(const r of a){const{backed,...q}=r;q.card={...r.card};if(q.card.art instanceof Blob)try{q.card.art=await b64(q.card.art)}catch{q.card.art=null}out.push(q)}
+ if(!await give(new Blob([JSON.stringify({mytgc:1,cards:out})],{type:'application/json'}),'my-tgc-cards.json'))return;
+ for(const r of a)await store('cards','put',{...r,backed:true}).catch(()=>{});shelf()};
 function clean(c){const o={...BLANK};for(const k in BLANK)if(k!=='art'&&typeof c?.[k]===typeof BLANK[k])o[k]=c[k];for(const i of NUM)o[i]=num(i,o[i]);if(!SLOTS.some(s=>s[0]===o.slot))o.slot='';if(!KINDS.some(k=>k[0]===o.kind))o.kind='monster';return o}
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());let n=0;
   for(const r of j.cards){const d=clean(r.card);d.id=typeof r.id==='string'&&r.id?r.id:crypto.randomUUID();const a=r.card.art;
    if(a==='sample')d.art=a;else if(typeof a==='string'&&/^data:image\//.test(a)){const[h,b]=a.split(',');d.art=new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:h.slice(5).split(';')[0]})}
    const im=d.art?await load(d.art==='sample'?'img/sample.jpg':d.art).catch(()=>null):null,c=document.createElement('canvas');c.width=400;c.height=600;draw(c,.2,d,im);
-   await store('cards','put',{id:d.id,t:Date.now()+n++,card:d,thumb:jpg(c)})}
+   await store('cards','put',{id:d.id,t:Date.now()+n++,card:d,thumb:jpg(c),backed:true})}
   say(`นำเข้า ${n} ใบแล้ว`)}catch{say('อ่านไฟล์นี้ไม่ได้ ต้องเป็นไฟล์สำรองจากหน้านี้')}shelf()};
 
 /* own body font */
