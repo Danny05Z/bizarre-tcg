@@ -154,7 +154,7 @@ function cardEl(c){const g=S.g,h=hidden(c),q=S.req,cl=['card'];
  if(q&&q.sel&&q.here){if(q.r.cards.includes(c))cl.push(q.sel.includes(c)?'sel':'tgt')}else if(S.atk){if(S.atk.attack.includes(c))cl.push('tgt');if(S.atk.card===c)cl.push('sel')}else if(S.acts.some(a=>a.card===c))cl.push('can');
  if(c.zone==='mon'&&c.attacks&&c.ctrl===g.cur&&g.phase===3&&!S.acts.some(a=>a.card===c)||c.zone==='trap'&&!c.up&&!h)cl.push('done');
  const a=g.atk(c),p=g.prot(c),x=(v,b)=>v>b?'up':v<b?'dn':'';
- return`<button class="${cl.join(' ')}" data-uid="${c.uid}" aria-label="${h?L('การ์ดคว่ำ'):esc(c.d.n)+(c.zone==='mon'?` PROT ${p} ATK ${a}`:'')}"><img src="${img(h?'back':c.id)}" alt="" decoding="sync">${c.zone==='mon'?`<span class="st"><b class="${x(p,c.d.p)}"><i class="ic ip"></i>${p}</b><b class="${x(a,c.d.a)}"><i class="ic ia"></i>${a}</b></span>${g.equips(c)?'<i class="eq"></i>':''}`:''}</button>`}
+ return`<button class="${cl.join(' ')}" data-uid="${c.uid}" aria-label="${h?L('การ์ดคว่ำ'):esc(c.d.n)+(c.zone==='mon'?` PROT ${p} ATK ${a}`:'')}"><img src="${img(h?'back':c.id)}" alt="" decoding="sync">${c.zone==='mon'?`<span class="st"><b class="${x(p,c.d.p)}"><i class="ic ip"></i>${p}</b><b class="${x(a,c.d.a)}"><i class="ic ia"></i>${a}</b></span>${g.equips(c)?'<i class="eq"></i>':''}`:''}${g.immune(c)?`<i class="im" title="${L('ไม่ได้รับผลจากการ์ดอื่นในเทิร์นนี้')}"></i>`:''}</button>`}
 function halfHTML(p){const g=S.g,P=g.P[p],foe=p!==S.view;
  const trk=(k,t,c,ic,max)=>`<div class="trk" style="--c:${c};--t:url(img/_${ic}.webp)"><b>${t}</b><div class="dots">${Array.from({length:18},(_,i)=>`<i class="${i<P[k]?'on':i>=max?'off':''}"></i>`).join('')}</div></div>`;
  const pile=([z,t,c])=>{const a=P[z],top=a.at(-1),has=S.acts.some(x=>x.card.zone===z&&x.card.owner===p)||S.req?.r.draw&&p===S.view&&(z==='deck'||z==='special')&&a.length;return`<button class="pile${has?' can':''}" style="--c:${c}" data-pile="${p}-${z}" aria-label="${t.replace('\n',' ')} ${N(a.length)}">${t}${top?`<img src="${img(z==='deck'||z==='special'?'back':top.id)}" alt="">`:''}${a.length?`<span class="cnt">${a.length}</span>`:''}</button>`};
@@ -177,7 +177,7 @@ function fly(id,a,b,uid){if(still||!a.width)return;const e=document.createElemen
  const end=()=>{e.remove();if(t)t.style.opacity=''};e.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`,transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}],{duration:300/S.speed,easing:'cubic-bezier(.2,.7,.2,1)'}).onfinish=end;setTimeout(end,500)}
 const logLi=x=>`<li class="p${x.who} ${x.tn?'tn':''}">${esc(x.t)}</li>`;
 function paintLog(){const lg=S.g.log,el=$('#log');if(S.shown>lg.length||!S.shown)el.innerHTML='',S.shown=0;if(lg.length>S.shown){el.insertAdjacentHTML('beforeend',lg.slice(S.shown).map(logLi).join(''));S.shown=lg.length;el.scrollTop=1e9}}
-function preview(c){if(!c||hidden(c))return;const g=S.g,f=c.zone==='mon';$('#pv').innerHTML=`<img src="${full(c.id)}" alt="${esc(c.d.n)}">${f?`<p class="s">${L('ตอนนี้ PROT')} ${g.prot(c)} / ATK ${g.atk(c)}${g.pierce(c)?' · Piercing':''}${c.tDouble?L(' · โจมตี 2 ครั้ง'):''}</p>`:''}<p>${DESC(c.d)}</p><button class="btn sm ghost" data-det="${c.id}">${L('รายละเอียดการ์ด')}</button>`}
+function preview(c){if(!c||hidden(c))return;const g=S.g,f=c.zone==='mon';$('#pv').innerHTML=`<img src="${full(c.id)}" alt="${esc(c.d.n)}">${f?`<p class="s">${L('ตอนนี้ PROT')} ${g.prot(c)} / ATK ${g.atk(c)}${g.pierce(c)?' · Piercing':''}${c.tDouble?L(' · โจมตี 2 ครั้ง'):''}</p>`:''}${g.immune(c)?`<p class="s">${L('ไม่ได้รับผลจากการ์ดอื่นในเทิร์นนี้')}</p>`:''}<p>${DESC(c.d)}</p><button class="btn sm ghost" data-det="${c.id}">${L('รายละเอียดการ์ด')}</button>`}
 // ---------- แอนิเมชันตามเหตุการณ์ ----------
 function floatAt(r,t){if(!r)return;const e=document.createElement('div');e.className='ft2';e.textContent=t;e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height/2+'px';$('#fx').append(e);if(!still)e.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1)',opacity:1,offset:.2},{transform:'translateY(-30px)',opacity:0}],{duration:1000});setTimeout(()=>e.remove(),960)}
 const cen=r=>[r.left+r.width/2,r.top+r.height/2];
@@ -376,7 +376,7 @@ const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Ma
 const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const stamp=g=>{let h=g.turnNo*31+g.phase;for(const p of g.P)for(const z of['hp','mana','ct','deck','special','hand','gy','bones','void','removed'])h=(h*33+(p[z].length??p[z]))|0;for(const p of g.P)for(const c of p.mon)h=(h*33+(c?+c.uid.slice(1):0))|0;return h};
 const NAME=n=>String(n||'').replace(/[^\p{L}\p{M}\p{N} _.!?-]/gu,'').trim().slice(0,16)||L('ผู้เล่น');
-const NETV=20; // เพิ่มทุกครั้งที่การ์ดหรือกติกาเปลี่ยน เวอร์ชันต่างกันเล่นด้วยกันไม่ได้
+const NETV=21; // เพิ่มทุกครั้งที่การ์ดหรือกติกาเปลี่ยน เวอร์ชันต่างกันเล่นด้วยกันไม่ได้
 let curNet=null;
 class NetMatch{
  constructor(role,code,d){stopFinder();curNet=this;this.pub=role==='host'&&M.pub==='public';Object.assign(this,{role,code,me:{v:NETV,pid:Math.random().toString(36).slice(2,12),role,name:M.name,deck:{main:d.main,special:d.special},ack:0,base:0,mv:[],hb:0},peer:null,inq:[],gone:new Set,wait:null,seen:0,lost:false,gid:0});

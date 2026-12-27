@@ -44,7 +44,9 @@ baiter:{n:'Master Baiter',f:'Monsters/New Art/(OPNCRL041)Master Baiter',k:'t',ty
 cookies:{n:'Cookies Box',f:'Monsters/New Art/(OPNCRL039)Cookies Box',k:'t',ty:'Normal Trap',th:'มอนสเตอร์ของเรากำลังจะถูกทำลายจากการต่อสู้: ตัวนั้นไม่ถูกทำลาย แล้วหยิบ Cookies หรือ Needles 1 ใบจากเด็ค'},
 needles:{n:'The Needles',f:'Monsters/New Art/(OPNCRL042)The Needles',k:'g',ty:'Quick-Magic',quick:1,th:'Quick-Magic (3 Mana): มอนสเตอร์ทุกตัวของคู่แข่งมี ATK และ PROT เหลือครึ่งเดียวในเทิร์นนี้ · ใช้ได้ใน Main หรือ Setup หรือหมอบไว้แล้วใช้ตอนคู่แข่งประกาศโจมตี'},
 needles2:{n:'The Needles',f:'Monsters/New Art/(SPC001)The Needles',alt:'needles'},
-luck:{n:'Test My Luck',f:'Monsters/New Art/(OPNCRL043)Test My Luck',k:'t',ty:'Normal Trap',th:'ยกเลิกการโจมตี แล้วทุกคนทอย D6 ฝ่ายที่แต้มต่ำกว่าเสียการ์ดบนสนามทั้งหมด'}
+luck:{n:'Test My Luck',f:'Monsters/New Art/(OPNCRL043)Test My Luck',k:'t',ty:'Normal Trap',th:'ยกเลิกการโจมตี แล้วทุกคนทอย D6 ฝ่ายที่แต้มต่ำกว่าเสียการ์ดบนสนามทั้งหมด'},
+forgot:{n:'I Forgot That Sorry',f:'Monsters/New Art/(OPNCRL045)I Forgot That Sorry',k:'t',ty:'Normal Trap',th:'คู่แข่งเปิดใช้การ์ด Magic (รวม Quick-Magic และ Equip): ยกเลิกแล้วทำลายใบนั้น จากนั้นส่งใบนี้ลง Graveyard'},
+readit:{n:'Read It',f:'Monsters/New Art/(OPNCRL046)Read It',k:'g',ty:'Quick-Magic',quick:1,th:'Quick-Magic (6 Mana): เลือกการ์ดบนสนามของเรา 1 ใบ ไม่ได้รับผลจากการ์ดใบอื่นในเทิร์นนี้ · คู่แข่งใช้ I Forgot That Sorry: ใช้ใบนี้ได้ฟรี · ใช้ได้ใน Main หรือ Setup หรือหมอบไว้แล้วใช้ในเทิร์นคู่แข่ง'}
 };
 for(const id in CARDS){const c=CARDS[id];if(c.alt){CARDS[id]={...CARDS[c.alt],f:c.f,alt:c.alt}}CARDS[id].id=id}
 // ชื่อเดียวกัน = การ์ดใบเดียวกัน ต่างแค่ภาพ (นับจำนวน, ban list และเอฟเฟกต์ร่วมกัน)
