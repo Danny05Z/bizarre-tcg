@@ -19,7 +19,7 @@ const KINDS={m:'Monster',s:'Special Monster',g:'Magic',e:'Equip',t:'Trap'};
 function detail(d){const I=d.info,ico=(n,k=1)=>`<img src="img/_${n}.webp" alt="">`.repeat(k),arts=artsOf(d),lim=limitOf(d,'standard',bans),mx=maxCopies(d);
  const rows=[[L('รหัส'),esc(I.c)],[L('ชนิด'),KINDS[d.k]],[L('เผ่า|type'),esc(d.ty)],d.el&&[L('ธาตุ'),ico(d.el)+d.el],isMon(d)&&[L('คอสต์'),d.blood?ico('Blood',d.blood)+d.blood+' Blood':d.bones?ico('Bones',d.bones)+d.bones+' Bones':L('ไม่มีคอสต์')],isMon(d)&&['PROT / ATK',`${d.p} / ${d.a}`],[L('กองที่ใส่'),d.k==='s'?'Special Deck':'Deck'],[L('ใส่ได้สูงสุด'),`Standard ${lim||L('แบน')} · Ultimate ${mx}`],[L('ศิลปิน'),esc(I.a)],[L('ผู้สร้าง'),'ZeroFiveZ']].filter(Boolean);
  return`<h2>${esc(d.n)}</h2><dl class="dt">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><h3>${L('เอฟเฟกต์ในเกม')}</h3><p>${DESC(d)}</p><h3>${L('ข้อความบนการ์ด')}</h3><div class="tx" lang="en">${I.x.map(([k,t])=>`<p>${k?`<b>${k}</b> `:''}${esc(t)}</p>`).join('')}${I.f?`<p class="fl">${esc(I.f)}</p>`:''}</div>${arts.length>1?`<h3>${L('ภาพทั้งหมด')}</h3><div class="arts">${arts.map(a=>`<button data-art="${a}"${a===d.id?' aria-current="true"':''} aria-label="${esc(d.n)} ${arts.indexOf(a)+1}"><img src="${img(a)}" alt=""></button>`).join('')}</div>`:''}`}
-function zoom(d,back){modal(`<div class="zoom"><img src="${full(d.id)}" alt="${esc(d.n)}"><div class="det">${detail(d)}</div></div><div class="acts"><button class="btn" data-x>${L('ปิด')}</button></div>`,{cls:'wide',onClose:back||shut,bind:m=>{m.querySelector('[data-x]').onclick=back||shut;m.querySelectorAll('[data-art]').forEach(b=>b.onclick=()=>zoom(CARDS[b.dataset.art],back));m.querySelector('[data-x]').focus({preventScroll:true})}})}
+function zoom(d,back){modal(`<div class="zoom"><img src="${full(d.id)}" alt="${esc(d.n)}"><div class="det">${detail(d)}</div></div><div class="acts"><button class="btn" data-x>${L('ปิด')}</button></div>`,{cls:'wide',onClose:back||shut,bind:m=>{m.querySelector('[data-x]').onclick=back||shut;m.querySelectorAll('[data-art]').forEach(b=>b.onclick=()=>zoom(CARDS[b.dataset.art],back));m.querySelector('[data-x]').focus({preventScroll:true})}});if(S.tut?.view===d.base)S.tut.seen?.()}
 // ---------- หน้ารวมการ์ด ----------
 const cl={q:'',k:''};
 function drawCards(){$('#cards').innerHTML=`<header class="bar"><button class="btn sm" data-go="menu">${L('กลับ')}</button><h2>${L('การ์ดทั้งหมด')}</h2></header><div class="filt two2"><input type="search" id="cQ" placeholder="${L('ค้นหาชื่อ รหัส ศิลปิน หรือข้อความ')}" aria-label="${L('ค้นหาการ์ด')}" value="${esc(cl.q)}"><select id="cK" aria-label="${L('ชนิด')}">${opts([['',L('ทุกชนิด')],...Object.entries(KINDS)],cl.k)}</select></div><div class="cdl" id="cdl"></div>`;
@@ -169,7 +169,7 @@ function render(){const g=S.g;if(!g||$('#game').hidden)return;const v=S.view,o=1
  $('#phases').className=g.cur===v?'':'foe';$('#phases').innerHTML=PHASES.map((n,i)=>`<li class="${i===g.phase&&g.turnNo?'on':''}"${i===g.phase?' aria-current="step"':''}>${n}</li>`).join('');
  const nx=g.phase===2?(g.noFirst()?'Setup':'Battle'):g.phase===3?'Setup':L('จบเทิร์น');$('#next').textContent=mine?L('ไป ')+nx:g.cur===v?L('กำลังเล่น'):L('เทิร์นคู่แข่ง');if(nx===L('จบเทิร์น')&&mine)$('#next').textContent=nx;$('#next').disabled=!mine;$('#endTurn').disabled=!mine||g.phase===4;
  const q=S.req;let pr='';if(q?.r.opts)pr=`<span>${esc(q.r.title)}</span>${q.r.opts.map((t,i)=>`<button class="btn sm" data-opt="${i}"${q.r.sw?` style="background:${q.r.sw[i]};color:#fff"`:''}>${esc(t)}</button>`).join('')}`;else if(q?.here)pr=`<span>${esc(q.r.title)}${q.r.note?' '+esc(q.r.note(q.sel)):''}</span>${q.r.max>1||q.r.ok?`<button class="btn sm go" data-ok${ready(q)?'':' disabled'}>${q.r.ok||L('เลือก')}</button>`:''}${skipBtn(q.r)}`;else if(S.atk)pr=`<span>${L('เลือกเป้าหมายให้')} ${esc(S.atk.card.d.n)}</span><button class="btn sm" data-cancel>${L('ยกเลิก')}</button>`;if(!pr&&S.net)pr=S.net.notice();$('#prompt').innerHTML=pr;
- paintLog();if(fu)document.querySelector(`#game [data-uid="${fu}"]`)?.focus({preventScroll:true});if(S.tut){$('#next').disabled=!mine||S.tut.key!=='next';$('#endTurn').disabled=!mine||S.tut.key!=='end';coach.mark()}
+ paintLog();if(fu)document.querySelector(`#game [data-uid="${fu}"]`)?.focus({preventScroll:true});if(S.tut){if(!S.tut.free){$('#next').disabled=!mine||S.tut.key!=='next';$('#endTurn').disabled=!mine||S.tut.key!=='end'}coach.mark()}
  // การ์ดบินระหว่างโซน
  const now=new Map;for(const P of g.P)for(const z of['deck','special','hand','gy','bones','void','removed','mon','trap','mag'])for(const c of P[z])if(c)now.set(c.uid,{k:c.zone+c.ctrl,c});
  let n=0;for(const [u,x] of now){const r=x.c.zone==='deck'&&S.last.get(u)?.k===x.k?S.last.get(u).r:rectOf(x.c);x.r=r;const l=S.last.get(u);if(l&&l.k!==x.k&&l.r&&r&&n<14){n++;fly(hidden(x.c)?'back':x.c.id,l.r,r,x.c.uid)}}S.last=now}
@@ -199,59 +199,63 @@ async function onEv(g,t,d){if(S.g!==g)return g.over||(g.over=true),undefined;
 // ---------- Tutorial: แต่ละบทเป็นแมตช์ฝึกที่จัดการ์ดไว้ล่วงหน้า ผู้เล่นทำได้เฉพาะสิ่งที่ขั้นนั้นสอน ----------
 // ขั้น: want/key = ต้องทำ (n ครั้ง), asks = คำถามที่ตามมา, resp = ตอบโต้หรือเลือกกองจั่ว, นอกนั้นเป็นคำอธิบาย
 const uidEl=c=>c?`[data-uid="${c.uid}"]`:'',onF=(g,p,z,b)=>g.P[p][z].find(c=>c&&c.d.base===b);
-const LESSONS=()=>{const hand=b=>g=>uidEl(onF(g,0,'hand',b)),mon=b=>g=>uidEl(onF(g,0,'mon',b)),use=(b,z)=>a=>a.card.d.base===b&&a.card.zone===z,is=b=>c=>c.d.base===b,ph=n=>()=>`#phases li:nth-child(${n})`,foe=b=>g=>uidEl(onF(g,1,'mon',b)),pile=z=>()=>`[data-pile="0-${z}"]`,trk=n=>()=>`#board .half:not(.foe) .trk:nth-child(${n})`,hit=(b,t)=>a=>a.attack&&a.card.d.base===b&&a.attack.some(x=>x.d.base===t);return[
-{id:'battle',img:['unarmed','shark'],t:L('การต่อสู้และเฟส'),d:L('6 เฟสในหนึ่งเทิร์น วิธีโจมตี และวิธีชนะ'),
- end:L('โจมตีมอนสเตอร์ให้หมดสนาม แล้วโจมตีผู้เล่นตรงๆ จน HP เหลือ 0 ระวัง Deck หมดก่อนด้วย เพราะจะแพ้'),
- turn:2,foeHp:2,hand:['rabbit','lego'],top:['stick','micro'],mon:['chef'],foe:['fatcat'],bot:['end'],steps:[
- {t:L('แถบนี้บอกเฟสของเทิร์น มี 6 เฟส เริ่มที่ Standby ทุกคนได้ 1 Mana'),el:ph(1)},
- {t:L('Draw จั่วการ์ด 1 ใบ คุณได้ Stick มาแล้ว'),el:ph(2)},
- {t:L('Main คือเฟสหลัก ใช้อัญเชิญ หมอบกับดัก ใช้ Magic และ Skill ลอง Normal Summon Rabbit มันได้ ATK +1 ในเทิร์นที่ลง'),el:hand('rabbit'),want:use('rabbit','hand')},
- {t:L('กดปุ่ม "ไป Battle" เพื่อเริ่มโจมตี'),el:()=>'#next',key:'next'},
- {t:L('บนการ์ด P คือ PROT ใช้ป้องกัน และ A คือ ATK ใช้โจมตี ต้องมี ATK มากกว่า PROT จึงทำลายเป้าหมายได้ แต่ละตัวโจมตีได้ 1 ครั้งต่อเทิร์น'),el:ph(4)},
- {t:L('Chef มี ATK 2 ส่วน Fat Cat มี PROT 1 กด Chef แล้วกดโจมตี จากนั้นกด Fat Cat'),el:g=>S.atk?uidEl(onF(g,1,'mon','fatcat')):mon('chef')(g),want:a=>a.attack&&a.card.d.base==='chef'},
- {t:L('สนามบอทว่างแล้วจึงโจมตีผู้เล่นได้ กด Rabbit แล้วโจมตี บอทจะเสีย 1 HP'),el:mon('rabbit'),want:a=>a.attack&&a.card.d.base==='rabbit'},
- {t:L('โจมตีครบแล้ว กดปุ่ม "ไป Setup"'),el:()=>'#next',key:'next'},
- {t:L('Setup ใช้เตรียมตัวก่อนจบเทิร์น หมอบกับดักหรือใช้ Magic และ Equip เพิ่มได้ ลองหมอบ Lego Brick'),el:hand('lego'),want:use('lego','hand')},
- {t:L('กด "จบเทิร์น" เข้าสู่ End เอฟเฟกต์ชั่วคราวอย่าง ATK +1 ของ Rabbit จะหมดลง'),el:()=>'#next',key:'next'},
- {t:L('เทิร์นใหม่เริ่มที่ Standby อีกครั้ง บอทเหลือ 1 HP และไม่มีมอนสเตอร์ กด "ไป Battle"'),el:()=>'#next',key:'next'},
- {t:L('กด Chef แล้วโจมตีเพื่อชนะ ในแมตช์จริง เทิร์นแรกของเกมจะโจมตีไม่ได้'),el:mon('chef'),want:a=>a.attack&&a.card.d.base==='chef'}]},
-{id:'summon',img:['rabbit','unarmed','dog'],t:L('พื้นฐานการอัญเชิญ'),d:L('ลงมอนสเตอร์ไม่มีคอสต์ 1 Blood, 2 Blood ขึ้นไป และการ์ด Special'),
- end:L('จำนวนหยดเลือดคือ Blood ที่ต้องสังเวยให้ครบ ไม่ว่าจะเป็นการ์ดธรรมดาหรือ Special'),
- hand:['rabbit','rabbit','rabbit','unarmed','armed','micro','micro'],top:['micro'],special:['dog'],bot:['end'],steps:[
- {t:L('นี่คือมือของคุณ ดูคำว่า Req ที่มุมซ้ายบนของการ์ด None คือลงฟรี ส่วนหยดเลือดคือคอสต์ Blood'),el:()=>'#hand'},
- {t:L('เริ่มจากการ์ดไม่มีคอสต์ กด Rabbit แล้วกด Normal Summon'),el:hand('rabbit'),want:use('rabbit','hand')},
- {t:L('ลงได้แล้ว การ์ดไม่มีคอสต์ลงกี่ตัวก็ได้ในเทิร์นเดียว บนการ์ด P คือ PROT ใช้ป้องกัน และ A คือ ATK ใช้โจมตี'),el:mon('rabbit')},
- {t:L('ต่อไปคือคอสต์ 1 Blood ต้องสังเวยมอนสเตอร์บนสนาม 1 ตัว กด Unarmed Guy แล้วกด Sacrifice Summon'),el:hand('unarmed'),want:use('unarmed','hand'),asks:[{t:L('กด Rabbit บนสนาม แล้วกด "สังเวย"'),el:mon('rabbit'),pick:is('rabbit')}]},
- {t:L('มอนสเตอร์ที่ถูกสังเวยปกติลง Graveyard แต่ Rabbit ไปกอง Bones ซึ่งใช้จ่ายคอสต์ของการ์ดที่ต้องใช้ Bones'),el:()=>'[data-pile="0-bones"]'},
- {t:L('คอสต์ 2 Blood ต้องสังเวย 2 ตัว ลง Rabbit อีก 2 ตัวเตรียมไว้'),el:hand('rabbit'),want:use('rabbit','hand'),n:2},
- {t:L('กด Armed Roomba Bot แล้วกด Sacrifice Summon'),el:hand('armed'),want:use('armed','hand'),asks:[{t:L('กด Rabbit ทั้ง 2 ตัว แล้วกด "สังเวย"'),el:mon('rabbit'),pick:is('rabbit')}]},
- {t:L('คอสต์ 3 Blood ขึ้นไปใช้วิธีเดียวกัน ตัวที่มีคอสต์อย่าง Unarmed Guy ก็สังเวยได้ และบางใบนับได้มากกว่า 1 Blood'),el:mon('unarmed')},
- {t:L('การ์ด Special กรอบสีแดงอยู่ในกอง Special Deck แยกจาก Deck ปกติ ต้องจั่วขึ้นมือก่อนจึงลงได้'),el:()=>'[data-pile="0-special"]'},
- {t:L('กด "จบเทิร์น" เพื่อไปจั่วในเทิร์นหน้า'),el:()=>'#endTurn',key:'end'},
- {resp:'draw',t:L('ต้นเทิร์นเลือกได้ว่าจะจั่วจากกองไหน กดกอง Special Deck'),el:()=>'[data-pile="0-special"]',opt:1},
- {t:L('ได้ .50Cal Boston Bot Dog มาแล้ว ใช้ 5 Blood ต้องมีมอนสเตอร์ 5 ตัว ลง Micro Bot ทั้ง 3 ตัวก่อน'),el:hand('micro'),want:use('micro','hand'),n:3},
- {t:L('ครบ 5 ตัวแล้ว กด .50Cal Boston Bot Dog แล้วกด Sacrifice Summon'),el:hand('dog'),want:use('dog','hand'),asks:[{t:L('กดมอนสเตอร์ทั้ง 5 ตัว แล้วกด "สังเวย"'),pick:()=>true}]},
- {t:L('การ์ด Special ลงสนามแล้ว Micro Bot ที่ถูกสังเวยยังเพิ่ม ATK ให้มันตัวละ 1 ในเทิร์นนี้ด้วย'),el:mon('dog')}]},
-{id:'mana',img:['maid','hijack'],t:L('ระบบ Mana'),d:L('ใช้ Skill ของมอนสเตอร์และการ์ดเวทที่จ่าย Mana'),
- end:L('Mana เพิ่มเองทุกเทิร์น เก็บไว้ใช้กับ Skill, Magic และ Equip ที่ต้องจ่าย Mana'),
- mana:4,turn:2,hand:['hijack'],top:['rabbit'],mon:['maid','chef'],foe:['shark'],steps:[
- {t:L('วงสีน้ำเงินคือ Mana ได้เพิ่ม 1 ทุกต้นเทิร์น เก็บได้สูงสุด 18 และไม่หายเมื่อจบเทิร์น'),el:()=>'#whoM'},
- {t:L('การ์ดบางใบให้ Mana เพิ่ม เช่น Magical Maid Waifu ให้ 1 Mana ตอนเริ่ม Standby ตอนนี้คุณมี 6 Mana'),el:mon('maid')},
- {t:L('Skill คือท่าที่กดใช้เอง กด Magical Maid Waifu บนสนาม แล้วกด Skill (3 Mana)'),el:mon('maid'),want:use('maid','mon'),asks:[{t:L('กด Chef เพื่อให้รับพลัง'),el:mon('chef'),pick:is('chef')},{t:L('เลือกพลังที่อยากให้ Chef ได้ 1 อย่าง'),el:()=>'#prompt'}]},
- {t:L('จ่ายไป 3 Mana เหลือ 3 Mana Skill ใช้ใน Main Phase และส่วนใหญ่ใช้ได้เทิร์นละครั้ง'),el:()=>'#whoM'},
- {t:L('การ์ดเวทบางใบก็ใช้ Mana กด Hijacker บนมือ แล้วกดใช้ Magic (3 Mana) เพื่อยึดมอนสเตอร์ของบอท'),el:hand('hijack'),want:use('hijack','hand'),asks:[{t:L('กด Big Shark ของบอทเพื่อยึดมา'),el:g=>uidEl(onF(g,1,'mon','shark')),pick:is('shark')}]},
- {t:L('Big Shark เป็นของคุณแล้ว การ์ดเวทใช้เสร็จจะลง Graveyard การ์ดที่ Mana ไม่พอจะไม่มีปุ่มให้กดใช้'),el:mon('shark')}]},
-{id:'trap',img:['lego','baiter'],t:L('การ์ดกับดัก'),d:L('หมอบกับดักไว้ แล้วใช้ตอนคู่แข่งโจมตี'),
- end:L('หมอบกับดักในเทิร์นเรา แล้วรอใช้ตอนคู่แข่งโจมตี แต่ละใบมีเงื่อนไขต่างกัน อ่านข้อความบนการ์ดก่อนใช้'),
- turn:2,hand:['lego','baiter'],top:['rabbit','rabbit'],mon:['chef'],foe:['unexa','armed'],bot:['next','unexa','armed','end'],steps:[
- {t:L('กับดักใช้จากมือทันทีไม่ได้ ต้องหมอบคว่ำไว้บนสนามก่อน คู่แข่งจะไม่เห็นว่าเป็นใบไหน'),el:()=>'#hand'},
- {t:L('กด Lego Brick แล้วกดหมอบ Trap'),el:hand('lego'),want:use('lego','hand')},
- {t:L('หมอบ Master Baiter อีกใบ'),el:hand('baiter'),want:use('baiter','hand')},
- {t:L('กด "จบเทิร์น" แล้วรอบอทโจมตี'),el:()=>'#endTurn',key:'end'},
- {resp:'lego',t:L('บอทโจมตี Chef ของคุณ กดใช้ Lego Brick เพื่อทำลายตัวที่โจมตี')},
- {resp:'baiter',t:L('บอทโจมตีอีกครั้ง คราวนี้กดใช้ Master Baiter เพื่อยกเลิกการโจมตี')},
- {t:L('Chef รอดทั้งสองครั้ง Lego Brick ใช้แล้วลง Graveyard'),el:()=>'[data-pile="0-gy"]'},
- {t:L('ส่วน Master Baiter หงายค้างไว้ ถ้าโดนโจมตีอีกครั้งมันจะถูกทำลาย แล้วคุณลง Big Shark จากมือได้ฟรี'),el:g=>uidEl(onF(g,0,'trap','baiter'))}]},
+const LESSONS=()=>{const hand=b=>g=>uidEl(onF(g,0,'hand',b)),mon=b=>g=>uidEl(onF(g,0,'mon',b)),use=(b,z)=>a=>a.card.d.base===b&&a.card.zone===z,is=b=>c=>c.d.base===b,ph=n=>()=>`#phases li:nth-child(${n})`,foe=b=>g=>uidEl(onF(g,1,'mon',b)),pile=z=>()=>`[data-pile="0-${z}"]`,trk=n=>()=>`#board .half:not(.foe) .trk:nth-child(${n})`,lane=n=>()=>`#board .half:not(.foe) .lane:nth-of-type(${n*1})`,dt=n=>()=>`#modal .dt div:nth-child(${n})`,hit=(b,t)=>a=>a.attack&&a.card.d.base===b&&a.attack.some(x=>x.d.base===t);return[
+{id:'first',story:1,img:['rabbit','unarmed','notw'],t:L('แมตช์แรกกับ Planis และ Zero'),d:L('เล่นจริงตั้งแต่ต้นจนจบ รู้จักสนาม เฟส การอัญเชิญ การต่อสู้ และวิธีแพ้ชนะ'),
+ end:L('ชนะเมื่อ HP ของคู่แข่งเหลือ 0 และแพ้เมื่อ HP ของเราเหลือ 0 หรือเริ่ม Draw Phase โดยไม่มีการ์ดใน Deck'),
+ hp:6,foeHp:2,hand:['rabbit','rabbit','rabbit','rabbit'],top:['unarmed','notw','unarmed'],foeHand:['micro','afgan'],fill:{micro:5,rabbit:5},names:[L('คุณ'),'Zero'],
+ intro:[
+  {t:L('ว่าไงเจ้ามนุษย์')},
+  {t:L('แกดูจะเป็นหน้าใหม่สินะ')},
+  {t:L('ก่อนอื่นเลยก็... ยินดีต้อนรับสู่เกมการ์ดของฉันนะเจ้ามนุษย์')},
+  {t:L('เอาละ ฉันขออธิบายเกมการ์ดของฉันเลยแล้วกัน')},
+  {t:L('เกมการ์ดของฉันได้แรงบันดาลใจมาจาก Yu-Gi-Oh! Master Duel, Cardfight!! Vanguard, Inscryption และ Legends of Runeterra')},
+  {t:L('ถึงแม้แรงบันดาลใจหลักๆ จะมาจาก Yu-Gi-Oh! Master Duel และ Inscryption ก็ตามเถอะ')},
+  {t:L('เป็นว่าเรามาเริ่มเล่นกันก่อนดีกว่า ฉันจะสอนแกเองเจ้ามนุษย์')},
+  {t:L('ส่วนคู่ต่อสู้ของแกก็......')},
+  {t:L('ไอ้ Zero มานี่ดิ!!!'),mad:1},
+  {who:'zero',t:L('เรียกผมมามีอะไรเหรอครับคุณ Planis')},
+  {t:L('ฉันอยากจะให้แกมาเป็นคู่ต่อสู้ให้กับเจ้ามนุษย์นี่หน่อยนะ')},
+  {t:L('ก่อนเริ่ม ดูสนามก่อน ฝั่งล่างของแก ฝั่งบนของ Zero ช่องกลางนี้คือ Monsters Zone ลงมอนสเตอร์ได้ 5 ตัว'),el:lane(2)},
+  {t:L('Traps Zone ใช้หมอบกับดัก ส่วนแถวล่างสุดใช้วาง Equip กับ Magic'),el:lane(1)},
+  {t:L('Hits Point คือพลังชีวิต แกมี 6 ส่วน Zero มี 2 ใครเหลือ 0 ก่อนแพ้'),el:trk(1)},
+  {t:L('Mana กับ Counter Point ใช้จ่ายค่า Skill และเวท Mana เพิ่มเองทุกเทิร์น'),el:trk(3)},
+  {t:L('นี่ Deck ของแก ถ้าเริ่ม Draw Phase แล้วไม่มีการ์ดเหลือใน Deck แกก็แพ้เหมือนกัน'),el:pile('deck')},
+  {t:L('Graveyard เก็บการ์ดที่ใช้แล้วหรือถูกทำลาย ข้างๆ กันคือ Bones, Void และ Remove'),el:pile('gy')},
+  {t:L('ต่อไปเรื่องเฟส หนึ่งเทิร์นมี 6 เฟส เริ่มที่ Standby ทุกคนได้ 1 Mana'),el:ph(1)},
+  {t:L('Draw จั่วการ์ด 1 ใบ'),el:ph(2)},
+  {t:L('Main คือเฟสหลัก ใช้อัญเชิญมอนสเตอร์ หมอบกับดัก ใช้เวทกับ Skill'),el:ph(3)},
+  {t:L('Battle ใช้โจมตี แต่เทิร์นแรกของเกมยังโจมตีไม่ได้'),el:ph(4)},
+  {t:L('Setup หมอบกับดักหรือใช้เวทเพิ่มได้ก่อนจบเทิร์น แล้วก็ End จบเทิร์น เท่านี้แหละ เริ่มกันเลย'),el:ph(5)}],
+ steps:[
+  {t:L('นี่เจ้ามนุษย์ แกเห็นการ์ด Rabbit อยู่ในมือแกใช่ไหม?'),el:()=>'#hand',opts:[L('เห็น'),L('ไม่เห็น')],then:[[
+  {t:L('โอ้ดีเลย ฉันดีใจนะเนี่ยที่แกไม่ได้เป็นเหมือนไอ้เจ้ามนุษย์ก่อนหน้านี้')},
+  {t:L('เอาเป็นว่าฉันอยากให้แกกดดูการ์ด Rabbit หน่อยนะเจ้ามนุษย์ แล้วก็กด "รายละเอียดการ์ด"'),el:hand('rabbit'),view:'rabbit'}],[
+  {t:L('ไอ้สัตว์ นี่มึงกวนตีนกูเหรอ'),mad:1},
+  {t:L('กูล็อกการ์ดในมือมึงให้มีแค่ Rabbit กับ Unarmed Guy มึงจะไม่เห็นได้ไง'),mad:1},
+  {t:L('*ถอนหายใจ* เจ้าพวกมนุษย์มันเป็นแบบนี้กันทุกคนเลยหรือยังไง ฉุนว่ะ'),mad:1},
+  {t:L('กดที่การ์ด Rabbit แล้วกด "รายละเอียดการ์ด" เดี๋ยวนี้'),el:hand('rabbit'),view:'rabbit',mad:1}]]},
+  {t:L('ตรงนี้คือคอสต์ บนการ์ดดูที่ Req มุมซ้ายบน Rabbit เป็น None คือลงฟรี ถ้าเป็นหยดเลือดต้องสังเวยมอนสเตอร์'),el:dt(5)},
+  {t:L('นี่คือธาตุ บนการ์ดเป็นรูปวงกลมมุมขวาบน Rabbit เป็นธาตุ Dark'),el:dt(4)},
+  {t:L('ส่วนนี่คือเผ่า อยู่ใต้ธาตุ Rabbit เป็นเผ่า Wildlife การ์ดบางใบใช้ได้กับเผ่าหรือธาตุที่กำหนดเท่านั้น'),el:dt(3),shut:1},
+  {t:L('เข้าใจแล้วก็ลง Rabbit ซะ กด Rabbit บนมือ แล้วกด Normal Summon'),el:hand('rabbit'),want:use('rabbit','hand')},
+  {t:L('ดี การ์ดคอสต์ None ลงกี่ตัวก็ได้ในเทิร์นเดียว ส่วน Rabbit ได้ ATK +1 ในเทิร์นที่ลง'),el:mon('rabbit')},
+  {t:L('ต่อไปดูการ์ด Unarmed Guy กดการ์ดแล้วกด "รายละเอียดการ์ด"'),el:hand('unarmed'),view:'unarmed'},
+  {t:L('ใบนี้ใช้ 1 Blood ต้องสังเวยมอนสเตอร์บนสนาม 1 ตัวถึงจะลงได้'),el:dt(5)},
+  {t:L('ส่วนตรงนี้บอกความสามารถ Unarmed Guy ได้ PROT +1 และ ATK +1 ตอนลงสนาม จนถึงเริ่มเทิร์นหน้าของแก'),el:()=>'#modal .tx',shut:1},
+  {t:L('กด Unarmed Guy แล้วกด Sacrifice Summon'),el:hand('unarmed'),want:use('unarmed','hand'),asks:[{t:L('กด Rabbit บนสนาม แล้วกด "สังเวย"'),el:mon('rabbit'),pick:is('rabbit')}]},
+  {t:L('ปกติตัวที่ถูกสังเวยจะลง Graveyard แต่ Rabbit ไปกอง Bones ซึ่งเอาไว้จ่ายคอสต์ของการ์ดบางใบ'),el:pile('bones')},
+  {t:L('เทิร์นแรกโจมตีไม่ได้ เก็บ Rabbit ที่เหลือไว้ก่อน แล้วกด "จบเทิร์น"'),el:()=>'#endTurn',key:'end'},
+  {t:L('แกจั่วได้ Not A Waifu มาแล้ว ใบนี้ใช้ 2 Blood ลง Rabbit เพิ่มแล้วสังเวยได้เลย'),el:hand('notw')},
+  {t:L('จากนี้เล่นเองได้แล้ว โจมตีให้ Zero เหลือ 0 HP ก็ชนะ ถ้าสนามมันว่างก็ตีตัวมันได้เลย'),free:1}],
+ zero:[
+  {who:'zero',t:L('นี่เป็นเกมแรกของคุณ ในเทิร์นนี้ผมจะยังไม่ตีคุณก็แล้วกันนะครับ'),opts:[L('จัดมาสักหมัดดิ'),L('ขอบคุณครับ')],then:[[{who:'zero',t:L('พูดแบบนี้ก็สวยสิครับ')}],[]]}],hit:[{t:L('เห็นไหม Afgan Bot มี ATK 3 แต่ Unarmed Guy ของแกมี PROT แค่ 1 เลยโดนทำลาย'),el:pile('gy')}],fight:[
+  {t:L('มา ฉันจะอธิบายเรื่องการต่อสู้ ตัวเลขข้างโล่คือ PROT ย่อมาจาก Protection ใช้ป้องกัน'),el:foe('afgan')},
+  {t:L('ส่วนข้างดาบคือ ATK ย่อมาจาก Attack อันนี้ไม่บอกก็รู้ใช่ไหม'),el:foe('afgan')},
+  {t:L('ATK มากกว่า PROT ทำลายเป้าหมายได้ ถ้าเท่ากันทำลายทั้งคู่ ถ้าน้อยกว่าก็ไม่เกิดอะไรขึ้น')},
+  {t:L('ถ้าคู่แข่งไม่มีมอนสเตอร์ โจมตีตัวผู้เล่นได้โดยตรง เสียครั้งละ 1 HP'),el:()=>'#whoO'}],late:[
+  {t:L('มึงสามารถจบเกมได้แต่มึงไม่จบ แอคทำเหี้ยอะไรวะ'),mad:1},
+  {who:'zero',t:L('เขาอาจจะลืมเข้า Battle Phase ก็ได้นะครับคุณ Planis')},
+  {who:'zero',t:L('งั้นผมขอยอมแพ้ก็แล้วกันนะครับ')}]},
 {id:'bones',lv:1,img:['cutest','chef'],t:L('Bones และ Counter Point'),d:L('อัญเชิญด้วย Bones และใช้ Skill ที่จ่าย Counter'),
  end:L('Bones ใช้จ่ายคอสต์ของการ์ดที่มีรูปกระดูก ส่วน Counter สะสมจากเอฟเฟกต์การ์ดแล้วใช้จ่าย Skill'),
  turn:2,ct:4,bones:['rabbit','micro','rabbit'],hand:['cutest'],mon:['chef'],foe:['unexa'],steps:[
@@ -295,46 +299,64 @@ const LESSONS=()=>{const hand=b=>g=>uidEl(onF(g,0,'hand',b)),mon=b=>g=>uidEl(onF
 const tutDone=store.get('tut',{})||{};
 const lesNo=(all,i)=>all.slice(0,i+1).filter(x=>(x.lv||0)===(all[i].lv||0)).length;
 function drawTut(){const all=LESSONS(),sec=(lv,h,d)=>`<h3>${h}</h3><p class="sub">${d}</p>`+all.map((s,i)=>(s.lv||0)!==lv?'':`<button data-les="${i}"><span class="pcs" aria-hidden="true">${s.img.map(c=>`<img src="${full(c)}" alt="">`).join('')}</span><span><b>${lesNo(all,i)}. ${esc(s.t)}</b><small>${esc(s.d)}</small>${tutDone[s.id]?`<em>${L('เรียนแล้ว')}</em>`:''}</span></button>`).join('');
- $('#tutorial').innerHTML=`<header class="bar"><button class="btn sm" data-go="play">${L('กลับ')}</button><h2>Tutorial</h2></header><div class="les">${sec(0,L('บทเรียนพื้นฐาน'),L('สำหรับผู้เล่นใหม่: เฟส การโจมตี การอัญเชิญ Mana และกับดัก'))}${sec(1,L('บทเรียนขั้นสูง'),L('ระบบที่ลึกขึ้น: Bones, Counter, Equip, Quick-Magic, Piercing และ Void'))}</div>`}
+ $('#tutorial').innerHTML=`<header class="bar"><button class="btn sm" data-go="play">${L('กลับ')}</button><h2>Tutorial</h2></header><div class="les">${sec(0,L('บทเรียนพื้นฐาน'),L('สำหรับผู้เล่นใหม่: เล่นแมตช์แรกจนจบ โดยมี Planis สอนและ Zero เป็นคู่ต่อสู้'))}${sec(1,L('บทเรียนขั้นสูง'),L('ระบบที่ลึกขึ้น: Bones, Counter, Equip, Quick-Magic, Piercing และ Void'))}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-les]');if(b)lesson(+b.dataset.les)});
 const coach={
- show(s,next){const T=S.tut,c=$('#coach');T.el=s.el;T.opt=s.opt;c.hidden=false;c.classList.toggle('over',!$('#modal').hidden);c.innerHTML=`<i class="tutor" aria-hidden="true"></i><div class="say"><b>${Math.min(T.i+1,T.steps.length)}/${T.steps.length}</b><p>${esc(s.t)}</p>${next?`<button class="btn sm go">${L('ถัดไป')}</button>`:''}</div>`;if(next){const b=c.querySelector('button');b.onclick=next;b.focus({preventScroll:true})}
-  this.pt=!next;this.talk(Math.min(2600,Math.max(900,s.t.length*28)));this.mark()},
+ show(s,next){const T=S.tut,c=$('#coach');T.el=s.el;T.opt=s.opt;c.hidden=false;c.classList.toggle('over',!$('#modal').hidden);const z=s.who==='zero';this.who=z?'zero':'';this.mad=s.mad;T.pick=!!s.opts;c.innerHTML=`<i class="tutor${z?' zero':''}" aria-hidden="true"></i><div class="say"><b>${T.l.story?(z?'Zero':'Planis'):`${Math.min(T.i+1,T.steps.length)}/${T.steps.length}`}</b><p>${esc(s.t)}</p>${next?`<div class="sb">${(s.opts||[L('ถัดไป')]).map((o,i)=>`<button class="btn sm go" data-o="${i}">${esc(o)}</button>`).join('')}${s.skip?`<button class="btn sm" data-o="-1">${L('ข้ามบทพูด')}</button>`:''}</div>`:''}</div>`;if(next){c.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>next(+b.dataset.o));if(!s.opts)c.querySelector('button').focus({preventScroll:true})}
+  if(!$('#modal').hidden&&s.el)$(s.el(S.g))?.scrollIntoView({block:'center'});this.pt=!next&&!z&&!T.free;this.talk(Math.min(2600,Math.max(900,s.t.length*28)));this.mark()},
  // ท่าทางของครูมังกร: 1 ปกติ 2 พูด 3 หงุดหงิด, 4-6 แบบชี้ไม้ (4 หงุดหงิด 5 พูด 6 ปกติ)
- pose(k){const e=$('#coach .tutor');if(e)e.dataset.p=this.pt?{idle:6,talk:5,mad:4}[k]:{idle:1,talk:2,mad:3}[k]},
+ pose(k){const e=$('#coach .tutor');if(this.mad)k='mad';if(e)e.dataset.p=this.who?(k==='talk'?2:1):this.pt?{idle:6,talk:5,mad:4}[k]:{idle:1,talk:2,mad:3}[k]},
  talk(ms){clearTimeout(this.tm);this.pose('talk');this.tm=setTimeout(()=>this.pose('idle'),ms)},
  annoy(){clearTimeout(this.tm);this.pose('mad');this.tm=setTimeout(()=>this.pose('idle'),1400)},
- mark(){$$('.hl').forEach(e=>e.classList.remove('hl'));const T=S.tut;if(!T)return;const s=T.el?.(S.g);if(s)$(s)?.classList.add('hl');if(T.opt!=null)$$('#prompt [data-opt]').forEach((b,i)=>b.disabled=i!==T.opt)},
+ mark(){$$('.hl').forEach(e=>e.classList.remove('hl'));const T=S.tut;if(!T)return;const s=T.el?.(S.g);if(s)[...$$(s)].at(0)?.classList.add('hl');if(T.opt!=null)$$('#prompt [data-opt]').forEach((b,i)=>b.disabled=i!==T.opt)},
  clear(){const T=S.tut;if(T)T.el=T.opt=T.key=null;$('#coach').classList.remove('over');this.mark()},
  // ลูกศรชี้สิ่งที่ต้องกดถัดไป คืน [element, ด้านที่วางลูกศร]
- aim(){const v=e=>e&&e.getBoundingClientRect().width?e:null,q=s=>v($(s));if(!$('#modal').hidden)return[q('#modal .hl')||q('#modal .grid .card:not(.sel):not(.no)')||q('#modal [data-ok]:not([disabled])'),'l'];const n=q('#coach button');if(n)return[n,innerWidth>=1200?'l':'b'];
+ aim(){const v=e=>e&&e.getBoundingClientRect().width?e:null,q=s=>v($(s));if(!$('#modal').hidden&&!q('#coach button'))return[q('#modal .hl')||q('#modal .grid .card:not(.sel):not(.no)')||q('#modal [data-ok]:not([disabled])'),'l'];const n=q('#coach button');if(n)return S.tut?.pick?[]:[n,innerWidth>=1200?'l':'b'];if(S.tut?.free)return[];
+  if(S.tut?.view){const c=S.tut.view,b=q(`#pop [data-v]`)||q(`#pv [data-det="${c}"]`);return[b||q('.hl'),'t']}
   if(!$('#pop').hidden)return[q('#pop [data-a]'),'t'];if(S.req)return[q('#prompt [data-ok]:not([disabled])')||S.req.sel&&q('#board .card.tgt')||q('#prompt.hl [data-opt]')||q('.hl'),'t'];if(S.atk)return[q('#board .card.tgt'),'t'];if(!S.act)return[];const h=q('.hl');return[h,h?.closest('.ctl')?(innerWidth>=1200?'l':'b'):'t']},
  // ลูกศรเหลือง = สิ่งที่ต้องกด, ลูกศรฟ้า = สิ่งที่ให้ดู (ขั้นที่มีปุ่ม "ถัดไป")
- look(){if(!$('#modal').hidden||!$('#coach button'))return[];const h=[...$$('.hl')].find(e=>!e.closest('#coach')&&e.getBoundingClientRect().width);return[h,h?.closest('.ctl')?(innerWidth>=1200?'l':'b'):'t']},
+ look(){if(!$('#coach button'))return[];const h=[...$$('.hl')].find(e=>!e.closest('#coach')&&e.getBoundingClientRect().width);return[h,h?.closest('.ctl')?(innerWidth>=1200?'l':'b'):'t']},
  place(a,e,d){a.hidden=!e;if(!e)return;const r=e.getBoundingClientRect(),z=a.offsetWidth,g=4;
   if(d==='t'&&r.top<z+20)d='b';if(d==='b'&&r.bottom+z+20>innerHeight)d='t';if(d==='l'&&r.left<z+20)d='t';
   const x=d==='l'?r.left-z-g:Math.max(4,Math.min(innerWidth-z-4,r.left+r.width/2-z/2)),y=d==='l'?r.top+r.height/2-z/2:d==='t'?r.top-z-g:r.bottom+g;if(a.dataset.d!==d)a.dataset.d=d;const sp=a.querySelector('span'),lf=d!=='l'&&!!sp&&x+z+sp.offsetWidth+8>innerWidth;if(a.classList.contains('lf')!==lf)a.classList.toggle('lf',lf);a.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`},
  track(){const a=$('#arrow'),b=$('#look'),T=S.tut;a.querySelector('span').textContent=L('กดตรงนี้');b.querySelector('span').textContent=L('ดูตรงนี้');
   const f=()=>{if(S.tut!==T){if(!S.tut)a.hidden=b.hidden=true;return}requestAnimationFrame(f);const[e,d]=this.aim(),[h,k]=this.look();{const t=$('#coach .tutor');if(t){const r=t.getBoundingClientRect(),q=e?.getBoundingClientRect(),fl=!!(q&&this.pt&&q.left+q.width/2>r.left+r.width/2);if(t.classList.contains('flip')!==fl)t.classList.toggle('flip',fl)}}this.place(a,e,d);this.place(b,h!==e?h:null,k);if(!b.hidden){const c=$('#coach').getBoundingClientRect(),r=b.getBoundingClientRect();if(r.right>c.left&&r.left<c.right&&r.bottom>c.top&&r.top<c.bottom)b.hidden=true}};f()},
  hide(){S.tut=null;clearTimeout(this.tm);this.mark();const c=$('#coach');c.hidden=true;c.innerHTML=''}};
-for(let i=1;i<=6;i++)new Image().src=`img/tutor${i}.webp`;
+for(let i=1;i<=6;i++)new Image().src=`img/tutor${i}.webp?v=2`;for(const i of[1,2])new Image().src=`img/zero${i}.webp`;
 // กดการ์ดผิดตัวระหว่างบทเรียน: ครูหงุดหงิด
-document.addEventListener('click',e=>{const T=S.tut,t=e.target;if(!T||$('#coach').hidden||!(T.key||S.acts.length||S.req||S.atk))return;const c=t.closest('#hand .card,#board .card');if(c&&!c.closest('.hl,.tgt')&&!c.classList.contains('sel'))coach.annoy()},true);
+document.addEventListener('click',e=>{const T=S.tut,t=e.target;if(!T||T.free||$('#coach').hidden||!(T.key||S.acts.length||S.req||S.atk))return;const c=t.closest('#hand .card,#board .card');if(c&&!c.closest('.hl,.tgt')&&!c.classList.contains('sel'))coach.annoy()},true);
+// บทพูด: ขั้นที่ไม่ต้องลงมือ เล่นต่อกันจนจบ คืนลำดับตัวเลือกสุดท้ายที่ผู้เล่นกด (opts)
+const never=()=>new Promise(()=>{});
+async function talk(list,skip){const T=S.tut;let pick;const Q=[...list];while(Q.length){const s=Q.shift();
+  if(s.view){T.view=s.view;await new Promise(r=>{T.seen=r;render();coach.show(s)});T.view=T.seen=null}
+  else{const i=await new Promise(r=>coach.show(skip?{...s,skip:1}:s,r));if(S.tut!==T)return never();if(i<0)break;if(s.opts){pick=i;Q.unshift(...s.then[i])}if(s.shut&&!$('#modal').hidden)shut()}
+  if(S.tut!==T)return never()}
+ T.pick=false;coach.clear();return pick}
 const Pupil={
- async act(g,p){const T=S.tut;for(;;){const s=T.steps[T.i];if(!s){g.over=true;tutEnd();return new Promise(()=>{})}
-   if(s.want||s.key){if(T.c<(s.n||1))break}else if(!s.resp){S.acts=g.actions(p);render();await new Promise(r=>coach.show(s,r));S.acts=[];if(S.tut!==T)return new Promise(()=>{})}T.i++;T.c=0}
+ async act(g,p){const T=S.tut;if(T.free)return Human.act(g,p);for(;;){const s=T.steps[T.i];if(s?.free){T.free=1;T.hint=s;coach.show(s);return Human.act(g,p)}if(!s){g.over=true;tutEnd();return new Promise(()=>{})}
+   if(s.want||s.key){if(T.c<(s.n||1))break}else if(T.l.story)await talk([s]);else if(!s.resp){S.acts=g.actions(p);render();await new Promise(r=>coach.show(s,r));S.acts=[];if(S.tut!==T)return never()}T.i++;T.c=0}
   const s=T.steps[T.i];return new Promise(r=>{S.acts=s.want?g.actions(p).filter(s.want).map(a=>s.tgt&&a.attack?{...a,attack:a.attack.filter(s.tgt)}:a):[];T.key=s.key;S.act=a=>{if((typeof a==='string'?a:undefined)!==s.key)return;T.c++;T.k=0;S.act=null;S.acts=[];S.atk=null;hidePop();coach.clear();r(a)};render();coach.show(s)})},
- async ask(g,p,r){const T=S.tut;let s=T.steps[T.i];
+ async ask(g,p,r){const T=S.tut;if(T.free)return Human.ask(g,p,r);let s=T.steps[T.i];
   if(r.draw||r.respond){if(s.key&&T.c)s=T.steps[T.i+1];if(r.draw&&s?.resp!=='draw')return 0;T.i=T.steps.indexOf(s);T.c=0}
   if(r.respond&&!s?.resp)return r.opts.length-1;if(r.respond){const i=r.cards2.findIndex(c=>c.d.base===s.resp),a=Human.ask(g,p,r);await 0;$$('#modal [data-i]').forEach(b=>b.disabled=+b.dataset.i!==i);coach.show({...s,el:()=>`#modal [data-i="${i}"]`});const v=await a;T.i++;coach.clear();return v}
   const q=r.draw?s:s.asks[T.k++],a=Human.ask(g,p,r.opts?r:{...r,cancel:false,cards:r.cards.filter(q.pick)});await 0;if(q.opt!=null){const f=S.req.pick;S.req.pick=i=>{if(i===q.opt)f(i)}}coach.show(q);const v=await a;if(r.draw)T.i++;coach.clear();return v}};
 const tutBot=l=>{const todo=[...l.bot||['end']];return{ask:async(g,p,r)=>{await sleep(350);return Bot.ask(g,p,r)},
  act:async(g,p)=>{await sleep(700);const w=todo.shift()||'end';if(w==='next'||w==='end')return w;const a=g.actions(p).find(a=>a.attack&&a.card.d.base===w);return a?{run:a.run,arg:a.attack[0]}:'end'}}};
-function lesson(n){shut();const l=LESSONS()[n],names=[L('คุณ'),L('บอท')];Object.assign(S,{two:false,net:null,view:0,req:null,act:null,atk:null,acts:[],last:new Map,shown:0,names,tut:{n,l,i:0,c:0,k:0,steps:l.steps}});
- const fill={main:{rabbit:5,micro:5,unarmed:3,shark:2}},g=new Game({decks:[fill,fill],hp:9,cap:9,first:0,agents:[Pupil,tutBot(l)],names,hooks:{ev:(t,d)=>{if(S.g===g&&S.tut&&t==='turn'&&d.p===1)coach.show({t:L('ถึงเทิร์นของบอท ดูว่าบอททำอะไร')});return onEv(g,t,d)}}});
+// Zero: เทิร์น 2 เล่นตามบท หลังจากนั้นโจมตีอย่างเดียว ไม่ลงมอนสเตอร์เพิ่ม ผู้เล่นใหม่จะได้ชนะได้ก่อนเทิร์น 6
+const zeroBot=l=>{let k=0,punch=false;const wait=()=>{const T=S.tut;coach.show({t:L('เทิร์นของ Zero ดูว่ามันทำอะไร')});return T};
+ return{ask:async(g,p,r)=>{await sleep(450);return Bot.ask(g,p,r)},act:async(g,p)=>{await sleep(800);if(g.turnNo>2)return g.phase===3?Bot.act(g,p):'next';
+  const find=(id,z)=>g.actions(p).find(a=>a.card.d.base===id&&(z==='atk'?a.attack:!a.attack&&a.card.zone===z&&a.zone==='mon')),step=k++;
+  if(step<2){const a=find(step?'afgan':'micro','hand');return{run:a.run}}
+  if(step===2){punch=await talk(l.zero)===0;if(punch){wait();return'next'}await talk(l.fight);wait();return'end'}
+  if(step===3){const a=find('afgan','atk');return{run:a.run,arg:a.attack[0]}}
+  await talk([...l.hit,...l.fight]);wait();return'end'}}};
+async function storyTurn(g,d){const T=S.tut;if(g.turnNo>=6){await talk(T.l.late);g.surrender(1);return}
+ coach.show(d.p===1?{t:L('เทิร์นของ Zero ดูว่ามันทำอะไร')}:T.free?T.hint:{t:L('เริ่มเทิร์นของแก Standby ได้ Mana แล้ว Draw จั่วการ์ด')})}
+function lesson(n){shut();const l=LESSONS()[n],names=l.names||[L('คุณ'),L('บอท')];Object.assign(S,{two:false,net:null,view:0,req:null,act:null,atk:null,acts:[],last:new Map,shown:0,names,tut:{n,l,i:0,c:0,k:0,steps:l.steps}});
+ const hp=l.hp||9,fill={main:{rabbit:5,micro:5,unarmed:3,shark:2}},g=new Game({decks:[fill,l.fill?{main:l.fill}:fill],hp,cap:hp,first:0,agents:[Pupil,l.story?zeroBot(l):tutBot(l)],names,hooks:{ev:async(t,d)=>{if(S.g===g&&S.tut&&l.story){if(t==='turn'){await storyTurn(g,d);if(g.over)return}}else if(S.g===g&&S.tut&&t==='turn'&&d.p===1)coach.show({t:L('ถึงเทิร์นของบอท ดูว่าบอททำอะไร')});return onEv(g,t,d)}}});
  const put=(p,z,ids)=>(ids||[]).forEach((id,i)=>{const c=g.make(id,p,z);if(z==='mon')g.P[p].mon[i]=c;else g.P[p][z].push(c)});
- put(0,'hand',l.hand);put(0,'deck',[...l.top||[]].reverse());put(0,'special',l.special);put(0,'mon',l.mon);put(0,'bones',l.bones);put(0,'void',l.void);g.P[0].ct=l.ct||0;put(1,'mon',l.foe);put(1,'hand',['rabbit','micro','unarmed']);g.turnNo=l.turn||0;g.P[0].mana=l.mana||0;if(l.foeHp)g.P[1].hp=l.foeHp;
- S.g=g;$('#pv').innerHTML=`<img src="${full('back')}" alt="">`;go('game');render();coach.track();(async()=>{for(;;)await g.turn()})().catch(e=>{if(e instanceof GameOver)return;console.error(e);toast(L('เกมหยุดเพราะข้อผิดพลาด ลองเริ่มแมตช์ใหม่'))})}
+ put(0,'hand',l.hand);put(0,'deck',[...l.top||[]].reverse());put(0,'special',l.special);put(0,'mon',l.mon);put(0,'bones',l.bones);put(0,'void',l.void);g.P[0].ct=l.ct||0;put(1,'mon',l.foe);put(1,'hand',l.foeHand||['rabbit','micro','unarmed']);g.turnNo=l.turn||0;g.P[0].mana=l.mana||0;if(l.foeHp)g.P[1].hp=l.foeHp;
+ S.g=g;$('#pv').innerHTML=`<img src="${full('back')}" alt="">`;go('game');render();coach.track();(async()=>{if(l.intro)await talk(l.intro,1);for(;;)await g.turn()})().catch(e=>{if(e instanceof GameOver)return;console.error(e);toast(L('เกมหยุดเพราะข้อผิดพลาด ลองเริ่มแมตช์ใหม่'))})}
 function tutEnd(){const{n,l}=S.tut,all=LESSONS(),nx=all[n+1];tutDone[l.id]=1;store.set('tut',tutDone);coach.hide();modal(`<p class="win">${L('จบบทที่ {0}',lesNo(all,n))}</p><p>${esc(l.end)}</p><div class="acts"><button class="btn" data-l>${L('เลือกบท')}</button><button class="btn go" data-n>${nx?`${L('บทต่อไป')}: ${esc(nx.t)}`:L('เล่นกับบอท')}</button></div>`,{cls:'sm',bind:m=>{m.querySelector('[data-l]').onclick=()=>{S.g=null;shut();go('tutorial')};const b=m.querySelector('[data-n]');b.onclick=()=>{S.g=null;shut();nx?lesson(n+1):go('quickplay')};b.focus({preventScroll:true})}})}
 // ---------- การควบคุม ----------
 $('#pv').onclick=e=>{const b=e.target.closest('[data-det]');if(b){e.stopPropagation();zoom(CARDS[b.dataset.det])}};
