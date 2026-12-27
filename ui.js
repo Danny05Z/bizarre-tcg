@@ -200,7 +200,7 @@ async function onEv(g,t,d){if(S.g!==g)return g.over||(g.over=true),undefined;
 // ขั้น: want/key = ต้องทำ (n ครั้ง), asks = คำถามที่ตามมา, resp = ตอบโต้หรือเลือกกองจั่ว, นอกนั้นเป็นคำอธิบาย
 const uidEl=c=>c?`[data-uid="${c.uid}"]`:'',onF=(g,p,z,b)=>g.P[p][z].find(c=>c&&c.d.base===b);
 const LESSONS=()=>{const hand=b=>g=>uidEl(onF(g,0,'hand',b)),mon=b=>g=>uidEl(onF(g,0,'mon',b)),use=(b,z)=>a=>a.card.d.base===b&&a.card.zone===z,is=b=>c=>c.d.base===b,ph=n=>()=>`#phases li:nth-child(${n})`,foe=b=>g=>uidEl(onF(g,1,'mon',b)),pile=z=>()=>`[data-pile="0-${z}"]`,trk=n=>()=>`#board .half:not(.foe) .trk:nth-child(${n})`,lane=n=>()=>`#board .half:not(.foe) .lane:nth-of-type(${n*1})`,dt=n=>()=>`#modal .dt div:nth-child(${n})`,hit=(b,t)=>a=>a.attack&&a.card.d.base===b&&a.attack.some(x=>x.d.base===t);return[
-{id:'first',story:1,img:['rabbit','unarmed','notw'],t:L('แมตช์แรกกับ Planis และ Zero'),d:L('เล่นจริงตั้งแต่ต้นจนจบ รู้จักสนาม เฟส การอัญเชิญ การต่อสู้ และวิธีแพ้ชนะ'),
+{id:'first',story:1,img:['rabbit','unarmed','notw'],t:'Basic Tutorial',d:L('เล่นจริงตั้งแต่ต้นจนจบ รู้จักสนาม เฟส การอัญเชิญ การต่อสู้ และวิธีแพ้ชนะ'),
  end:L('ชนะเมื่อ HP ของคู่แข่งเหลือ 0 และแพ้เมื่อ HP ของเราเหลือ 0 หรือเริ่ม Draw Phase โดยไม่มีการ์ดใน Deck'),
  hp:6,foeHp:2,hand:['rabbit','rabbit','rabbit','rabbit'],top:['unarmed','notw','unarmed'],foeHand:['micro','afgan'],fill:{micro:5,rabbit:5},names:[L('คุณ'),'Zero'],
  intro:[
@@ -298,7 +298,7 @@ const LESSONS=()=>{const hand=b=>g=>uidEl(onF(g,0,'hand',b)),mon=b=>g=>uidEl(onF
  {t:L('กด The Purple Eye แล้วโจมตีบอทโดยตรงเพื่อชนะ'),el:mon('eye'),want:a=>a.attack&&a.card.d.base==='eye'}]}]};
 const tutDone=store.get('tut',{})||{};
 const lesNo=(all,i)=>all.slice(0,i+1).filter(x=>(x.lv||0)===(all[i].lv||0)).length;
-function drawTut(){const all=LESSONS(),sec=(lv,h,d)=>`<h3>${h}</h3><p class="sub">${d}</p>`+all.map((s,i)=>(s.lv||0)!==lv?'':`<button data-les="${i}"><span class="pcs" aria-hidden="true">${s.img.map(c=>`<img src="${full(c)}" alt="">`).join('')}</span><span><b>${lesNo(all,i)}. ${esc(s.t)}</b><small>${esc(s.d)}</small>${tutDone[s.id]?`<em>${L('เรียนแล้ว')}</em>`:''}</span></button>`).join('');
+function drawTut(){const all=LESSONS(),sec=(lv,h,d)=>`<h3>${h}</h3><p class="sub">${d}</p>`+all.map((s,i)=>(s.lv||0)!==lv?'':`<button data-les="${i}"><span class="pcs" aria-hidden="true">${s.img.map(c=>`<img src="${full(c)}" alt="">`).join('')}</span><span><b>${s.story?'':lesNo(all,i)+'. '}${esc(s.t)}</b><small>${esc(s.d)}</small>${tutDone[s.id]?`<em>${L('เรียนแล้ว')}</em>`:''}</span></button>`).join('');
  $('#tutorial').innerHTML=`<header class="bar"><button class="btn sm" data-go="play">${L('กลับ')}</button><h2>Tutorial</h2></header><div class="les">${sec(0,L('บทเรียนพื้นฐาน'),L('สำหรับผู้เล่นใหม่: เล่นแมตช์แรกจนจบ โดยมี Planis สอนและ Zero เป็นคู่ต่อสู้'))}${sec(1,L('บทเรียนขั้นสูง'),L('ระบบที่ลึกขึ้น: Bones, Counter, Equip, Quick-Magic, Piercing และ Void'))}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-les]');if(b)lesson(+b.dataset.les)});
 const coach={
