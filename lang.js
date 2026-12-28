@@ -99,6 +99,8 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.15.1
+'28 ธ.ค. 2026':'28 Dec 2026','ข้อความบนการ์ดใหม่ทั้งชุด':'New text on every card','อัปเดตภาพการ์ดทั้ง 47 ใบ เรียบเรียงข้อความบนการ์ดใหม่ให้ชัดเจนขึ้น ค่าพลังและความสามารถเหมือนเดิม':'Updated all 47 card images with clearer card text. Stats and abilities are unchanged',
 // 0.15.0
 "ว่าไงเจ้ามนุษย์":"Hey there, human",
 "แกดูจะเป็นหน้าใหม่สินะ":"You look like a new face",
