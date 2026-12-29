@@ -406,7 +406,7 @@ const EN={
 'ออกจากบทเรียนนี้หรือไม่?':'Leave this lesson?',
 'บทเรียนพื้นฐาน 4 บท และขั้นสูง 4 บท ฝึกในแมตช์จริงทีละขั้น':'4 Basic and 4 Advanced lessons, learn step by step in a real match',
 'Tutorial 4 บท เลือกเรียนได้: การต่อสู้และเฟส, การอัญเชิญ, Mana, กับดัก':'A Tutorial with 4 lessons to choose from: battle and phases, summoning, Mana, and traps',
-'เลือกเด็ค HP และกติกาได้เอง':'Choose the decks, HP and rules yourself',
+'สร้างห้องหรือเข้าห้องเพื่อแข่งกับผู้เล่นคนอื่น':'Create or join a room to play against other people','เลือกเด็ค HP และกติกาได้เอง':'Choose the decks, HP and rules yourself',
 'กด Rabbit บนสนาม แล้วกด "สังเวย"':'Press Rabbit on the field, then press "Sacrifice"',
 'ถึงเทิร์นของบอทแล้ว ดูว่าบอทจะทำอะไร':'It is the bot\'s turn. Watch what it does',
 'ถัดไป':'Next',
