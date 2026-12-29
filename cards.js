@@ -38,7 +38,7 @@ cookie:{n:'Cookies',f:'Monsters/New Art/(OPNCRL036)Cookies',k:'g',ty:'Consumable
 rock:{n:'Throwable Rock',f:'Monsters/New Art/(OPNCRL034)Throwable Rock',k:'e',ty:'Equipment',th:'ติดตั้งให้มอนสเตอร์ 1 ตัว · ส่งจากสนามลง Graveyard เพื่อทำลายมอนสเตอร์ 1 ตัว ยกเว้นตัวที่ติดตั้งอยู่'},
 stick:{n:'Stick',f:'Monsters/New Art/(OPNCRL033)Stick',k:'e',ty:'Equipment',th:'ติดตั้ง: ATK +1 จนกว่าใบนี้จะออกจากสนาม'},
 chair:{n:'Plastic Chair',f:'Monsters/New Art/(OPNCRL035)Plastic Chair',k:'e',ty:'Equipment',th:'ติดตั้ง: ถ้ามอนสเตอร์ตัวนั้นกำลังจะถูกทำลาย ทำลายใบนี้แทน'},
-flare:{n:'.50Cal Flare Gun',f:'Monsters/New Art/(OPNCRL037).50Cal Flare Gun',k:'e',ty:'Equipment',th:'ติดตั้ง: ATK ของมอนสเตอร์ตัวนั้นเป็น 99 และใช้ Piercing ไม่ได้ · ตัวที่ติดตั้งชนะการต่อสู้: ส่งมอนสเตอร์ที่แพ้ไป Remove แทนการทำลาย แล้วส่งใบนี้กับตัวที่ติดตั้งไป Remove ด้วย'},
+flare:{n:'.50Cal Flare Gun',f:'Monsters/New Art/(OPNCRL037).50Cal Flare Gun',k:'e',ty:'Equipment',th:'ติดตั้ง: ATK ของมอนสเตอร์ตัวนั้นเป็น 99 โจมตีผู้เล่นโดยตรงไม่ได้ และใช้ Piercing ไม่ได้ · ตัวที่ติดตั้งชนะการต่อสู้: ส่งมอนสเตอร์ที่แพ้ไป Remove แทนการทำลาย แล้วส่งใบนี้กับตัวที่ติดตั้งไป Remove ด้วย'},
 lego:{n:'Lego Brick',f:'Monsters/New Art/(OPNCRL040)Lego Brick',k:'t',ty:'Normal Trap',th:'เมื่อมอนสเตอร์ประกาศโจมตี: ทำลายตัวนั้น'},
 baiter:{n:'Master Baiter',f:'Monsters/New Art/(OPNCRL041)Master Baiter',k:'t',ty:'Normal Trap',th:'หงายเพื่อยกเลิกการโจมตี · โดนประกาศโจมตีอีกครั้งตอนหงายอยู่: ทำลายใบนี้ แล้วลง Big Shark จากมือได้'},
 cookies:{n:'Cookies Box',f:'Monsters/New Art/(OPNCRL039)Cookies Box',k:'t',ty:'Normal Trap',th:'มอนสเตอร์ของเรากำลังจะถูกทำลายจากการต่อสู้: ตัวนั้นไม่ถูกทำลาย แล้วหยิบ Cookies หรือ Needles 1 ใบจากเด็ค'},

@@ -39,7 +39,7 @@ hblade:'With Hellborn on your field: sacrifice it to Special Summon this from yo
 bob:'Summoned: every "Doll" on the field gets ATK +1 until this leaves the field · Skill (3 Mana): ATK +1 for every 3 Dolls on the field and in your Graveyard, repeatable · Once per turn: when another Doll is about to be destroyed by an attack, this takes the hit and is not destroyed',
 wbob:'Attacks twice each turn · Destroys an opponent\'s monster: ATK +1 until it leaves the field · Skill (2 Mana): ATK +1 for every 2 Dolls on your field and Graveyard until end of turn · Once per turn, in hand: if The Blue Doll: Bob is on your field, remove it to Special Summon this card',
 chair:'Equip: if that monster is about to be destroyed, destroy this instead',
-flare:'Equip: that monster\'s ATK becomes 99 and it cannot use Piercing · If it wins a battle: Remove the losing monster instead of destroying it, then Remove this card and the equipped monster too',
+flare:'Equip: that monster\'s ATK becomes 99, and it cannot attack directly or use Piercing · If it wins a battle: Remove the losing monster instead of destroying it, then Remove this card and the equipped monster too',
 stick:'Equip: ATK +1 until this leaves the field',
 cookie:'Roll a D6, then gain HP or Mana equal to the result',
 forgot:'When your opponent activates a magic card (including Quick-Magic and Equip): negate and destroy it, then send this card to the Graveyard',
@@ -99,6 +99,8 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.15.2
+'29 ธ.ค. 2026':'29 Dec 2026','.50Cal Flare Gun โจมตีตรงไม่ได้':'.50Cal Flare Gun can\'t attack directly','.50Cal Flare Gun (OPNCRL037): มอนสเตอร์ที่ติดตั้งโจมตีผู้เล่นโดยตรงไม่ได้ · ภาพการ์ดใหม่ตามข้อความที่แก้':'.50Cal Flare Gun (OPNCRL037): the equipped monster cannot attack directly · Card image updated to the new text',
 // 0.15.1
 '28 ธ.ค. 2026':'28 Dec 2026','ข้อความบนการ์ดใหม่ทั้งชุด':'New text on every card','อัปเดตภาพการ์ดทั้ง 47 ใบ เรียบเรียงข้อความบนการ์ดใหม่ให้ชัดเจนขึ้น ค่าพลังและความสามารถเหมือนเดิม':'Updated all 47 card images with clearer card text. Stats and abilities are unchanged',
 // 0.15.0
