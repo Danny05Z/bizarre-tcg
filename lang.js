@@ -43,7 +43,7 @@ flare:'Equip: that monster\'s ATK becomes 99, and it cannot attack directly or u
 stick:'Equip: ATK +1 until this leaves the field',
 cookie:'Roll a D6, then gain HP or Mana equal to the result',
 forgot:'When your opponent activates a magic card (including Quick-Magic and Equip): negate and destroy it, then send this card to the Graveyard',
-readit:'Quick-Magic (6 Mana): choose 1 card on your field. It is unaffected by other cards this turn · Free to use when your opponent uses I Forgot That Sorry · Use it in your Main or Setup phase, or set it and use it on your opponent\'s turn',
+readit:'Quick-Magic (6 Mana): choose 1 card on your field. It is unaffected by Trap cards this turn · Free to use when your opponent uses I Forgot That Sorry · Use it in your Main or Setup phase, or set it and use it on your opponent\'s turn',
 fpv:'Summoned using Drone Bot: ATK +2 until it leaves the field (Drone Bot is not in the game yet) · Destroyed in battle: you can destroy 1 monster on the field that costs 2 Blood or less',
 needles:'Quick-Magic (3 Mana): every opposing monster has half ATK and PROT this turn · Use it in your Main or Setup phase, or set it and use it when your opponent declares an attack',
 cookies:'When your monster is about to be destroyed in battle: it is not destroyed, then add 1 Cookies or Needles card from your deck to your hand',
@@ -100,6 +100,8 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.15.4
+'Read It กันได้เฉพาะ Trap':'Read It now protects from Trap cards only','Read It (OPNCRL046): การ์ดที่เลือกไม่ได้รับผลจากการ์ด Trap เท่านั้น (เดิม: การ์ดใบอื่นทุกชนิด) · ภาพการ์ดใหม่ตามข้อความที่แก้':'Read It (OPNCRL046): the chosen card is unaffected by Trap cards only (before: by all other cards) · Card image updated to the new text',
 // 0.15.3
 'FPV Bot: เลือกมอนสเตอร์ที่มีคอสต์ไม่เกิน 2 Blood ที่จะทำลาย':'FPV Bot: choose a monster that costs 2 Blood or less to destroy','31 ธ.ค. 2026':'31 Dec 2026','การ์ดใหม่ FPV Bot':'New card: FPV Bot','FPV Bot (OPNCRL047): Cyber 1 Blood, PROT 1, ATK 1 · อัญเชิญโดยใช้ Drone Bot ได้ ATK +2 · เมื่อถูกทำลายจากการต่อสู้ เลือกทำลายมอนสเตอร์ที่มีคอสต์ไม่เกิน 2 Blood 1 ตัวได้':'FPV Bot (OPNCRL047): Cyber, 1 Blood, PROT 1, ATK 1 · Summoned using Drone Bot: ATK +2 · Destroyed in battle: you can destroy 1 monster that costs 2 Blood or less','ยังไม่มีการ์ด Drone Bot ในเกม ความสามารถ ATK +2 จึงยังใช้ไม่ได้ตอนนี้':'Drone Bot is not in the game yet, so the ATK +2 ability cannot be used for now',
 // 0.15.2
@@ -185,13 +187,10 @@ const EN={
 "I Forgot That Sorry ยกเลิก {0}":"I Forgot That Sorry negates {0}",
 "คู่ต่อสู้ใช้ I Forgot That Sorry กับ {0}: ใช้ Read It ฟรีหรือไม่?":"Your opponent used I Forgot That Sorry on {0}: use Read It for free?",
 "ใช้ Read It (ฟรี)":"Use Read It (free)",
-"{0} กำลังจะส่งผลต่อการ์ดของคุณ: ใช้ Read It หรือไม่?":"{0} is about to affect your cards: use Read It?",
-"{0} กำลังจะส่งผลต่อ {1}: ใช้ Read It หรือไม่?":"{0} is about to affect {1}: use Read It?",
-"ใช้ Read It (6 Mana)":"Use Read It (6 Mana)",
-"Read It: เลือกการ์ดของเรา 1 ใบ ให้ไม่ได้รับผลจากการ์ดอื่นในเทิร์นนี้":"Read It: choose 1 of your cards to be unaffected by other cards this turn",
-"Read It: {0} ไม่ได้รับผลจากการ์ดอื่นในเทิร์นนี้":"Read It: {0} is unaffected by other cards this turn",
-"Read It (6 Mana): การ์ดของเรา 1 ใบไม่ได้รับผลจากการ์ดอื่น":"Read It (6 Mana): 1 of your cards is unaffected by other cards",
-"ไม่ได้รับผลจากการ์ดอื่นในเทิร์นนี้":"Unaffected by other cards this turn",
+"Read It: เลือกการ์ดของเรา 1 ใบ ให้ไม่ได้รับผลจากการ์ด Trap ในเทิร์นนี้":"Read It: choose 1 of your cards to be unaffected by Trap cards this turn",
+"Read It: {0} ไม่ได้รับผลจากการ์ด Trap ในเทิร์นนี้":"Read It: {0} is unaffected by Trap cards this turn",
+"Read It (6 Mana): การ์ดของเรา 1 ใบไม่ได้รับผลจากการ์ด Trap":"Read It (6 Mana): 1 of your cards is unaffected by Trap cards",
+"ไม่ได้รับผลจากการ์ด Trap ในเทิร์นนี้":"Unaffected by other cards this turn",
 "27 ธ.ค. 2026":"27 Dec 2026",
 "การ์ดใหม่ I Forgot That Sorry และ Read It":"New cards: I Forgot That Sorry and Read It",
 "เพิ่ม I Forgot That Sorry (OPNCRL045) Normal Trap: คู่แข่งเปิดใช้การ์ด Magic รวม Quick-Magic และ Equip ให้ยกเลิกแล้วทำลายใบนั้น Mana ที่จ่ายแล้วไม่คืน":"Added I Forgot That Sorry (OPNCRL045), a Normal Trap: when your opponent activates a magic card, including Quick-Magic and Equip, negate and destroy it. Mana already paid is not refunded",
