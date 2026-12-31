@@ -44,6 +44,7 @@ stick:'Equip: ATK +1 until this leaves the field',
 cookie:'Roll a D6, then gain HP or Mana equal to the result',
 forgot:'When your opponent activates a magic card (including Quick-Magic and Equip): negate and destroy it, then send this card to the Graveyard',
 readit:'Quick-Magic (6 Mana): choose 1 card on your field. It is unaffected by other cards this turn · Free to use when your opponent uses I Forgot That Sorry · Use it in your Main or Setup phase, or set it and use it on your opponent\'s turn',
+fpv:'Summoned using Drone Bot: ATK +2 until it leaves the field (Drone Bot is not in the game yet) · Destroyed in battle: you can destroy 1 monster on the field that costs 2 Blood or less',
 needles:'Quick-Magic (3 Mana): every opposing monster has half ATK and PROT this turn · Use it in your Main or Setup phase, or set it and use it when your opponent declares an attack',
 cookies:'When your monster is about to be destroyed in battle: it is not destroyed, then add 1 Cookies or Needles card from your deck to your hand',
 wild4:'Pay 4 Mana and pick a secret color, then your opponent gets 2 guesses · Right on the first: both draw 2 · Right on the second: you draw 3 and they draw 1 · Never right: you draw 4 · Draws can come from the Deck or Special Deck',
@@ -99,6 +100,8 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.15.3
+'FPV Bot: เลือกมอนสเตอร์ที่มีคอสต์ไม่เกิน 2 Blood ที่จะทำลาย':'FPV Bot: choose a monster that costs 2 Blood or less to destroy','31 ธ.ค. 2026':'31 Dec 2026','การ์ดใหม่ FPV Bot':'New card: FPV Bot','FPV Bot (OPNCRL047): Cyber 1 Blood, PROT 1, ATK 1 · อัญเชิญโดยใช้ Drone Bot ได้ ATK +2 · เมื่อถูกทำลายจากการต่อสู้ เลือกทำลายมอนสเตอร์ที่มีคอสต์ไม่เกิน 2 Blood 1 ตัวได้':'FPV Bot (OPNCRL047): Cyber, 1 Blood, PROT 1, ATK 1 · Summoned using Drone Bot: ATK +2 · Destroyed in battle: you can destroy 1 monster that costs 2 Blood or less','ยังไม่มีการ์ด Drone Bot ในเกม ความสามารถ ATK +2 จึงยังใช้ไม่ได้ตอนนี้':'Drone Bot is not in the game yet, so the ATK +2 ability cannot be used for now',
 // 0.15.2
 '29 ธ.ค. 2026':'29 Dec 2026','.50Cal Flare Gun โจมตีตรงไม่ได้':'.50Cal Flare Gun can\'t attack directly','.50Cal Flare Gun (OPNCRL037): มอนสเตอร์ที่ติดตั้งโจมตีผู้เล่นโดยตรงไม่ได้ · ภาพการ์ดใหม่ตามข้อความที่แก้':'.50Cal Flare Gun (OPNCRL037): the equipped monster cannot attack directly · Card image updated to the new text',
 // 0.15.1

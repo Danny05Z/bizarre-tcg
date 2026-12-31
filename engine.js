@@ -90,12 +90,13 @@ class Game{
   for(const c of cs.filter(c=>c.d.base==='shark'))if(c.zone==='mon'&&await this.sharkSave(c))cs=cs.filter(x=>x!==c);
   cs=cs.filter(c=>['mon','trap','mag'].includes(c.zone));if(!cs.length)return 0;
   await this.ev('destroy',{cards:cs});for(const c of cs){if(!['mon','trap','mag'].includes(c.zone))continue;this.say(`${c.d.n} ${L('ถูกทำลาย')}${by?L(' โดย ')+by:''}`,c.ctrl);this.move(c,'gy','destroy')}await this.ev('move');
-  for(const c of cs)if(c.zone==='gy')await this.onDestroyed(c,who);return cs.length}
+  for(const c of cs)if(c.zone==='gy')await this.onDestroyed(c,who,natural);return cs.length}
  pub(c){return c.zone==='trap'&&!c.up?L('การ์ดที่หมอบ'):c.d.n}
  // Hellborn / Hell Blade: ผลหลังถูกทำลาย
- async onDestroyed(c,who){const p=c.owner,q=this.P[p],o=1-p;
+ async onDestroyed(c,who,battle){const p=c.owner,q=this.P[p],o=1-p;
   if(c.d.base==='hellborn'&&who!==p&&this.open(this.mons(o)).length){const n=Math.min(2,this.open(this.mons(o)).length),s=await this.ask(p,{title:L('Hellborn: เลือกมอนสเตอร์ของคู่ต่อสู้ {0} ตัว ให้ PROT -1',n),cards:this.open(this.mons(o)),min:n,max:n,score:x=>this.val(x)})||[];
    const till=this.cur===o?this.turnNo+1:this.turnNo;for(const x of s){(x.gP??=[]).push({n:-1,till});await this.ev('fx',{card:x,text:'PROT -1'})}if(s.length)this.say(L('Hellborn: PROT -1 จนถึงเทิร์นถัดไปของคู่ต่อสู้'),p)}
+  if(c.d.base==='fpv'&&battle){const cs=this.open([...this.mons(o),...this.mons(p)]).filter(x=>(x.d.blood||0)<=2&&!x.d.bones);if(cs.length){const s=await this.ask(p,{title:L('FPV Bot: เลือกมอนสเตอร์ที่มีคอสต์ไม่เกิน 2 Blood ที่จะทำลาย'),cards:cs,min:0,max:1,score:x=>x.ctrl!==p?this.val(x):-50})||[];if(s[0]){await this.aim(p,null,s,c.d.n);await this.destroy(s,c.d.n,p)}}}
   if(c.d.base==='roomba')await this.popBackrow(p,'roombaD');
   if(c.d.base==='dog'&&this.free(p,'mon')>=0){const b=[...q.hand,...q.gy,...q.void].filter(x=>x.d.n==='Boston Bot Dog');if(b.length){const s=await this.ask(p,{title:L('.50Cal: Special Summon Boston Bot Dog?'),cards:b,min:0,max:1,score:()=>1})||[];if(s[0])await this.summon(s[0],p,{how:'special'})}}
   if(c.d.base==='priest'&&who!==p)await this.search(p,L('Husbando: The Priest: เลือก Magic 1 ใบจากเด็คขึ้นมือ'),x=>x.d.k==='g'||x.d.k==='e');
@@ -122,6 +123,7 @@ class Game{
   if(d==='wheel'&&from==='gy'){c.tA+=2;await this.ev('fx',{card:c,text:'ATK +2'})}
   if(d==='worker'){const hp=q.hp<this.cap,i=await this.ask(p,{title:L('Underpaid Worker: เลือกสิ่งที่จะได้รับ'),opts:['+1 HP','+2 Mana','+2 Counter'],ai:()=>hp?0:1});await this.paid(c,p,[['hp',1,'HP'],['mana',2,'Mana'],['ct',2,'Counter']][i])}
   if(d==='armed'&&mats.some(m=>m.d.base==='roomba')){c.pA++;c.pPierce=1;await this.ev('fx',{card:c,text:'ATK +1 Piercing'})}
+  if(d==='fpv'&&mats.some(m=>nameOf(m)==='Drone Bot')){c.pA+=2;await this.ev('fx',{card:c,text:'ATK +2'})}
   if(d==='gator'&&hand){const cs=[...q.gy,...q.bones].filter(x=>isFree(x.d)&&x.d.base!=='gator');
    if(cs.length){const [t]=await this.ask(p,{title:L('Alligator: เลือกการ์ดที่ไม่มีคอสต์ 1 ใบเพื่อสับกลับเข้าเด็ค'),cards:cs,min:0,max:1,score:x=>x.zone==='gy'?1:-1})||[];if(t){this.move(t,'deck');this.shuffle(q.deck);this.say(`${t.d.n} ${L('กลับเข้าเด็ค')}`,p);await this.ev('move')}}}
   if(d==='roomba'&&this.once(q,'roombaA'))await this.popBackrow(p,'roombaA');
