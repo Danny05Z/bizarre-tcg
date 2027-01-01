@@ -50,7 +50,7 @@ needles:'Quick-Magic (3 Mana): every opposing monster has half ATK and PROT this
 cookies:'When your monster is about to be destroyed in battle: it is not destroyed, then add 1 Cookies or Needles card from your deck to your hand',
 wild4:'Pay 4 Mana and pick a secret color, then your opponent gets 2 guesses · Right on the first: both draw 2 · Right on the second: you draw 3 and they draw 1 · Never right: you draw 4 · Draws can come from the Deck or Special Deck',
 buylow:'Draw 3, then send 1 card from your hand to the Graveyard and 1 to Bones',
-hijack:'Pay 3 Mana: take control of 1 opposing monster',
+hijack:'Pay 4 Mana: take control of 1 opposing monster that costs 4 Blood or less',
 rock:'Equip it to a monster · Send it from the field to the Graveyard to destroy 1 monster, except the one it is equipped to',
 lego:'When a monster attacks: destroy it',
 baiter:'Flip to negate an attack · If attacked again while face up: destroy this, then you may summon Big Shark from your hand',
@@ -65,7 +65,7 @@ const EN={
 'Unexa AI Bot: เลือก "Bot" 1 ใบจากเด็คขึ้นมือ':'Unexa AI Bot: choose a "Bot" from your deck','Albert: เลือก "Doll" 1 ใบจากเด็คขึ้นมือ':'Albert: choose a "Doll" from your deck','หยิบ':'Took','จากเด็คขึ้นมือ':'from the deck',
 'Roomba Bot: เลือก Trap หรือ Magic ของคู่ต่อสู้ที่จะทำลาย':'Roomba Bot: choose an opposing Trap/Magic to destroy','สังเวย|log':'Sacrificed','สังเวย':'Sacrifice','เลือกมอนสเตอร์ที่จะสังเวยให้ครบ':'Choose sacrifices worth','จ่าย':'Pay','Bones (ย้ายไป Remove)':'Bones (moved to Remove)',
 
-'หมอบ Trap':'Set Trap','หมอบ Trap 1 ใบ':'Set 1 Trap','ใช้ Magic':'Use Magic','เลือกการ์ดบนมือ 1 ใบเพื่อส่งไป':'Choose 1 card from your hand to send to','Hijacker: เลือกมอนสเตอร์ที่จะยึดการควบคุม':'Hijacker: choose a monster to take','ยึดการควบคุม':'Took control of',
+'หมอบ Trap':'Set Trap','หมอบ Trap 1 ใบ':'Set 1 Trap','ใช้ Magic':'Use Magic','เลือกการ์ดบนมือ 1 ใบเพื่อส่งไป':'Choose 1 card from your hand to send to','Hijacker: เลือกมอนสเตอร์ที่มีคอสต์ไม่เกิน 4 Blood ที่จะยึดการควบคุม':'Hijacker: choose a monster that costs 4 Blood or less to take','ยึดการควบคุม':'Took control of',
 'ติดตั้ง Equip':'Equip','ขว้างหิน: ทำลายมอนสเตอร์ 1 ตัว':'Throw rock: destroy 1 monster','เลือกมอนสเตอร์ที่จะทำลาย':'Choose a monster to destroy',
 'Skill: ทำลายการ์ด 1 ใบ':'Skill: destroy 1 card','.50Cal: เลือกการ์ดบนสนาม 1 ใบที่จะทำลาย':'.50Cal: choose a card on the field to destroy','เลือก Jerky 1 ใบ':'Choose a Jerky','H.R Guy: เลือกมอนสเตอร์ที่จะส่งกลับขึ้นมือเจ้าของ':'H.R Guy: choose a monster to return to its owner\'s hand','กลับขึ้นมือ':'returned to hand',
 'Undead, Shadows, Spirit และ Fiend ทุกตัว PROT -1':'All Undead, Shadows, Spirit and Fiend get PROT -1','Magical Maid: เลือกมอนสเตอร์ของเรา 1 ตัว':'Magical Maid: choose one of your monsters','เลือกความสามารถให้':'Choose an ability for','โจมตีได้ 2 ครั้ง':'Attack twice','เมื่อโจมตี เป้าหมาย PROT -1':'Target PROT -1 when attacking','โจมตี 2 ครั้ง':'Attacks twice','เป้าหมาย PROT -1':'Target PROT -1',' · โจมตี 2 ครั้ง':' · Attacks twice',
@@ -101,6 +101,8 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.15.6
+'Hijacker ยึดได้ไม่เกิน 4 Blood':'Hijacker takes monsters up to 4 Blood','Hijacker (OPNCRL031): 3 → 4 Mana · ยึดได้เฉพาะมอนสเตอร์ที่มีคอสต์ไม่เกิน 4 Blood (เดิม: ทุกตัว) มอนสเตอร์ที่ใช้คอสต์ Bones ยึดไม่ได้ · ภาพการ์ดใหม่ตามข้อความที่แก้':'Hijacker (OPNCRL031): 3 → 4 Mana · Takes only monsters that cost 4 Blood or less (before: any monster). Monsters with a Bones cost cannot be taken · Card image updated to the new text',
 // 0.15.5
 'Poor Gray Dog: เลือกมอนสเตอร์ที่มีคอสต์ไม่เกิน 1 Blood จาก Bones ขึ้นมือ':'Poor Gray Dog: add a monster that costs 1 Blood or less from Bones to your hand','Skill (4 Mana): Special Summon 1 Blood จากมือ':'Skill (4 Mana): Special Summon a 1 Blood monster from hand','Poor Gray Dog: เลือกมอนสเตอร์ 1 Blood จากมือเพื่อ Special Summon':'Poor Gray Dog: choose a 1 Blood monster in your hand to Special Summon','1 ม.ค. 2027':'1 Jan 2027','การ์ดใหม่ Poor Gray Dog':'New card: Poor Gray Dog','Poor Gray Dog (FFAC001): Beast 3 Blood, PROT 2, ATK 0 · เมื่ออัญเชิญ นำมอนสเตอร์ที่มีคอสต์ไม่เกิน 1 Blood 1 ใบจาก Bones ขึ้นมือได้ · Skill (4 Mana): Special Summon มอนสเตอร์ 1 Blood 1 ใบจากมือ':'Poor Gray Dog (FFAC001): Beast, 3 Blood, PROT 2, ATK 0 · Summoned: you can add 1 monster that costs 1 Blood or less from Bones to your hand · Skill (4 Mana): Special Summon 1 monster that costs 1 Blood from your hand','Poor Gray Dog เป็นการ์ดใบแรกของชุด FFAC':'Poor Gray Dog is the first card of the FFAC set',
 // 0.15.4
