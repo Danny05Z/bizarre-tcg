@@ -45,6 +45,7 @@ cookie:'Roll a D6, then gain HP or Mana equal to the result',
 forgot:'When your opponent activates a magic card (including Quick-Magic and Equip): negate and destroy it, then send this card to the Graveyard',
 readit:'Quick-Magic (6 Mana): choose 1 card on your field. It is unaffected by Trap cards this turn · Free to use when your opponent uses I Forgot That Sorry · Use it in your Main or Setup phase, or set it and use it on your opponent\'s turn',
 fpv:'Summoned using Drone Bot: ATK +2 until it leaves the field (Drone Bot is not in the game yet) · Destroyed in battle: you can destroy 1 monster on the field that costs 2 Blood or less',
+gdog:'Once per turn: when summoned, you can add 1 monster that costs 1 Blood or less from your Bones to your hand · Skill (4 Mana), once per turn: Special Summon 1 monster that costs 1 Blood from your hand',
 needles:'Quick-Magic (3 Mana): every opposing monster has half ATK and PROT this turn · Use it in your Main or Setup phase, or set it and use it when your opponent declares an attack',
 cookies:'When your monster is about to be destroyed in battle: it is not destroyed, then add 1 Cookies or Needles card from your deck to your hand',
 wild4:'Pay 4 Mana and pick a secret color, then your opponent gets 2 guesses · Right on the first: both draw 2 · Right on the second: you draw 3 and they draw 1 · Never right: you draw 4 · Draws can come from the Deck or Special Deck',
@@ -100,6 +101,8 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.15.5
+'Poor Gray Dog: เลือกมอนสเตอร์ที่มีคอสต์ไม่เกิน 1 Blood จาก Bones ขึ้นมือ':'Poor Gray Dog: add a monster that costs 1 Blood or less from Bones to your hand','Skill (4 Mana): Special Summon 1 Blood จากมือ':'Skill (4 Mana): Special Summon a 1 Blood monster from hand','Poor Gray Dog: เลือกมอนสเตอร์ 1 Blood จากมือเพื่อ Special Summon':'Poor Gray Dog: choose a 1 Blood monster in your hand to Special Summon','1 ม.ค. 2027':'1 Jan 2027','การ์ดใหม่ Poor Gray Dog':'New card: Poor Gray Dog','Poor Gray Dog (FFAC001): Beast 3 Blood, PROT 2, ATK 0 · เมื่ออัญเชิญ นำมอนสเตอร์ที่มีคอสต์ไม่เกิน 1 Blood 1 ใบจาก Bones ขึ้นมือได้ · Skill (4 Mana): Special Summon มอนสเตอร์ 1 Blood 1 ใบจากมือ':'Poor Gray Dog (FFAC001): Beast, 3 Blood, PROT 2, ATK 0 · Summoned: you can add 1 monster that costs 1 Blood or less from Bones to your hand · Skill (4 Mana): Special Summon 1 monster that costs 1 Blood from your hand','Poor Gray Dog เป็นการ์ดใบแรกของชุด FFAC':'Poor Gray Dog is the first card of the FFAC set',
 // 0.15.4
 'Read It กันได้เฉพาะ Trap':'Read It now protects from Trap cards only','Read It (OPNCRL046): การ์ดที่เลือกไม่ได้รับผลจากการ์ด Trap เท่านั้น (เดิม: การ์ดใบอื่นทุกชนิด) · ภาพการ์ดใหม่ตามข้อความที่แก้':'Read It (OPNCRL046): the chosen card is unaffected by Trap cards only (before: by all other cards) · Card image updated to the new text',
 // 0.15.3
