@@ -50,7 +50,7 @@ needles:'Quick-Magic (3 Mana): every opposing monster has half ATK and PROT this
 cookies:'When your monster is about to be destroyed in battle: it is not destroyed, then add 1 Cookies or Needles card from your deck to your hand',
 wild4:'Pay 4 Mana and pick a secret color, then your opponent gets 2 guesses · Right on the first: both draw 2 · Right on the second: you draw 3 and they draw 1 · Never right: you draw 4 · Draws can come from the Deck or Special Deck',
 buylow:'Draw 3, then send 1 card from your hand to the Graveyard and 1 to Bones',
-hijack:'Pay 4 Mana: take control of 1 opposing monster that costs 4 Blood or less',
+hijack:'Pay 6 Mana: take control of 1 opposing monster that costs 4 Blood or less until the end of this turn',
 rock:'Equip it to a monster · Send it from the field to the Graveyard to destroy 1 monster, except the one it is equipped to',
 lego:'When a monster attacks: destroy it',
 baiter:'Flip to negate an attack · If attacked again while face up: destroy this, then you may summon Big Shark from your hand',
@@ -101,6 +101,8 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.15.7
+'ใช้ Magic (6 Mana)':'Use Magic (6 Mana)','กลับไปหาเจ้าของ':'returned to its owner','ถูกส่งลง Graveyard เพราะสนามเจ้าของเต็ม':'was sent to the Graveyard because its owner\'s field is full','2 ม.ค. 2027':'2 Jan 2027','Hijacker ยึดได้ถึงจบเทิร์น':'Hijacker lasts until the end of the turn','Hijacker (OPNCRL031): 4 → 6 Mana · ยึดมอนสเตอร์ได้จนจบเทิร์นนี้ แล้วคืนให้เจ้าของ (เดิม: ยึดถาวร) · ภาพการ์ดใหม่ตามข้อความที่แก้':'Hijacker (OPNCRL031): 4 → 6 Mana · Takes the monster until the end of this turn, then returns it to its owner (before: permanent) · Card image updated to the new text',
 // 0.15.6
 'Hijacker ยึดได้ไม่เกิน 4 Blood':'Hijacker takes monsters up to 4 Blood','Hijacker (OPNCRL031): 3 → 4 Mana · ยึดได้เฉพาะมอนสเตอร์ที่มีคอสต์ไม่เกิน 4 Blood (เดิม: ทุกตัว) มอนสเตอร์ที่ใช้คอสต์ Bones ยึดไม่ได้ · ภาพการ์ดใหม่ตามข้อความที่แก้':'Hijacker (OPNCRL031): 3 → 4 Mana · Takes only monsters that cost 4 Blood or less (before: any monster). Monsters with a Bones cost cannot be taken · Card image updated to the new text',
 // 0.15.5

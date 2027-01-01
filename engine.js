@@ -60,7 +60,7 @@ class Game{
  // ---------- การย้ายการ์ด ----------
  detach(c){const q=this.P[c.ctrl];for(const z of['mon','trap','mag']){const i=q[z].indexOf(c);if(i>=0)q[z][i]=null}
   const o=this.P[c.owner];for(const z in PILES){const i=o[z].indexOf(c);if(i>=0)o[z].splice(i,1)}}
- clean(c){Object.assign(c,{tA:0,tP:0,pA:0,pP:0,bA:0,bP:0,attacks:0,tPierce:0,pPierce:0,tDouble:0,tWeak:0,noAttack:0,equipTo:null,bonus:0,bobs:[],gP:[],gA:[],hv:[],kills:0,imm:0,oA:undefined,oP:undefined,up:true,ctrl:c.owner})}
+ clean(c){Object.assign(c,{tA:0,tP:0,pA:0,pP:0,bA:0,bP:0,attacks:0,tPierce:0,pPierce:0,tDouble:0,tWeak:0,noAttack:0,equipTo:null,bonus:0,bobs:[],gP:[],gA:[],hv:[],kills:0,imm:0,taken:0,oA:undefined,oP:undefined,up:true,ctrl:c.owner})}
  move(c,zone,reason,bottom){const was=c.zone,onField=was==='mon'||was==='trap'||was==='mag';
   if(c.d.base==='cutest'&&zone==='gy'&&(reason==='sacrifice'||reason==='destroy'))zone='bones';
   if(reason==='sacrifice'&&['rabbit','micro','fatcat','gator'].includes(c.d.base))zone='bones';
@@ -186,8 +186,8 @@ class Game{
    if(d.base==='cookie')add(c,L('ใช้ Magic'),()=>q.hp<this.cap||q.mana<12?5:-1,async()=>{if(!await this.cast(c,p))return;const n=1+Math.floor(this.rng()*6);await this.ev('dice',{r:[n],t:d.n,who:p});
      const i=await this.ask(p,{title:L('Cookies: ทอยได้ {0} เลือกสิ่งที่จะได้รับ',n),opts:[`+${n} HP`,`+${n} Mana`],ai:()=>q.hp<this.cap&&(q.hp+n<=this.cap||q.hp<=this.cap/2)?0:1});this.gain(p,i?'mana':'hp',n);this.say(`Cookies: ${i?'Mana':'HP'} +${n}`,p);this.endCast(c);await this.ev('move')},{zone:'mag'});
    if(d.base==='wild4'&&q.mana>=4)add(c,L('ใช้ Magic (4 Mana)'),()=>q.hand.length>7||this.rules.emptydeck==='lose'&&q.deck.length+q.special.length<8?-1:5,async()=>{q.mana-=4;if(!await this.cast(c,p))return;await this.wild4(p);this.endCast(c);await this.ev('move');await this.flush()},{zone:'mag'});
-   if(d.base==='hijack'&&q.mana>=4&&this.hijackable(opp).length&&this.free(p,'mon')>=0)add(c,L('ใช้ Magic (4 Mana)'),()=>Math.max(...this.hijackable(opp).map(x=>this.val(x)))>=3.5?8:-1,async()=>{const s=await this.ask(p,{title:L('Hijacker: เลือกมอนสเตอร์ที่มีคอสต์ไม่เกิน 4 Blood ที่จะยึดการควบคุม'),cards:this.hijackable(opp),min:1,max:1,cancel:true,score:x=>this.val(x)});if(!s||!s.length)return;
-     q.mana-=4;if(!await this.cast(c,p))return;const t=s[0];if(t.zone==='mon'){this.P[opp].mon[this.P[opp].mon.indexOf(t)]=null;t.ctrl=p;q.mon[this.free(p,'mon')]=t;this.say(`${L('ยึดการควบคุม')} ${t.d.n}`,p)}this.endCast(c);await this.ev('move')},{zone:'mag'});
+   if(d.base==='hijack'&&q.mana>=6&&this.hijackable(opp).length&&this.free(p,'mon')>=0)add(c,L('ใช้ Magic (6 Mana)'),()=>main&&!this.noFirst()&&this.hijackable(opp).some(x=>this.val(x)>=3.5&&this.atk(x)>0)?8:-1,async()=>{const s=await this.ask(p,{title:L('Hijacker: เลือกมอนสเตอร์ที่มีคอสต์ไม่เกิน 4 Blood ที่จะยึดการควบคุม'),cards:this.hijackable(opp),min:1,max:1,cancel:true,score:x=>this.val(x)});if(!s||!s.length)return;
+     q.mana-=6;if(!await this.cast(c,p))return;const t=s[0];if(t.zone==='mon'){this.P[opp].mon[this.P[opp].mon.indexOf(t)]=null;t.ctrl=p;t.taken=this.turnNo;q.mon[this.free(p,'mon')]=t;this.say(`${L('ยึดการควบคุม')} ${t.d.n}`,p)}this.endCast(c);await this.ev('move')},{zone:'mag'});
    if(d.k==='e'&&this.free(p,'mag')>=0&&all().length)add(c,L('ติดตั้ง Equip'),()=>d.base==='flare'?(!main||this.noFirst()||!this.mons(p).some(x=>!x.noAttack&&!x.attacks)?-1:this.mons(opp).length?(Math.max(...this.mons(opp).map(x=>this.val(x)))>=4?4:-1):-1):this.mons(p).length||d.base==='rock'&&this.mons(opp).some(x=>this.val(x)>3)?3.5:-1,async slot=>{const s=await this.ask(p,{title:d.base==='chair'?L('{0}: เลือกมอนสเตอร์ที่จะปกป้อง',d.n):d.base==='flare'?L('{0}: เลือกมอนสเตอร์ที่จะให้ ATK เป็น 99',d.n):(d.base==='rock'?L('{0}: เลือกมอนสเตอร์ที่จะติดตั้ง',d.n):L('{0}: เลือกมอนสเตอร์ที่จะให้ ATK +1',d.n)),cards:all(),min:1,max:1,cancel:true,score:x=>(foe(x)?-50:0)+(d.base==='chair'?this.val(x)-(this.chairOf(x)?20:0):d.base==='flare'?20-this.val(x)+(this.chairOf(x)?9:0)-(x.noAttack?15:0):this.atk(x))});if(!s||!s.length)return;
      if(!await this.cast(c,p,1))return;if(s[0].zone!=='mon'){this.endCast(c);await this.ev('move');return}
      if(slot==null||q.mag[slot])slot=this.free(p,'mag');this.detach(c);c.zone='mag';c.equipTo=s[0];q.mag[slot]=c;this.say(`${L('ติดตั้ง {0} ให้ {1}',d.n,s[0].d.n)}`,p);await this.ev('summon',{card:c})},{zone:'mag'})}
@@ -321,6 +321,10 @@ class Game{
  async finish(w){if(this.over)return;this.over=true;this.winner=w;this.say(`${this.names[w]} ${L('ชนะ')}`,w);await this.ev('over',{w});throw new GameOver}
  surrender(p){if(!this.over){this.over=true;this.winner=1-p;this.say(`${this.names[p]} ${L('ยอมแพ้')}`,p);this.hooks.ev&&this.hooks.ev('over',{w:1-p})}}
  // ---------- เทิร์น ----------
+ // Hijacker ยึดได้ถึงจบเทิร์น: คืนมอนสเตอร์ให้เจ้าของ ถ้าสนามเจ้าของเต็มให้ลง Graveyard
+ async giveBack(){for(const p of[0,1])for(const c of this.mons(p))if(c.taken&&c.ctrl!==c.owner){const i=this.free(c.owner,'mon');c.taken=0;
+  if(i<0)this.move(c,'gy','effect');else{this.detach(c);c.ctrl=c.owner;this.P[c.owner].mon[i]=c}
+  this.say(`${c.d.n} ${i<0?L('ถูกส่งลง Graveyard เพราะสนามเจ้าของเต็ม'):L('กลับไปหาเจ้าของ')}`,c.owner);await this.ev('move')}await this.flush()}
  async setPhase(i){this.phase=i;await this.ev('phase',{i})}
  async turn(){const p=this.cur,o=1-p,q=this.P[p];this.turnNo++;this.phase=0;this.say(`${L('เทิร์น')} ${this.turnNo}: ${this.names[p]}`,p);this.log.at(-1).tn=1;await this.ev('turn',{p});
   for(const x of[0,1])if(x===p||this.rules.mana==='both')this.gain(x,'mana',1);await this.ev('move');
@@ -338,6 +342,7 @@ class Game{
   if(!this.noFirst()&&!this.skip){await this.setPhase(3);await this.loop(p)}
   if(!this.skip){await this.setPhase(4);await this.loop(p)}
   this.skip=false;await this.setPhase(5);
+  await this.giveBack();
   for(const x of[0,1])for(const c of this.mons(x))Object.assign(c,{tA:0,tP:0,attacks:0,tPierce:0,tDouble:0,tWeak:0,noAttack:0,gP:(c.gP||[]).filter(x=>x.till>this.turnNo),gA:(c.gA||[]).filter(x=>x.till>this.turnNo),hv:(c.hv||[]).filter(x=>x>this.turnNo)});
   for(const q of this.P)for(const z of['mon','trap','mag',...Object.keys(PILES)])for(const c of q[z])if(c)delete c.alias;
   this.cur=o}
