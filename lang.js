@@ -25,17 +25,17 @@ unexa:'Sacrifice Summon: add 1 "Bot" from your deck to your hand · Once per tur
 bird:'Opponents must attack this bird first · Destroyed: 1 ally gets PROT +2 this turn',
 notw:'Once per turn: summoned from hand, add 1 Trap from the Graveyard to your hand · Once per turn: when a Spirit goes to the Graveyard, PROT +1 until the start of your next turn',
 hr:'Start of every turn: Counter +1 · Summoned: add 1 "Guy" monster costing 2 Blood or less from your deck · Skill (3 Counters): return 1 monster to its owner\'s hand · With The Tower on your field: Special Summon from hand (no The Tower card exists yet)',
-priest:'Start of Standby: Mana +1 · Skill (3 Mana): Undead, Shadows, Spirit and Fiend PROT -1 · Fighting those types: PROT and ATK x2 · Destroyed by the opponent: add 1 Magic from your deck',
-maid:'Start of Standby: Mana +1 · Skill (3 Mana): 1 of your monsters can attack twice, or lowers its target\'s PROT by 1 · After using the Skill this card cannot attack this turn',
+priest:'Start of Standby: Mana +1 · Skill (4 Mana): Undead, Shadows, Spirit and Fiend PROT -1 · Fighting those types: PROT and ATK x2 · Destroyed by the opponent: add 1 Magic from your deck',
+maid:'Start of Standby: Mana +1 · Skill (4 Mana): 1 of your monsters can attack twice, or lowers its target\'s PROT by 1 · After using the Skill this card cannot attack this turn',
 cutest:'Counts as 2 Blood when sacrificed · Goes to Bones when sacrificed or destroyed, and counts as 3 Bones',
-shark:'Attacking: target PROT -1 this turn · Once per turn: when about to be destroyed, remove a Master Baiter from your Graveyard instead · Skill (2 Mana, once per turn): ATK +1 this turn · Summoned by Master Baiter: PROT +1 and ATK +1 until it leaves the field',
-fish:'Attacking: target PROT -1 · Quick-Skill: discard 1 to give every enemy monster ATK -1 · With a flipped Master Baiter on your field: send it to the Graveyard to Special Summon this card from hand',
+shark:'Attacking: target PROT -1 this turn · Once per turn: when about to be destroyed, remove a Master Baiter from your Graveyard instead · Skill (3 Mana, once per turn): ATK +1 this turn · Summoned by Master Baiter: PROT +1 and ATK +1 until it leaves the field',
+fish:'Attacking: target PROT -1 · Skill (3 Mana), once per turn: all opposing monsters get PROT -1 this turn · With a flipped Master Baiter on your field: send it to the Graveyard to Special Summon this card from hand',
 dog:'Piercing · Skill (once per turn): destroy 1 card on the field, then this cannot attack this turn · Destroyed: Special Summon Boston Bot Dog from hand, Graveyard or Void (no such card yet)',
 eye:'Summoned: send every other card on the field to the Void, then ATK +1 for each card in all Voids · Destroys a monster in battle: can attack again (once per turn) · Quick-Skill: discard 1 card from hand to the Void · With 5 cards in your Void: Remove them to Special Summon this card from hand',
 clanker:'ATK +1 for each Cyber or Machine card on your field and in your Graveyard and Bones · 1 extra attack for every 3 Cyber/Machine cards in your Graveyard and Bones · About to be destroyed: Remove 3 Cyber/Machine cards from your field, Graveyard or Bones instead · In hand: Remove 6 Cyber/Machine monsters to Special Summon it',
 worker:'Summoned: gain 1 HP, 2 Mana or 2 Counters · Your Standby: gain 1 Mana or 1 Counter',
 hellborn:'Destroyed by the opponent: choose 2 enemy monsters to get PROT -1 until the opponent\'s next turn · Summoned from hand: ATK +2 until it leaves the field · Sacrificed by the Ability of Hell Blade: gain 2 Mana',
-hblade:'With Hellborn on your field: sacrifice it to Special Summon this from your hand · ATK +1 for each enemy monster this destroys, until it leaves the field · Skill (2 Mana), once per turn: destroy 1 Magic or Trap on the field · Once per turn: when destroyed, you may Special Summon 1 Hellborn from your Graveyard',
+hblade:'With Hellborn on your field: sacrifice it to Special Summon this from your hand · ATK +1 for each enemy monster this destroys, until it leaves the field · Skill (3 Mana), once per turn: destroy 1 Magic or Trap on the field · Once per turn: when destroyed, you may Special Summon 1 Hellborn from your Graveyard',
 bob:'Summoned: every "Doll" on the field gets ATK +1 until this leaves the field · Skill (3 Mana): ATK +1 for every 3 Dolls on the field and in your Graveyard, repeatable · Once per turn: when another Doll is about to be destroyed by an attack, this takes the hit and is not destroyed',
 wbob:'Attacks twice each turn · Destroys an opponent\'s monster: ATK +1 until it leaves the field · Skill (2 Mana): ATK +1 for every 2 Dolls on your field and Graveyard until end of turn · Once per turn, in hand: if The Blue Doll: Bob is on your field, remove it to Special Summon this card',
 chair:'Equip: if that monster is about to be destroyed, destroy this instead',
@@ -52,7 +52,7 @@ wild4:'Pay 4 Mana and pick a secret color, then your opponent gets 2 guesses · 
 buylow:'Draw 3, then send 1 card from your hand to the Graveyard and 1 to Bones',
 hijack:'Pay 6 Mana: take control of 1 opposing monster that costs 4 Blood or less until the end of this turn',
 rock:'Equip it to a monster · Send it from the field to the Graveyard to destroy 1 monster, except the one it is equipped to',
-lego:'When a monster attacks: destroy it',
+lego:'When a monster that costs 4 Blood or less attacks: destroy it',
 baiter:'Flip to negate an attack · If attacked again while face up: destroy this, then you may summon Big Shark from your hand',
 luck:'Cancel an attack, then everyone rolls a D6. The lower roll loses every card on their field'};
 const EN={
@@ -70,7 +70,7 @@ const EN={
 'Skill: ทำลายการ์ด 1 ใบ':'Skill: destroy 1 card','.50Cal: เลือกการ์ดบนสนาม 1 ใบที่จะทำลาย':'.50Cal: choose a card on the field to destroy','เลือก Jerky 1 ใบ':'Choose a Jerky','H.R Guy: เลือกมอนสเตอร์ที่จะส่งกลับขึ้นมือเจ้าของ':'H.R Guy: choose a monster to return to its owner\'s hand','กลับขึ้นมือ':'returned to hand',
 'Undead, Shadows, Spirit และ Fiend ทุกตัว PROT -1':'All Undead, Shadows, Spirit and Fiend get PROT -1','Magical Maid: เลือกมอนสเตอร์ของเรา 1 ตัว':'Magical Maid: choose one of your monsters','เลือกความสามารถให้':'Choose an ability for','โจมตีได้ 2 ครั้ง':'Attack twice','เมื่อโจมตี เป้าหมาย PROT -1':'Target PROT -1 when attacking','โจมตี 2 ครั้ง':'Attacks twice','เป้าหมาย PROT -1':'Target PROT -1',' · โจมตี 2 ครั้ง':' · Attacks twice',
 'ส่งใบนี้ไป Remove เพื่อชุบชีวิต Doll':'Send to Remove to revive a Doll','Albert: เลือก Doll ได้สูงสุด 2 ใบ (ใบแรกที่เลือกจะถูกอัญเชิญ)':'Albert: choose up to 2 Dolls (the first one you pick is summoned)','ตกลง':'OK','Special Summon จาก Graveyard':'Special Summon from the Graveyard',
-'โจมตี':'Attack','โจมตีผู้เล่นโดยตรง':'Attack player','โจมตี|log':'attacks','ผู้เล่นโดยตรง':' the player directly','คุณโดยตรง':' you directly','Quick-Skill: ทิ้งการ์ด 1 ใบ ให้ศัตรูทุกตัว ATK -1':'Quick-Skill: discard 1, enemies ATK -1','ทิ้งการ์ด 1 ใบ':'discard 1 card','ใช้ Quick-Skill':'used Quick-Skill','ใช้':'Used',
+'โจมตี':'Attack','โจมตีผู้เล่นโดยตรง':'Attack player','โจมตี|log':'attacks','ผู้เล่นโดยตรง':' the player directly','คุณโดยตรง':' you directly','ทิ้งการ์ด 1 ใบ':'discard 1 card','ใช้ Quick-Skill':'used Quick-Skill','ใช้':'Used',
 'ผลของตัวเอง':'its own effect','Master Baiter: Special Summon Big Shark จากมือหรือไม่?':'Master Baiter: Special Summon Big Shark from your hand?','เป้าหมายไม่อยู่แล้ว การโจมตีจึงสิ้นสุด':'The target is gone, so the attack ends','มีมอนสเตอร์มาขวาง การโจมตีโดยตรงจึงสิ้นสุด':'A monster is in the way, so the direct attack ends','การโจมตีไร้ผล':'(attack has no effect)',
 'Lego Brick: ทำลายมอนสเตอร์ที่โจมตี':'Lego Brick: destroy the attacker','Master Baiter: ยกเลิกการโจมตี':'Master Baiter: negate the attack','Master Baiter ยกเลิกการโจมตี':'Master Baiter negated the attack','Test My Luck: ยกเลิกการโจมตี แล้วทอยลูกเต๋า D6':'Test My Luck: cancel it, then roll a D6','Wheelchair Spirit พา':'Wheelchair Spirit dragged','ปล่อยให้โจมตี':'Let it attack','Test My Luck ยกเลิกการโจมตี':'Test My Luck cancelled the attack',
 'ทอยได้':'Rolled','ต่อ':'to','เสียการ์ดบนสนามทั้งหมด':'loses their whole field','เสีย':'loses','ชนะ':'wins',' ชนะ':' wins','ยอมแพ้':'surrendered','เทิร์น':'Turn','จั่วการ์ดจากกองไหน?':'Draw from which deck?',
@@ -101,6 +101,8 @@ const EN={
 'Cutest Waifu: ประเภทเป็น Pyro, ATK 0 → 1':'Cutest Waifu: type is now Pyro, ATK 0 → 1',
 // 0.13.14
 'กดตรงนี้':'Click here','ดูตรงนี้':'Look here',
+// 0.15.8
+'Skill (3 Mana): มอนสเตอร์ของคู่ต่อสู้ PROT -1':'Skill (3 Mana): opposing monsters PROT -1','มอนสเตอร์ทุกตัวของ {0} PROT -1':'All of {0}\'s monsters get PROT -1','ปรับสมดุลการ์ด 6 ใบ':'Balance changes to 6 cards','Skill ใช้ Mana เพิ่มขึ้น 1: Hell Blade 2 → 3, Big Shark 2 → 3, Magical Maid Waifu 3 → 4, Husbando: The Priest 3 → 4':'Skills cost 1 more Mana: Hell Blade 2 → 3, Big Shark 2 → 3, Magical Maid Waifu 3 → 4, Husbando: The Priest 3 → 4','Very Black Very Long Fish (OPNCRL015): เปลี่ยน Quick-Skill เป็น Skill (3 Mana) ให้มอนสเตอร์ทุกตัวของคู่ต่อสู้ PROT -1 ในเทิร์นนี้ (เดิม: ทิ้งการ์ด 1 ใบ ให้ ATK -1)':'Very Black Very Long Fish (OPNCRL015): the Quick-Skill is now a Skill (3 Mana) that gives all opposing monsters PROT -1 this turn (before: discard 1 card for ATK -1)','Lego Brick (OPNCRL040): ทำลายได้เฉพาะมอนสเตอร์ที่มีคอสต์ไม่เกิน 4 Blood (เดิม: ทุกตัว)':'Lego Brick (OPNCRL040): only destroys monsters that cost 4 Blood or less (before: any monster)','ภาพการ์ดใหม่ของทั้ง 6 ใบ และ .50Cal Flare Gun':'New card images for these 6 cards and .50Cal Flare Gun',
 // 0.15.7
 'ใช้ Magic (6 Mana)':'Use Magic (6 Mana)','กลับไปหาเจ้าของ':'returned to its owner','ถูกส่งลง Graveyard เพราะสนามเจ้าของเต็ม':'was sent to the Graveyard because its owner\'s field is full','2 ม.ค. 2027':'2 Jan 2027','Hijacker ยึดได้ถึงจบเทิร์น':'Hijacker lasts until the end of the turn','Hijacker (OPNCRL031): 4 → 6 Mana · ยึดมอนสเตอร์ได้จนจบเทิร์นนี้ แล้วคืนให้เจ้าของ (เดิม: ยึดถาวร) · ภาพการ์ดใหม่ตามข้อความที่แก้':'Hijacker (OPNCRL031): 4 → 6 Mana · Takes the monster until the end of this turn, then returns it to its owner (before: permanent) · Card image updated to the new text',
 // 0.15.6
@@ -348,7 +350,7 @@ const EN={
 'Special Summon: สังเวย Hellborn':'Free: sacrifice Hellborn',
 'Hell Blade: เลือก Hellborn ที่จะสังเวย':'Hell Blade: choose a Hellborn to sacrifice',
 'Hellborn: ได้ 2 Mana':'Hellborn: gained 2 Mana',
-'Skill (2 Mana): ทำลาย Magic หรือ Trap':'Skill (2 Mana): destroy a Magic/Trap',
+'Skill (3 Mana): ทำลาย Magic หรือ Trap':'Skill (3 Mana): destroy a Magic/Trap',
 'Hell Blade: เลือก Magic หรือ Trap 1 ใบที่จะทำลาย':'Hell Blade: choose 1 Magic or Trap to destroy',
 // 0.11.10
 'พื้นฐานการอัญเชิญ':'Summoning basics',
